@@ -1,0 +1,29 @@
+# fly.toml app configuration file generated for faro-qaqoda on 2026-11-28T12:03:08Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'faro-qaqoda'
+primary_region = 'iad'
+console_command = '/rails/bin/rails console'
+
+[build]
+[deploy]
+  release_command = './bin/rails db:prepare'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+[[vm]]
+  memory = '256mb'
+  cpu_kind = 'shared'
+  cpus = 1
+
+[[statics]]
+  guest_path = '/rails/public'
+  url_prefix = '/'
