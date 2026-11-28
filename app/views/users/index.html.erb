@@ -24,7 +24,7 @@
         <tr class="border-b border-border last:border-0">
           <td class="py-3 px-4"><%= user.name %></td>
           <td class="py-3 px-4 text-ink-soft"><%= user.email %></td>
-          <td class="py-3 px-4"><span class="badge bg-accent-soft text-accent-ink"><%= user.role.humanize %></span></td>
+          <td class="py-3 px-4"><span class="badge bg-accent-soft text-accent-ink"><%= role_label(user.role) %></span></td>
           <td class="py-3 px-4">
             <% risks = Risk.where(risk_owner: user).or(Risk.where(treatment_owner: user)).or(Risk.where(validated_by: user)).distinct %>
             <% if risks.any? %>

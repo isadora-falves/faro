@@ -30,6 +30,11 @@ module RisksHelper
     "existing" => "Existente", "planned" => "Planificado", "implemented" => "Implementado"
   }.freeze
   EQUIVALENCE_LABELS = { "inexistente" => "Inexistente", "partial" => "Parcial", "total" => "Total" }.freeze
+  CRITICALITY_LABELS = { "low" => "Baja", "medium" => "Media", "high" => "Alta" }.freeze
+  ROLE_LABELS = {
+    "admin" => "Admin", "risk_manager" => "Gestor de riesgos",
+    "treatment_owner" => "Responsable de tratamiento", "validator" => "Validador", "viewer" => "Consulta"
+  }.freeze
 
   def risk_level_label(level) = LEVEL_LABELS.fetch(level.to_s, "—")
   def risk_level_badge_class(level) = "badge #{LEVEL_CLASSES.fetch(level.to_s, 'bg-bg text-ink-soft')}"
@@ -41,6 +46,14 @@ module RisksHelper
   def control_effectiveness_label(eff) = EFFECTIVENESS_LABELS.fetch(eff.to_s, eff.to_s)
   def control_status_label(status) = CONTROL_STATUS_LABELS.fetch(status.to_s, status.to_s)
   def equivalence_label(degree) = EQUIVALENCE_LABELS.fetch(degree.to_s, degree.to_s)
+  def criticality_label(level) = CRITICALITY_LABELS.fetch(level.to_s, "—")
+  def role_label(role) = ROLE_LABELS.fetch(role.to_s, role.to_s.humanize)
+
+  EVENT_LABELS = { "create" => "Creación", "update" => "Modificación", "destroy" => "Eliminación" }.freeze
+  def paper_trail_event_label(event) = EVENT_LABELS.fetch(event.to_s, event.to_s.capitalize)
+
+  ITEM_TYPE_LABELS = { "Risk" => "Riesgo", "RiskControl" => "Control de riesgo", "Asset" => "Activo" }.freeze
+  def audited_item_type_label(type) = ITEM_TYPE_LABELS.fetch(type.to_s, type.to_s)
 
   def options_for_enum(hash)
     hash.map { |key, label| [label, key] }

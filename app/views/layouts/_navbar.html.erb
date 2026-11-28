@@ -50,6 +50,6 @@
     </div>
   </div>
 
-  <span class="text-sm text-ink-soft"><%= current_user.name %> · <%= t("roles.#{current_user.role}", default: current_user.role.humanize) %></span>
+  <span class="text-sm text-ink-soft"><%= current_user.name %> · <%= role_label(current_user.role) %></span>
   <%= button_to "Salir", destroy_user_session_path, method: :delete, class: "btn-secondary", form: { class: "inline" } %>
 </nav>

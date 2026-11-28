@@ -18,7 +18,7 @@
   <div class="text-sm text-ink-soft bg-bg rounded-lg p-3">
     <strong>Tipo:</strong> <%= @risk.asset.asset_type.name %> ·
     <strong>Propietario del activo:</strong> <%= @risk.asset.owner&.name || "—" %> ·
-    <strong>Criticidad:</strong> <%= @risk.asset.criticality&.humanize || "—" %>
+    <strong>Criticidad:</strong> <%= criticality_label(@risk.asset.criticality) %>
   </div>
   <% if editable %>
     <div><%= f.submit "Guardar", class: "btn-primary" %></div>

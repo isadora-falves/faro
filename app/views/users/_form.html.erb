@@ -18,7 +18,7 @@
   <div class="grid grid-cols-2 gap-5">
     <div class="field">
       <%= f.label :role, "Rol" %>
-      <%= f.select :role, User.roles.keys.map { |r| [r.humanize, r] } %>
+      <%= f.select :role, User.roles.keys.map { |r| [role_label(r), r] } %>
     </div>
     <div class="field">
       <%= f.label :team, "Equipo" %>

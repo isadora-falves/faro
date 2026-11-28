@@ -18,9 +18,9 @@
         <tr class="border-b border-border last:border-0">
           <td class="py-3 px-4 whitespace-nowrap"><%= version.created_at.strftime("%d/%m/%Y %H:%M") %></td>
           <td class="py-3 px-4"><%= User.find_by(id: version.whodunnit)&.name || "Sistema" %></td>
-          <td class="py-3 px-4"><%= version.event.capitalize %></td>
+          <td class="py-3 px-4"><%= paper_trail_event_label(version.event) %></td>
           <td class="py-3 px-4">
-            <%= version.item_type %>
+            <%= audited_item_type_label(version.item_type) %>
             <% if version.item_type == "Risk" && (risk = Risk.find_by(id: version.item_id)) %>
               <%= link_to risk.risk_code, risk %>
             <% end %>

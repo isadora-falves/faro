@@ -11,7 +11,7 @@
           <%= User.find_by(id: version.whodunnit)&.name || "Sistema" %>
         </div>
         <div class="text-sm mt-0.5">
-          <%= version.event.capitalize %>
+          <%= paper_trail_event_label(version.event) %>
           <% if version.object_changes.present? %>
             <% version.changeset.except("updated_at").each do |field, (from, to)| %>
               — <strong><%= field %>:</strong> <%= from.inspect %> → <%= to.inspect %>
