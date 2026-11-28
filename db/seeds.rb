@@ -2,7 +2,31 @@
 # Todos los datos son ficticios. Reconstruye el estado completo del catálogo
 # normativo, el crosswalk, el catálogo unificado de controles y un escenario
 # de riesgos. Ejecutar con: rails db:seed (puede correrse varias veces).
+#
+# El seed resetea las tablas de demo antes de recrearlas: un upsert por
+# título/código nunca borra lo que ya no aparece en el script, así que un
+# riesgo renombrado o un campo eliminado deja basura (fue la causa del
+# fallo de NOT NULL en vulnerability_id). Reiniciar garantiza que el
+# estado de la base siempre sea exactamente lo que este script describe.
 require "csv"
+
+puts "== Reiniciando datos de demostración =="
+ActiveRecord::Base.transaction do
+  PaperTrail::Version.delete_all if defined?(PaperTrail::Version)
+  RiskControl.delete_all
+  ControlRequirementLink.delete_all
+  RequirementCrosswalk.delete_all
+  Risk.delete_all
+  Vulnerability.delete_all
+  Asset.delete_all
+  AssetType.delete_all
+  UnifiedControl.delete_all
+  FrameworkRequirement.delete_all
+  Framework.delete_all
+  RiskMethodologyParam.delete_all
+  User.delete_all
+  Organization.delete_all
+end
 
 puts "== Organización =="
 organization = Organization.find_or_create_by!(name: "ArcaNube — fintech de pagos") do |o|
