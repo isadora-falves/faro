@@ -1,0 +1,27 @@
+<p class="text-sm text-ink-soft mb-4">
+  Historial de cambios de este riesgo, generado automáticamente (PaperTrail), más reciente primero.
+</p>
+<div class="flex flex-col">
+  <% @history.each_with_index do |version, i| %>
+    <div class="flex gap-3 py-3 <%= "border-b border-border" unless i == @history.size - 1 %>">
+      <div class="w-2 h-2 rounded-full bg-accent mt-1.5 shrink-0"></div>
+      <div>
+        <div class="text-xs text-ink-soft">
+          <%= version.created_at.strftime("%d/%m/%Y %H:%M") %> ·
+          <%= User.find_by(id: version.whodunnit)&.name || "Sistema" %>
+        </div>
+        <div class="text-sm mt-0.5">
+          <%= version.event.capitalize %>
+          <% if version.object_changes.present? %>
+            <% version.changeset.except("updated_at").each do |field, (from, to)| %>
+              — <strong><%= field %>:</strong> <%= from.inspect %> → <%= to.inspect %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+  <% if @history.empty? %>
+    <p class="text-sm text-ink-soft">Todavía no hay historial para este riesgo.</p>
+  <% end %>
+</div>

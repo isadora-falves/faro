@@ -1,0 +1,36 @@
+<% editable = @policy.permitted_attributes.include?(:threat) %>
+<%= form_with model: @risk, url: risk_path(@risk, tab: "inherente"), method: :patch, local: true, class: "flex flex-col gap-5" do |f| %>
+  <div class="field">
+    <%= f.label :threat, "Amenaza" %>
+    <%= f.text_field :threat, disabled: !editable %>
+  </div>
+  <div class="field">
+    <%= f.label :vulnerability, "Vulnerabilidad" %>
+    <%= f.text_field :vulnerability, disabled: !editable %>
+  </div>
+  <div class="field">
+    <%= f.label :description, "Descripción del riesgo" %>
+    <%= f.text_area :description, rows: 3, disabled: !editable %>
+  </div>
+  <div class="grid grid-cols-3 gap-5 items-end">
+    <div class="field">
+      <%= f.label :inherent_likelihood, "Probabilidad inherente" %>
+      <%= f.select :inherent_likelihood, (1..5).map { |n| ["#{n}", n] }, {}, disabled: !editable %>
+    </div>
+    <div class="field">
+      <%= f.label :inherent_impact, "Impacto inherente" %>
+      <%= f.select :inherent_impact, (1..5).map { |n| ["#{n}", n] }, {}, disabled: !editable %>
+    </div>
+    <div class="<%= risk_level_badge_class(@risk.inherent_risk_level) %> text-center px-4 py-3 rounded-lg">
+      <div class="text-xs opacity-80">Puntuación inherente</div>
+      <div class="text-lg font-bold"><%= @risk.inherent_risk_score %> · <%= risk_level_label(@risk.inherent_risk_level) %></div>
+    </div>
+  </div>
+  <div class="field">
+    <%= f.label :inherent_rationale, "Justificación de la valoración" %>
+    <%= f.text_area :inherent_rationale, rows: 2, disabled: !editable %>
+  </div>
+  <% if editable %>
+    <div><%= f.submit "Guardar", class: "btn-primary" %></div>
+  <% end %>
+<% end %>

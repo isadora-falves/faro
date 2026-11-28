@@ -1,0 +1,19 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-28T00:00:00Z"},
+  "title": "Faro — Telas do GRC",
+  "launch": {"view": "focused", "file": "Main.dc.html"},
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1280, "h": 1150, "title": "Dashboard (Resumen)", "expand": "fill", "is_interactive": true},
+    "RiskList.dc.html": {"x": 1360, "y": 0, "w": 1280, "h": 620, "title": "Lista de riesgos", "expand": "fill", "is_interactive": true},
+    "RiskForm.dc.html": {"x": 2720, "y": 0, "w": 1280, "h": 920, "title": "Formulario de riesgo", "expand": "fill", "is_interactive": true},
+    "Catalog.dc.html": {"x": 0, "y": 1270, "w": 1280, "h": 760, "title": "Catálogo y crosswalk", "expand": "fill", "is_interactive": true},
+    "Matrix.dc.html": {"x": 1360, "y": 1270, "w": 1280, "h": 680, "title": "Matriz de riesgo", "expand": "fill", "is_interactive": true},
+    "Audit.dc.html": {"x": 2720, "y": 1270, "w": 1280, "h": 560, "title": "Auditoría", "expand": "fill", "is_interactive": true},
+    "Users.dc.html": {"x": 4080, "y": 1270, "w": 1280, "h": 680, "title": "Usuarios y roles", "expand": "fill", "is_interactive": true},
+    "NavBar.dc.html": {"x": 0, "y": 2150, "w": 1280, "h": 64, "title": "Componente: barra de navegación", "is_interactive": true}
+  },
+  "order": ["Main.dc.html", "RiskList.dc.html", "RiskForm.dc.html", "NavBar.dc.html", "Catalog.dc.html", "Matrix.dc.html", "Audit.dc.html", "Users.dc.html"],
+  "notes": {},
+  "designSystems": []
+}

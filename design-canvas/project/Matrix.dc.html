@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Faro — Matriz de riesgo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --ink:#14181F;--ink-soft:#5B6472;--bg:#F5F6FA;--surface:#FFFFFF;--border:#E2E5EB;
+  --accent:#2F5FFF;--accent-ink:#1E46D1;--accent-soft:#E8EEFF;
+  --good-bg:#E1F5E9;--good-ink:#146C43;
+  --warn-bg:#FCEAD1;--warn-ink:#8A4B00;
+  --crit-bg:#FBE1DF;--crit-ink:#9A2B21;
+  --shadow:0 1px 2px rgba(20,24,31,.06),0 1px 1px rgba(20,24,31,.04);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+h1,h2{font-family:'Space Grotesk','Inter',system-ui,sans-serif;letter-spacing:-0.01em;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{color:var(--accent-ink);}
+.marker{position:absolute;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--surface);}
+</style>
+</helmet>
+<div style="max-width:1280px;margin:0 auto;padding:28px 40px 64px;display:flex;flex-direction:column;gap:24px;box-sizing:border-box">
+
+<dc-import name="NavBar" active="matriz" hint-size="100%,64px"></dc-import>
+
+<div>
+  <h1 style="margin:0;font-size:22px;font-weight:700">Matriz de riesgo</h1>
+  <p style="margin:6px 0 0;color:var(--ink-soft);font-size:14px">Cada riesgo registrado se posiciona según su probabilidad y su impacto residual actual.</p>
+</div>
+
+<div style="display:flex;gap:32px;flex-wrap:wrap">
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:28px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;gap:40px">
+      <div style="writing-mode:vertical-rl;transform:rotate(180deg);color:var(--ink-soft);font-size:12px;display:flex;align-items:center;justify-content:center">Probabilidad (1→5)</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="position:relative;width:366px;height:366px">
+          <div style="display:grid;grid-template-columns:repeat(5,70px);grid-template-rows:repeat(5,70px);gap:4px;position:absolute;top:0;left:0">
+            <div style="border-radius:4px;background:var(--warn-bg)"></div>
+            <div style="border-radius:4px;background:var(--crit-bg)"></div>
+            <div style="border-radius:4px;background:var(--crit-bg)"></div>
+            <div style="border-radius:4px;background:var(--crit-bg)"></div>
+            <div style="border-radius:4px;background:var(--crit-bg)"></div>
+            <div style="border-radius:4px;background:var(--good-bg)"></div>
+            <div style="border-radius:4px;background:var(--warn-bg)"></div>
+            <div style="border-radius:4px;background:var(--crit-bg)"></div>
+            <div style="border-radius:4px;background:var(--crit-bg)"></div>
+            <div style="border-radius:4px;background:var(--crit-bg)"></div>
+            <div style="border-radius:4px;background:var(--good-bg)"></div>
+            <div style="border-radius:4px;background:var(--good-bg)"></div>
+            <div style="border-radius:4px;background:var(--warn-bg)"></div>
+            <div style="border-radius:4px;background:var(--crit-bg)"></div>
+            <div style="border-radius:4px;background:var(--crit-bg)"></div>
+            <div style="border-radius:4px;background:var(--good-bg)"></div>
+            <div style="border-radius:4px;background:var(--good-bg)"></div>
+            <div style="border-radius:4px;background:var(--good-bg)"></div>
+            <div style="border-radius:4px;background:var(--warn-bg)"></div>
+            <div style="border-radius:4px;background:var(--crit-bg)"></div>
+            <div style="border-radius:4px;background:var(--good-bg)"></div>
+            <div style="border-radius:4px;background:var(--good-bg)"></div>
+            <div style="border-radius:4px;background:var(--good-bg)"></div>
+            <div style="border-radius:4px;background:var(--good-bg)"></div>
+            <div style="border-radius:4px;background:var(--warn-bg)"></div>
+          </div>
+          <div class="marker" style="left:331px;top:109px;background:var(--crit-ink)">R-001</div>
+          <div class="marker" style="left:183px;top:183px;background:var(--warn-ink)">R-002</div>
+          <div class="marker" style="left:183px;top:257px;background:var(--warn-ink);opacity:.85">R-003</div>
+          <div class="marker" style="left:35px;top:331px;background:var(--good-ink)">R-004</div>
+        </div>
+        <div style="text-align:center;color:var(--ink-soft);font-size:12px">Impacto (1→5)</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex:1;min-width:280px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:24px;display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0;font-size:15px;font-weight:600">Riesgos en la matriz</h2>
+    <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+      <span class="marker" style="position:static;transform:none;background:var(--crit-ink);width:22px;height:22px;font-size:9px">R1</span>
+      <a href="RiskForm.dc.html">R-001 · Caída del proveedor cloud</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+      <span class="marker" style="position:static;transform:none;background:var(--warn-ink);width:22px;height:22px;font-size:9px">R2</span>
+      <a href="RiskForm.dc.html">R-002 · Acceso residual de ex-empleado</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+      <span class="marker" style="position:static;transform:none;background:var(--warn-ink);opacity:.85;width:22px;height:22px;font-size:9px">R3</span>
+      <a href="RiskForm.dc.html">R-003 · Phishing dirigido a soporte</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+      <span class="marker" style="position:static;transform:none;background:var(--good-ink);width:22px;height:22px;font-size:9px">R4</span>
+      <a href="RiskForm.dc.html">R-004 · Fuga de datos de clientes</a>
+    </div>
+    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12px">Haga clic en un riesgo para abrir su evaluación completa. Los colores de fondo marcan el nivel de criticidad de cada celda; el color del marcador marca el nivel real del riesgo.</p>
+  </div>
+
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":680}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

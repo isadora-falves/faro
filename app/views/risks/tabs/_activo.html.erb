@@ -1,0 +1,26 @@
+<% editable = @policy.permitted_attributes.include?(:title) %>
+<%= form_with model: @risk, url: risk_path(@risk, tab: "activo"), method: :patch, local: true, class: "flex flex-col gap-5" do |f| %>
+  <div class="field">
+    <%= f.label :title, "Riesgo (denominación)" %>
+    <%= f.text_field :title, disabled: !editable %>
+  </div>
+  <div class="grid grid-cols-2 gap-5">
+    <div class="field">
+      <%= f.label :asset_id, "Activo afectado" %>
+      <%= f.collection_select :asset_id, Asset.includes(:asset_type).order(:name), :id,
+            ->(a) { "#{a.name} (#{a.asset_type.name})" }, {}, disabled: !editable %>
+    </div>
+    <div class="field">
+      <%= f.label :risk_category, "Categoría del riesgo" %>
+      <%= f.select :risk_category, options_for_enum(RisksHelper::CATEGORY_LABELS), {}, disabled: !editable %>
+    </div>
+  </div>
+  <div class="text-sm text-ink-soft bg-bg rounded-lg p-3">
+    <strong>Tipo:</strong> <%= @risk.asset.asset_type.name %> ·
+    <strong>Propietario del activo:</strong> <%= @risk.asset.owner&.name || "—" %> ·
+    <strong>Criticidad:</strong> <%= @risk.asset.criticality&.humanize || "—" %>
+  </div>
+  <% if editable %>
+    <div><%= f.submit "Guardar", class: "btn-primary" %></div>
+  <% end %>
+<% end %>

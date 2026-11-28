@@ -1,0 +1,40 @@
+<% editable = @policy.permitted_attributes.include?(:residual_likelihood) %>
+<div class="flex gap-4 flex-wrap mb-5">
+  <div class="flex-1 min-w-[200px] bg-bg border border-border rounded-lg px-4 py-3">
+    <div class="text-xs text-ink-soft">Antes (inherente)</div>
+    <div class="text-lg font-bold"><%= @risk.inherent_risk_score %> · <%= risk_level_label(@risk.inherent_risk_level) %></div>
+  </div>
+  <div class="self-center text-ink-soft text-lg">→</div>
+  <div class="flex-1 min-w-[200px] <%= risk_level_badge_class(@risk.residual_risk_level || @risk.inherent_risk_level) %> rounded-lg px-4 py-3">
+    <div class="text-xs opacity-80">Después (residual)</div>
+    <div class="text-lg font-bold">
+      <% if @risk.residual_risk_score %>
+        <%= @risk.residual_risk_score %> · <%= risk_level_label(@risk.residual_risk_level) %>
+      <% else %>
+        Sugerido: <%= @suggested_residual[:likelihood] * @suggested_residual[:impact] %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<%= form_with model: @risk, url: risk_path(@risk, tab: "residual"), method: :patch, local: true, class: "flex flex-col gap-5" do |f| %>
+  <div class="grid grid-cols-2 gap-5">
+    <div class="field">
+      <%= f.label :residual_likelihood, "Probabilidad residual" %>
+      <%= f.select :residual_likelihood, (1..5).map { |n| ["#{n}", n] },
+            { selected: @risk.residual_likelihood || @suggested_residual[:likelihood] }, disabled: !editable %>
+    </div>
+    <div class="field">
+      <%= f.label :residual_impact, "Impacto residual" %>
+      <%= f.select :residual_impact, (1..5).map { |n| ["#{n}", n] },
+            { selected: @risk.residual_impact || @suggested_residual[:impact] }, disabled: !editable %>
+    </div>
+  </div>
+  <div class="field">
+    <%= f.label :residual_rationale, "Justificación de la valoración residual" %>
+    <%= f.text_area :residual_rationale, rows: 2, disabled: !editable %>
+  </div>
+  <% if editable %>
+    <div><%= f.submit "Guardar", class: "btn-primary" %></div>
+  <% end %>
+<% end %>

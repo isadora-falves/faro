@@ -1,0 +1,42 @@
+<% content_for :title, "Auditoría" %>
+<h1 class="text-2xl font-bold">Auditoría</h1>
+<p class="text-sm text-ink-soft mt-1 mb-6">Historial de cambios sobre riesgos, controles y activos, más reciente primero.</p>
+
+<div class="card !p-0 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-ink-soft text-xs border-b border-border">
+        <th class="py-3 px-4 text-left">Fecha</th>
+        <th class="py-3 px-4 text-left">Usuario</th>
+        <th class="py-3 px-4 text-left">Acción</th>
+        <th class="py-3 px-4 text-left">Registro</th>
+        <th class="py-3 px-4 text-left">Detalle</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @versions.each do |version| %>
+        <tr class="border-b border-border last:border-0">
+          <td class="py-3 px-4 whitespace-nowrap"><%= version.created_at.strftime("%d/%m/%Y %H:%M") %></td>
+          <td class="py-3 px-4"><%= User.find_by(id: version.whodunnit)&.name || "Sistema" %></td>
+          <td class="py-3 px-4"><%= version.event.capitalize %></td>
+          <td class="py-3 px-4">
+            <%= version.item_type %>
+            <% if version.item_type == "Risk" && (risk = Risk.find_by(id: version.item_id)) %>
+              <%= link_to risk.risk_code, risk %>
+            <% end %>
+          </td>
+          <td class="py-3 px-4 text-ink-soft">
+            <% if version.object_changes.present? %>
+              <% version.changeset.except("updated_at").each do |field, (from, to)| %>
+                <div><%= field %>: <%= from.inspect %> → <%= to.inspect %></div>
+              <% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @versions.empty? %>
+        <tr><td colspan="5" class="py-6 px-4 text-center text-ink-soft">Todavía no hay historial.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

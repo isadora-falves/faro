@@ -1,0 +1,58 @@
+<% content_for :title, "Riesgos" %>
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold">Riesgos</h1>
+</div>
+
+<%= search_form_for @q, url: risks_path, html: { class: "flex gap-3 flex-wrap mb-5 items-end" } do |f| %>
+  <div class="field">
+    <%= f.label :status_eq, "Estado" %>
+    <%= f.select :status_eq, options_for_enum(RisksHelper::STATUS_LABELS), include_blank: "Todos" %>
+  </div>
+  <div class="field">
+    <%= f.label :inherent_risk_level_eq, "Nivel" %>
+    <%= f.select :inherent_risk_level_eq, options_for_enum(RisksHelper::LEVEL_LABELS), include_blank: "Todos" %>
+  </div>
+  <div class="field">
+    <%= label_tag "q_treatment_owner_id_eq", "Responsable" %>
+    <%= select_tag "q[treatment_owner_id_eq]",
+          options_from_collection_for_select(User.active.order(:name), :id, :name, params.dig(:q, :treatment_owner_id_eq)),
+          include_blank: "Todos" %>
+  </div>
+  <div class="field flex-1 min-w-[220px]">
+    <%= f.label :title_or_risk_code_cont, "Buscar" %>
+    <%= f.search_field :title_or_risk_code_cont, placeholder: "Buscar riesgo…" %>
+  </div>
+  <%= f.submit "Filtrar", class: "btn-secondary" %>
+<% end %>
+
+<div class="card !p-0 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-ink-soft text-xs border-b border-border">
+        <th class="py-3 px-4 text-left">Código</th>
+        <th class="py-3 px-4 text-left">Riesgo</th>
+        <th class="py-3 px-4 text-left">Nivel</th>
+        <th class="py-3 px-4 text-left">Responsable</th>
+        <th class="py-3 px-4 text-left">Estado</th>
+        <th class="py-3 px-4 text-left">Vencimiento</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @risks.each do |risk| %>
+        <tr class="border-b border-border hover:bg-bg">
+          <td class="py-3 px-4"><%= link_to risk.risk_code, risk, class: "font-semibold" %></td>
+          <td class="py-3 px-4"><%= risk.title %></td>
+          <td class="py-3 px-4"><span class="<%= risk_level_badge_class(risk.inherent_risk_level) %>"><%= risk_level_label(risk.inherent_risk_level) %></span></td>
+          <td class="py-3 px-4"><%= risk.treatment_owner&.name || risk.risk_owner.name %></td>
+          <td class="py-3 px-4 text-ink-soft"><%= risk_status_label(risk.status) %></td>
+          <td class="py-3 px-4 <%= 'text-crit font-semibold' if risk.treatment_deadline && risk.treatment_deadline < Date.current %>">
+            <%= risk.treatment_deadline&.strftime("%d/%m") || "—" %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @risks.empty? %>
+        <tr><td colspan="6" class="py-6 px-4 text-center text-ink-soft">No hay riesgos que coincidan con los filtros.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

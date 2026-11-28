@@ -1,0 +1,59 @@
+<% content_for :title, "Catálogo y crosswalk" %>
+<h1 class="text-2xl font-bold">Catálogo y crosswalk normativo</h1>
+<p class="text-sm text-ink-soft mt-1 mb-6">Mapeo entre ISO/IEC 27001 y DORA, y el catálogo unificado de controles que alimenta el registro de riesgos.</p>
+
+<div class="card mb-5">
+  <h2 class="text-sm font-semibold mb-4">Crosswalk ISO 27001 × DORA</h2>
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-ink-soft text-xs border-b border-border">
+        <th class="py-2 text-left">ISO/IEC 27001</th>
+        <th class="py-2 text-left">DORA</th>
+        <th class="py-2 text-left">Equivalencia</th>
+        <th class="py-2 text-left">Justificación</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @crosswalks.each do |cw| %>
+        <tr class="border-b border-border">
+          <td class="py-3 align-top"><%= cw.requirement_a.code %> <%= cw.requirement_a.title %></td>
+          <td class="py-3 align-top"><%= cw.requirement_b.code %> <%= cw.requirement_b.title %></td>
+          <td class="py-3 align-top">
+            <span class="<%= risk_level_badge_class(cw.equivalence_degree == 'total' ? 'low' : cw.equivalence_degree == 'partial' ? 'medium' : 'critical') %>">
+              <%= equivalence_label(cw.equivalence_degree) %>
+            </span>
+          </td>
+          <td class="py-3 align-top text-ink-soft"><%= cw.justification %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2 class="text-sm font-semibold mb-4">Catálogo unificado de controles</h2>
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-ink-soft text-xs border-b border-border">
+        <th class="py-2 text-left">Código</th>
+        <th class="py-2 text-left">Control</th>
+        <th class="py-2 text-left">Marcos</th>
+        <th class="py-2 text-left">Riesgos asociados</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @controls.each do |control| %>
+        <tr class="border-b border-border">
+          <td class="py-3"><strong><%= control.code %></strong></td>
+          <td class="py-3"><%= control.title %></td>
+          <td class="py-3">
+            <% control.framework_requirements.each do |req| %>
+              <span class="badge bg-bg text-ink-soft mr-1"><%= req.framework.code %> <%= req.code %></span>
+            <% end %>
+          </td>
+          <td class="py-3 text-ink-soft"><%= control.risks_count %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

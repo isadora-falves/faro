@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Faro — Catálogo y crosswalk</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --ink:#14181F;--ink-soft:#5B6472;--bg:#F5F6FA;--surface:#FFFFFF;--border:#E2E5EB;
+  --accent:#2F5FFF;--accent-ink:#1E46D1;--accent-soft:#E8EEFF;
+  --good-bg:#E1F5E9;--good-ink:#146C43;
+  --warn-bg:#FCEAD1;--warn-ink:#8A4B00;
+  --crit-bg:#FBE1DF;--crit-ink:#9A2B21;
+  --shadow:0 1px 2px rgba(20,24,31,.06),0 1px 1px rgba(20,24,31,.04);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+h1,h2{font-family:'Space Grotesk','Inter',system-ui,sans-serif;letter-spacing:-0.01em;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{color:var(--accent-ink);}
+table{border-collapse:collapse;width:100%;}
+th{text-align:left;font-size:12px;color:var(--ink-soft);font-weight:600;padding:0 10px 8px;border-bottom:1px solid var(--border);}
+td{padding:10px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top;}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;}
+.chip{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;background:var(--bg);color:var(--ink-soft);border:1px solid var(--border);margin-right:4px;}
+</style>
+</helmet>
+<div style="max-width:1280px;margin:0 auto;padding:28px 40px 64px;display:flex;flex-direction:column;gap:24px;box-sizing:border-box">
+
+<dc-import name="NavBar" active="catalogo" hint-size="100%,64px"></dc-import>
+
+<div>
+  <h1 style="margin:0;font-size:22px;font-weight:700">Catálogo y crosswalk normativo</h1>
+  <p style="margin:6px 0 0;color:var(--ink-soft);font-size:14px">Mapeo entre ISO/IEC 27001:2022 y DORA, y el catálogo unificado de controles que alimenta el registro de riesgos.</p>
+</div>
+
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:24px;display:flex;flex-direction:column;gap:12px">
+  <h2 style="margin:0;font-size:15px;font-weight:600">Crosswalk ISO 27001 × DORA</h2>
+  <table>
+    <thead><tr><th>ISO/IEC 27001:2022</th><th>DORA</th><th>Equivalencia</th><th>Justificación</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>A.5.15 Control de acceso</td>
+        <td>Art. 9 Gestión de accesos</td>
+        <td><span class="badge" style="background:var(--good-bg);color:var(--good-ink)">Total</span></td>
+        <td style="color:var(--ink-soft)">Ambas exigen control de acceso a sistemas críticos con el mismo alcance.</td>
+      </tr>
+      <tr>
+        <td>A.5.19 Seguridad en relaciones con proveedores</td>
+        <td>Art. 28 Gestión de proveedores TIC críticos</td>
+        <td><span class="badge" style="background:var(--warn-bg);color:var(--warn-ink)">Parcial</span></td>
+        <td style="color:var(--ink-soft)">DORA exige registro de información y evaluación de concentración que ISO no detalla.</td>
+      </tr>
+      <tr>
+        <td>A.5.30 Preparación de las TIC para la continuidad</td>
+        <td>Art. 11 Pruebas de resiliencia operativa digital</td>
+        <td><span class="badge" style="background:var(--warn-bg);color:var(--warn-ink)">Parcial</span></td>
+        <td style="color:var(--ink-soft)">ISO exige un plan; DORA exige pruebas periódicas documentadas y reportadas.</td>
+      </tr>
+      <tr>
+        <td style="color:var(--ink-soft)">— (sin equivalente directo)</td>
+        <td>Art. 19 Notificación de incidentes al supervisor</td>
+        <td><span class="badge" style="background:var(--crit-bg);color:var(--crit-ink)">Inexistente</span></td>
+        <td style="color:var(--ink-soft)">Obligación exclusiva de DORA: tener la ISO no implica cumplir esta notificación.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:24px;display:flex;flex-direction:column;gap:12px">
+  <h2 style="margin:0;font-size:15px;font-weight:600">Catálogo unificado de controles</h2>
+  <table>
+    <thead><tr><th>Código</th><th>Control</th><th>Marcos</th><th>Riesgos asociados</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>C-01</strong></td>
+        <td>Gestión de accesos</td>
+        <td><span class="chip">ISO A.5.15</span><span class="chip">DORA Art.9</span></td>
+        <td style="color:var(--ink-soft)">3</td>
+      </tr>
+      <tr>
+        <td><strong>C-07</strong></td>
+        <td>Gestión de proveedores TIC críticos</td>
+        <td><span class="chip">DORA Art.28</span></td>
+        <td style="color:var(--ink-soft)">1</td>
+      </tr>
+      <tr>
+        <td><strong>C-12</strong></td>
+        <td>Plan de continuidad y recuperación</td>
+        <td><span class="chip">ISO A.5.30</span><span class="chip">DORA Art.11</span></td>
+        <td style="color:var(--ink-soft)">2</td>
+      </tr>
+      <tr>
+        <td><strong>C-15</strong></td>
+        <td>Notificación de incidentes</td>
+        <td><span class="chip">DORA Art.19</span></td>
+        <td style="color:var(--ink-soft)">1</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

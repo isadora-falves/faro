@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <title><%= content_for?(:title) ? "#{content_for(:title)} · Faro" : "Faro" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "Chart.bundle", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="font-sans">
+    <% if user_signed_in? %>
+      <%= render "layouts/navbar" %>
+    <% end %>
+
+    <main class="max-w-6xl mx-auto px-6 py-8">
+      <% if notice %>
+        <p class="notice bg-good-bg text-good border border-good rounded-lg px-4 py-3 mb-6 text-sm"><%= notice %></p>
+      <% end %>
+      <% if alert %>
+        <p class="alert bg-crit-bg text-crit border border-crit rounded-lg px-4 py-3 mb-6 text-sm"><%= alert %></p>
+      <% end %>
+
+      <%= yield %>
+    </main>
+  </body>
+</html>

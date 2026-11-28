@@ -1,0 +1,396 @@
+<title>Faro — Plano do Projeto</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: single scrolling column of cards, max-width ~900px, sticky TOC collapses on phone */
+:root{
+  --bg:#F5F6FA;--surface:#FFFFFF;--ink:#14181F;--ink-soft:#5B6472;--border:#E2E5EB;
+  --accent:#2F5FFF;--accent-ink:#1E46D1;--accent-soft:#E8EEFF;
+  --good:#146C43;--good-bg:#E1F5E9;
+  --warn:#8A4B00;--warn-bg:#FCEAD1;
+  --crit:#9A2B21;--crit-bg:#FBE1DF;
+  --shadow:0 1px 2px rgba(20,24,31,.06),0 1px 1px rgba(20,24,31,.04);
+  --font-display:'Space Grotesk','Inter',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1116;--surface:#171B22;--ink:#F2F4F8;--ink-soft:#9AA3B2;--border:#2A2F3A;
+    --accent:#7C98FF;--accent-ink:#AFC0FF;--accent-soft:#1C2540;
+    --good:#7CD9A6;--good-bg:#132A20;
+    --warn:#F2B33D;--warn-bg:#2E2208;
+    --crit:#F3978A;--crit-bg:#331715;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 1px 1px rgba(0,0,0,.3);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1116;--surface:#171B22;--ink:#F2F4F8;--ink-soft:#9AA3B2;--border:#2A2F3A;
+  --accent:#7C98FF;--accent-ink:#AFC0FF;--accent-soft:#1C2540;
+  --good:#7CD9A6;--good-bg:#132A20;
+  --warn:#F2B33D;--warn-bg:#2E2208;
+  --crit:#F3978A;--crit-bg:#331715;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 1px 1px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:-0.01em;text-wrap:balance;color:var(--ink)}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono)}
+.wrap{max-width:880px;margin:0 auto;padding-block:48px 80px}
+.eyebrow{
+  text-transform:uppercase;font-size:12px;letter-spacing:.08em;color:var(--accent);font-weight:600;
+}
+header.hero{padding-bottom:8px}
+header.hero h1{font-size:clamp(32px,6vw,44px);margin:10px 0 6px;display:flex;align-items:center;gap:12px}
+header.hero p.lead{font-size:17px;color:var(--ink-soft);max-width:68ch;margin:0 0 20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.chip{
+  font-size:12.5px;padding:6px 12px;border-radius:999px;background:var(--surface);
+  border:1px solid var(--border);color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;
+}
+.chip b{color:var(--ink);font-weight:600}
+
+nav.toc{
+  display:flex;flex-wrap:wrap;gap:6px 14px;padding:14px 18px;background:var(--surface);
+  border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);margin-bottom:40px;
+}
+nav.toc a{font-size:13px;color:var(--ink-soft);text-decoration:none;white-space:nowrap}
+nav.toc a:hover{color:var(--accent)}
+
+section{margin-bottom:48px;scroll-margin-top:16px}
+section h2{font-size:22px;margin:0 0 6px}
+section .section-sub{color:var(--ink-soft);font-size:14.5px;margin:0 0 18px;max-width:68ch}
+section p{margin:0 0 14px;max-width:72ch}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  box-shadow:var(--shadow);padding:22px 24px;
+}
+.card + .card{margin-top:14px}
+.card h3{font-size:14.5px;margin:0 0 8px}
+.card p:last-child{margin-bottom:0}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;background:var(--surface);font-size:14px;min-width:560px}
+th{
+  text-align:left;font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-soft);
+  font-weight:600;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg);
+}
+td{padding:13px 16px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td code,th code{font-size:12.5px}
+
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill-good{background:var(--good-bg);color:var(--good)}
+.pill-warn{background:var(--warn-bg);color:var(--warn)}
+.pill-crit{background:var(--crit-bg);color:var(--crit)}
+.pill-neutral{background:var(--accent-soft);color:var(--accent-ink)}
+
+ul.plain,ol.plain{margin:0;padding-left:22px;max-width:72ch}
+ul.plain li,ol.plain li{margin-bottom:10px}
+ul.plain li:last-child,ol.plain li:last-child{margin-bottom:0}
+
+code.inline{
+  background:var(--accent-soft);color:var(--accent-ink);padding:1px 6px;border-radius:5px;font-size:13px;
+}
+
+pre.code-block{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);
+  padding:18px 20px;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--ink);white-space:pre;
+}
+
+.callout{
+  background:var(--accent-soft);border:1px solid var(--accent);border-left-width:3px;border-radius:10px;
+  padding:14px 18px;font-size:14px;color:var(--ink);max-width:72ch;
+}
+.callout b{color:var(--accent-ink)}
+
+figure{margin:0;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;background:var(--surface)}
+figure img{display:block;width:100%;max-width:100%;height:auto}
+figcaption{padding:12px 18px;font-size:13px;color:var(--ink-soft);border-top:1px solid var(--border)}
+
+.foot{color:var(--ink-soft);font-size:13px;padding-top:24px;border-top:1px solid var(--border)}
+
+@media (max-width:640px){
+  .wrap{padding-block:32px 56px}
+  nav.toc{display:none}
+}
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">GRC Challenge · Máster en Ciberseguridad</span>
+    <h1>
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="19" r="1.8" fill="var(--accent)"/>
+        <path d="M8.2 15.3a5.4 5.4 0 0 1 7.6 0" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+        <path d="M4.6 11.7a10.8 10.8 0 0 1 14.8 0" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/>
+      </svg>
+      Faro
+    </h1>
+    <p class="lead">Uma solução de Governance, Risk &amp; Compliance que une mapeamento normativo com um registro de riscos funcional — trabalho em dupla, Universidad Europea, 2026–2027.</p>
+    <div class="chips">
+      <span class="chip">⏱ <b>Prazo:</b>&nbsp;menos de 2 semanas</span>
+      <span class="chip">🏦 <b>Organização:</b>&nbsp;fintech fictícia de pagamentos, Valencia</span>
+      <span class="chip">📘 <b>Marcos:</b>&nbsp;ISO/IEC 27001:2022 + DORA</span>
+      <span class="chip">⚙️ <b>Stack:</b>&nbsp;Ruby on Rails + PostgreSQL</span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Sumário">
+    <a href="#pede-faz">O que pedem / o que fazemos</a>
+    <a href="#aberto">Pontos em aberto</a>
+    <a href="#escopo">Corte de escopo</a>
+    <a href="#arquitetura">Arquitetura</a>
+    <a href="#execucao">Execução local</a>
+    <a href="#pastas">Estrutura de pastas</a>
+    <a href="#divisao">Divisão do trabalho</a>
+    <a href="#cronograma">Cronograma</a>
+    <a href="#riscos">Riscos técnicos</a>
+    <a href="#arquivos">Arquivos críticos</a>
+    <a href="#verificacao">Verificação</a>
+    <a href="#telas">Exemplos de tela</a>
+  </nav>
+
+  <section id="pede-faz">
+    <h2>O que o trabalho pede e o que vamos fazer</h2>
+    <p class="section-sub">O GRC Challenge tem quatro componentes avaliados. Cada um pede uma coisa específica — e já temos uma decisão de como atender cada um.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Componente</th><th>O que pedem</th><th>O que vamos fazer</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Mapeamento normativo</strong><br><span class="pill pill-neutral">20%</span></td>
+            <td>Escolher ao menos 2 marcos, mapear requisitos entre eles classificando o grau de equivalência (total/parcial/inexistente) com justificativa, e montar um catálogo unificado de controles rastreável até os marcos originais.</td>
+            <td>ISO/IEC 27001:2022 + DORA, com a tese central <em>"ter a ISO não garante cumprir a DORA"</em>. Crosswalk documentado em <code class="inline">db/seed_data/crosswalk.csv</code>, catálogo com status <code class="inline">existing</code>/<code class="inline">planned</code>/<code class="inline">implemented</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Registro de riscos</strong><br><span class="pill pill-crit">30% — maior peso</span></td>
+            <td>Sistema funcional (não maquete) com ~29 campos, cálculo automático de risco inerente/residual, matriz de risco, dashboard, e controle de acesso que restrinja de verdade por papel.</td>
+            <td>App em Ruby on Rails + PostgreSQL: Devise (autenticação), Pundit (autorização por papel, testada com request specs), PaperTrail (auditoria), e uma regra explícita de como a efetividade dos controles reduz o risco residual.</td>
+          </tr>
+          <tr>
+            <td><strong>Memória técnica</strong><br><span class="pill pill-neutral">25%</span></td>
+            <td>Documento de até ~10 páginas justificando as decisões, não só descrevendo a ferramenta.</td>
+            <td>Escrita em paralelo ao código, cobrindo os 11 pontos pedidos: contexto, marcos, metodologia de mapeamento, metodologia de risco, arquitetura, funcionalidades, evidências de teste, riscos e recomendações, limitações, reprodutibilidade e divisão do trabalho.</td>
+          </tr>
+          <tr>
+            <td><strong>Apresentação e defesa</strong><br><span class="pill pill-neutral">25%</span></td>
+            <td>15 minutos, simulando uma exposição à diretoria, com demo ao vivo do fluxo completo.</td>
+            <td>Narrativa de abertura ("segunda-feira, 9h, o provedor cloud caiu") + demo guiada pelos 7 passos do formulário de risco + vídeo gravado de backup.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="aberto">
+    <h2>Pontos ainda em aberto</h2>
+    <ul class="plain">
+      <li><strong>Nome "Faro"</strong>: funciona, mas falta confirmar com a dupla.</li>
+      <li><strong>Organização e marcos</strong> (fintech de pagamentos em Valencia, DORA + ISO/IEC 27001:2022): ponto de partida do brainstorm, confirmar com a dupla nos primeiros dias.</li>
+      <li><strong>Stack</strong>: Ruby on Rails + PostgreSQL — decisão já tomada pelo usuário, substitui a sugestão original de Next.js/Supabase.</li>
+    </ul>
+  </section>
+
+  <section id="escopo">
+    <h2>Corte de escopo</h2>
+    <p class="section-sub">Regra de prioridade se o tempo apertar: <strong>Risk Register (30%) &gt; Crosswalk (20%) &gt; diferenciais de apresentação.</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Camada</th><th>O que entra</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Núcleo obrigatório</td>
+            <td>Schema completo (~29 campos), dropdowns reais, cálculo automático de risco inerente/residual com regra de redução explícita e justificada, matriz de risco visual, dashboard com KPIs, catálogo unificado de controles + crosswalk ISO×DORA com rastreabilidade requisito→controle→risco→tratamento completa, CRUD funcional, autorização que restrinja de fato o acesso por papel, dados fictícios, forma de rodar localmente + exportação de dados, deploy acessível ao professor.</td>
+            <td><span class="pill pill-crit">Sempre fazer</span></td>
+          </tr>
+          <tr>
+            <td>Alto valor, custo moderado</td>
+            <td>RBAC completo (5 papéis) via Pundit com policies/scopes testadas, histórico de auditoria (PaperTrail) com visualização "antes e depois" na tela do risco, tratamentos com prazos/vencidos, gráfico radar no dashboard (Chartkick).</td>
+            <td><span class="pill pill-warn">Se o ritmo permitir</span></td>
+          </tr>
+          <tr>
+            <td>Stretch (cortar primeiro)</td>
+            <td>Restrição por coluna/campo, fluxo de aprovação multi-etapa, heatmap de cobertura normativa, simulador "what-if", PDF automático, notificações por e-mail, UI de administração de usuários.</td>
+            <td><span class="pill pill-neutral">Só se sobrar tempo</span></td>
+          </tr>
+          <tr>
+            <td>Não fazer agora</td>
+            <td>Multi-tenant real, importação OSCAL, i18n completo além de ES, suíte de testes exaustiva.</td>
+            <td><span class="pill pill-good">Só "preparado" no modelo</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="arquitetura">
+    <h2>Arquitetura e modelo de dados</h2>
+    <p class="section-sub">Ruby on Rails 7.x + PostgreSQL, server-rendered com Hotwire (Turbo + Stimulus). UI em espanhol, nomes de tabelas/colunas em inglês snake_case.</p>
+
+    <div class="card">
+      <h3>Gems-chave</h3>
+      <p><code class="inline">devise</code> (autenticação) · <code class="inline">pundit</code> (autorização por papel) · <code class="inline">paper_trail</code> (histórico de auditoria) · <code class="inline">ransack</code> (filtros/ordenação) · <code class="inline">pagy</code> (paginação) · <code class="inline">chartkick</code> + <code class="inline">groupdate</code> (gráficos) · <code class="inline">simple_form</code> · <code class="inline">tailwindcss-rails</code> ou <code class="inline">bootstrap</code>.</p>
+    </div>
+
+    <div class="card">
+      <h3>Modelos</h3>
+      <p><code class="inline">Organization</code>, <code class="inline">User</code> (Devise + <code class="inline">role</code> enum: admin/risk_manager/treatment_owner/validator/viewer), <code class="inline">AssetType</code>, <code class="inline">Asset</code>, <code class="inline">Framework</code>, <code class="inline">FrameworkRequirement</code> (código + resumo próprio, nunca texto oficial copiado), <code class="inline">RequirementCrosswalk</code> (grau de equivalência + justificativa + <code class="inline">gap_notes</code>), <code class="inline">UnifiedControl</code>, <code class="inline">ControlRequirementLink</code>, <code class="inline">RiskMethodologyParam</code> (escalas/fórmula/limiares parametrizáveis), <code class="inline">Risk</code> (tabela central, ~29 campos + <code class="inline">risk_category</code> enum para o radar), <code class="inline">RiskControl</code> (join model risco↔controle).</p>
+    </div>
+
+    <div class="card">
+      <h3><code class="inline">RiskControl</code> com campo <code class="inline">status</code></h3>
+      <p>O catálogo unificado serve tanto para registrar controles <em>existentes</em> quanto para escolher <em>novas medidas de tratamento</em>. Enum <code class="inline">status</code>: <code class="inline">existing</code> / <code class="inline">planned</code> / <code class="inline">implemented</code>. Fecha a rastreabilidade norma → controle → risco → tratamento: quando um <code class="inline">Risk</code> entra em tratamento, a ação escolhida referencia um <code class="inline">UnifiedControl</code> com <code class="inline">status: planned</code>, e passa a <code class="inline">implemented</code> quando a validação é registrada.</p>
+    </div>
+
+    <div class="card">
+      <h3>Metodologia de risco</h3>
+      <p>Base ISO 27005, probabilidade e impacto em escala 1-5, fórmula <code class="inline">score = likelihood × impact</code> (1-25), bandas Baixo 1-4 / Médio 5-9 / Alto 10-15 / Crítico 16-25.</p>
+      <div class="callout">
+        <b>Regra de redução do risco residual</b> (explícita e justificável, exigida pelo professor): usa-se a maior efetividade entre os controles com <code class="inline">status: implemented</code>. Redução de <strong>probabilidade</strong> — <code class="inline">high</code> → −2 níveis, <code class="inline">medium</code> → −1 nível, <code class="inline">low</code>/<code class="inline">none</code> → 0, piso em 1. Redução de <strong>impacto</strong> só se aplica a controles <code class="inline">corrective</code>/<code class="inline">recovery</code> (ex.: backup, continuidade) — preventivos/detectivos reduzem só probabilidade. Leitura padrão de ISO 27005 / NIST 800-30, evita a crítica de "números arbitrários".
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Reavaliação / "antes e depois" (passo 9 da demo)</h3>
+      <p>A tela <code class="inline">risks/show</code> exibe o risco inerente e o residual mais recente lado a lado, mais um painel comparando os valores antes e depois da validação do tratamento — usando o histórico do PaperTrail para buscar a versão anterior. É um momento forte da demo obrigatória.</p>
+    </div>
+
+    <div class="card">
+      <h3>Autorização</h3>
+      <p>Pundit <code class="inline">RiskPolicy</code> com <code class="inline">Scope</code> por papel — <code class="inline">treatment_owner</code> só vê/edita riscos onde é responsável, <code class="inline">validator</code> só vê pendentes de validação atribuídos a ele, <code class="inline">admin</code>/<code class="inline">risk_manager</code> veem tudo, <code class="inline">viewer</code> só leitura. Demonstrar com request specs (RSpec) que confirmam <code class="inline">403</code>/redirecionamento ao acessar registros de outro responsável — evidência para a memória técnica.</p>
+    </div>
+
+    <div class="card">
+      <h3>Telas</h3>
+      <p><code class="inline">sessions</code> (Devise) · <code class="inline">dashboard</code> (KPIs com Chartkick) · <code class="inline">risks</code> (<code class="inline">index</code> com Ransack + badges, <code class="inline">new</code>/<code class="inline">edit</code> em abas espelhando os 10 passos da demo, <code class="inline">show</code> com painel antes/depois) · <code class="inline">risk_matrix</code> (grid 5×5) · <code class="inline">frameworks</code>, <code class="inline">crosswalks</code>, <code class="inline">unified_controls</code> (catálogo navegável por status) · <code class="inline">versions</code>/<code class="inline">audit</code> (PaperTrail).</p>
+    </div>
+  </section>
+
+  <section id="execucao">
+    <h2>Execução local e exportação de dados</h2>
+    <p>Qualquer hospedagem gratuita (Render, Fly.io etc.) pode hibernar por inatividade e estar fora do ar justo quando o professor for testar. O enunciado também exige explicitamente uma exportação dos dados quando se usa plataforma externa. Além do link de deploy:</p>
+    <ul class="plain">
+      <li>Incluir no <code class="inline">README.md</code> um passo a passo de execução 100% local: <code class="inline">bin/setup</code> (ou <code class="inline">bundle install &amp;&amp; rails db:setup</code>), <code class="inline">rails db:seed</code>, <code class="inline">rails server</code> — sem depender de nenhum serviço externo no ar.</li>
+      <li>Incluir uma exportação dos dados de demonstração (<code class="inline">pg_dump</code> do banco de seed, ou os próprios <code class="inline">db/seed_data/*.csv</code> + <code class="inline">db/seeds.rb</code>) como parte do entregável "Solución".</li>
+      <li>Deixar claro no README que, se o deploy estiver hibernando, o primeiro acesso pode demorar alguns segundos para "acordar".</li>
+    </ul>
+  </section>
+
+  <section id="pastas">
+    <h2>Estrutura de pastas (convenção Rails)</h2>
+    <pre class="code-block">faro/
+├── README.md, .gitignore, Gemfile
+├── app/
+│   ├── models/ (organization, user, asset, asset_type, framework, framework_requirement,
+│   │            requirement_crosswalk, unified_control, control_requirement_link,
+│   │            risk_methodology_param, risk, risk_control)
+│   ├── policies/ (risk_policy.rb, application_policy.rb)
+│   ├── services/ (risk_calculator.rb)
+│   ├── controllers/ (dashboard_controller.rb, risks_controller.rb, risk_matrix_controller.rb,
+│   │                 frameworks_controller.rb, crosswalks_controller.rb, unified_controls_controller.rb)
+│   └── views/ (por controller, + partials de formulário em abas + partial "antes/depois")
+├── db/
+│   ├── migrate/ (uma migration por tabela, na ordem de dependência)
+│   ├── seeds.rb
+│   └── seed_data/ (iso27001_requisitos.csv, dora_requisitos.csv, crosswalk.csv, catalogo_controles.csv)
+├── docs/
+│   ├── org-ficticia.md, metodologia-riesgo.md
+│   └── memoria-tecnica/ (rascunho em markdown)
+└── spec/ (RSpec: models, policies, requests/authorization_spec.rb, system specs do fluxo de 10 passos)</pre>
+  </section>
+
+  <section id="divisao">
+    <h2>Divisão de trabalho sugerida na dupla</h2>
+    <p>O cronograma assume que <strong>uma pessoa (o usuário) foca no código</strong> e a <strong>dupla foca na coluna "em paralelo"</strong>: seleção e justificativa dos marcos, pesquisa e redação do crosswalk, definição/justificativa da metodologia de risco e redação da memória técnica. Só funciona com <strong>revisão cruzada constante</strong>: o parceiro revisa se o código reflete a metodologia que está escrevendo, e o usuário revisa se o crosswalk é tecnicamente representável no catálogo implementado. <strong>Os dois precisam ser capazes de defender o projeto inteiro na apresentação</strong>, independentemente de quem programou o quê — por isso os checkpoints do cronograma (dias 1 e 9) devem ser momentos de alinhamento conjunto.</p>
+  </section>
+
+  <section id="cronograma">
+    <h2>Cronograma (10–13 dias úteis)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Dia</th><th>Código</th><th>Em paralelo</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code class="inline">rails new</code>, Postgres, Devise, Pundit, skeleton de migrations. <strong>Checkpoint:</strong> confirmar nome/organização/marcos com a dupla.</td><td>Selecionar ~15-25 requisitos DORA×ISO a mapear</td></tr>
+          <tr><td>2–3</td><td>Migrations completas (incl. <code class="inline">risk_controls.status</code>) + <code class="inline">db/seeds.rb</code> + policies Pundit (Tier 1)</td><td>Resumos próprios dos requisitos (nunca copiar texto oficial)</td></tr>
+          <tr><td>4–5</td><td>CRUD de riscos com enums/dropdowns, Ransack nos filtros</td><td>Rascunho do <code class="inline">crosswalk.csv</code> (equivalência + justificativa + gaps)</td></tr>
+          <tr><td>6</td><td><code class="inline">RiskCalculator</code> (regra de redução) + <code class="inline">RiskControl</code> + compliance mapping</td><td>Revisão cruzada das citações normativas entre a dupla</td></tr>
+          <tr><td>7</td><td>Tratamentos, prazos, vencidos, validação, painel "antes/depois"</td><td>Fechar catálogo unificado de controles</td></tr>
+          <tr><td>8</td><td>Matriz de risco visual + dashboard (Chartkick)</td><td>Importar CSVs via <code class="inline">db/seeds.rb</code></td></tr>
+          <tr><td>9</td><td>PaperTrail + <code class="inline">spec/requests/authorization_spec.rb</code> + correção de vazamentos. <strong>Checkpoint conjunto:</strong> cortar stretch se atrasado.</td><td>—</td></tr>
+          <tr><td>10</td><td>Dados de demo, deploy (Render.com ou Fly.io), README com instruções locais + exportação</td><td>—</td></tr>
+          <tr><td>11–12</td><td>Buffer/polish, vídeo de backup da demo</td><td>Escrever memória técnica</td></tr>
+          <tr><td>13</td><td>Ensaio da apresentação (15 min, narrativa "segunda-feira 9h, provedor cloud caiu")</td><td>Revisão final</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="riscos">
+    <h2>Riscos técnicos e cuidados</h2>
+    <ul class="plain">
+      <li>Autorização mal implementada vaza dados entre papéis — testar via request specs diretos no controller.</li>
+      <li>Escopo maior que o tempo — fixar o corte no Dia 1.</li>
+      <li>Regra de redução de risco residual precisa estar documentada e justificada, não arbitrária.</li>
+      <li><strong>Crosswalk com citações erradas</strong> — cada código de artigo/cláusula deve ser conferido manualmente contra o PDF da ISO e o texto oficial do DORA (EUR-Lex).</li>
+      <li>Nunca commitar o PDF/texto literal da ISO 27001 no repositório — só código de cláusula + resumo próprio.</li>
+      <li>Dados e e-mails sempre fictícios.</li>
+      <li>Credenciais (<code class="inline">master.key</code>) nunca no git.</li>
+      <li>Hospedagem free tier pode hibernar — execução local e exportação de dados são obrigatórias, não opcionais.</li>
+      <li>Vencimento de prazo calculado via scope/método, não coluna booleana armazenada.</li>
+    </ul>
+  </section>
+
+  <section id="arquivos">
+    <h2>Arquivos críticos</h2>
+    <ul class="plain">
+      <li><code class="inline">db/migrate/*_create_risks.rb</code> e <code class="inline">db/migrate/*_create_risk_controls.rb</code> (com <code class="inline">status</code>)</li>
+      <li><code class="inline">app/policies/risk_policy.rb</code></li>
+      <li><code class="inline">app/services/risk_calculator.rb</code> (regra de redução documentada)</li>
+      <li><code class="inline">db/seed_data/crosswalk.csv</code></li>
+      <li><code class="inline">spec/requests/authorization_spec.rb</code></li>
+      <li><code class="inline">docs/metodologia-riesgo.md</code> (justificativa da regra de redução)</li>
+    </ul>
+  </section>
+
+  <section id="verificacao">
+    <h2>Verificação</h2>
+    <ol class="plain">
+      <li>Rodar <code class="inline">spec/requests/authorization_spec.rb</code> autenticando como cada papel e confirmar que cada um só acessa os registros permitidos via chamada direta ao controller.</li>
+      <li>Percorrer manualmente o fluxo de demonstração obrigatório de 10 passos, conferindo especialmente o passo 9 (reavaliação) no painel "antes/depois".</li>
+      <li>Conferir manualmente cada referência normativa do <code class="inline">crosswalk.csv</code> contra o PDF da ISO/IEC 27001:2022 e o texto oficial do DORA no EUR-Lex.</li>
+      <li>Confirmar que a aplicação roda localmente do zero (<code class="inline">bin/setup</code> + <code class="inline">rails db:seed</code>) sem depender de nenhum serviço externo, e que existe uma exportação dos dados de demonstração.</li>
+      <li>Confirmar que o deploy está acessível com usuários de teste de cada papel e dados de exemplo, sem exigir ajustes do professor.</li>
+    </ol>
+  </section>
+
+  <section id="telas">
+    <h2>Exemplos de tela</h2>
+    <p class="section-sub">Mockups ilustrativos (dados fictícios) do que o Rails vai renderizar de verdade.</p>
+
+    <figure style="margin-bottom:16px">
+      <img src="assets/dashboard-mockup.png" alt="Mockup do dashboard com KPIs, matriz de risco e radar inerente/residual" loading="lazy">
+      <figcaption>Dashboard — KPIs, matriz de risco e radar inerente/residual. Fecha o passo 10 da demo obrigatória (atualizar indicadores).</figcaption>
+    </figure>
+
+    <figure>
+      <img src="assets/risklist-mockup.png" alt="Mockup da lista de riscos com filtros e badges de criticidade" loading="lazy">
+      <figcaption>Lista de riscos — badges de cor por <code class="inline">risk_level</code>, filtros via Ransack, vencimento destacado quando o tratamento está atrasado (<code class="inline">v_overdue_treatments</code>).</figcaption>
+    </figure>
+  </section>
+
+  <p class="foot">Plano técnico do projeto "Faro" — GRC Challenge, Máster en Ciberseguridad (Universidad Europea, 2026–2027). Exportado do documento de planejamento.</p>
+
+</div>

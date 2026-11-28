@@ -1,0 +1,52 @@
+<% editable = @policy.permitted_attributes.include?(:risk_treatment_strategy) %>
+<%= form_with model: @risk, url: risk_path(@risk, tab: "tratamiento"), method: :patch, local: true, class: "flex flex-col gap-5" do |f| %>
+  <div class="grid grid-cols-2 gap-5">
+    <div class="field">
+      <%= f.label :risk_treatment_strategy, "Estrategia de tratamiento" %>
+      <%= f.select :risk_treatment_strategy, options_for_enum(RisksHelper::STRATEGY_LABELS), { include_blank: true }, disabled: !editable %>
+    </div>
+    <div class="field">
+      <%= f.label :treatment_owner_id, "Responsable del tratamiento" %>
+      <%= f.collection_select :treatment_owner_id, User.active.order(:name), :id, :name, { include_blank: true }, disabled: !editable %>
+    </div>
+  </div>
+  <div class="field">
+    <%= f.label :treatment_actions, "Acciones de tratamiento" %>
+    <%= f.text_area :treatment_actions, rows: 3, disabled: !editable %>
+  </div>
+  <div class="grid grid-cols-2 gap-5">
+    <div class="field max-w-xs">
+      <%= f.label :treatment_deadline, "Fecha límite" %>
+      <%= f.date_field :treatment_deadline, disabled: !editable %>
+    </div>
+    <div class="field">
+      <%= f.label :acceptance_owner_id, "Responsable de la aceptación (si estrategia = Aceptar)" %>
+      <%= f.collection_select :acceptance_owner_id, User.active.order(:name), :id, :name, { include_blank: "— No aplica —" }, disabled: !editable %>
+    </div>
+  </div>
+
+  <div class="border-t border-border pt-5">
+    <h3 class="font-semibold text-sm mb-1">Riesgo residual objetivo (planificado)</h3>
+    <p class="text-xs text-ink-soft mb-3">Lo que se espera alcanzar con este tratamiento, para comparar después con el residual real medido.</p>
+    <div class="grid grid-cols-3 gap-5 items-end">
+      <div class="field">
+        <%= f.label :target_residual_likelihood, "Probabilidad objetivo" %>
+        <%= f.select :target_residual_likelihood, (1..5).map { |n| ["#{n}", n] }, { include_blank: true }, disabled: !editable %>
+      </div>
+      <div class="field">
+        <%= f.label :target_residual_impact, "Impacto objetivo" %>
+        <%= f.select :target_residual_impact, (1..5).map { |n| ["#{n}", n] }, { include_blank: true }, disabled: !editable %>
+      </div>
+      <% if @risk.target_residual_score %>
+        <div class="bg-accent-soft text-accent-ink text-center px-4 py-3 rounded-lg">
+          <div class="text-xs opacity-80">Objetivo planificado</div>
+          <div class="text-lg font-bold"><%= @risk.target_residual_score %></div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <% if editable %>
+    <div><%= f.submit "Guardar", class: "btn-primary" %></div>
+  <% end %>
+<% end %>

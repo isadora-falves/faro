@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Faro — Barra de navegación</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="display:flex;align-items:center;gap:28px;padding:14px 20px;background:var(--surface,#fff);border:1px solid var(--border,#E2E5EB);border-radius:12px;box-shadow:var(--shadow,0 1px 2px rgba(20,24,31,.06));flex-wrap:wrap">
+  <span style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;font-family:'Space Grotesk','Inter',system-ui,sans-serif;color:var(--ink,#14181F)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0">
+      <circle cx="12" cy="19" r="1.6" fill="var(--accent,#2F5FFF)"></circle>
+      <path d="M8.2 15.3a5.4 5.4 0 0 1 7.6 0" stroke="var(--accent,#2F5FFF)" stroke-width="2" stroke-linecap="round" opacity="0.9"></path>
+      <path d="M4.6 11.7a10.8 10.8 0 0 1 14.8 0" stroke="var(--accent,#2F5FFF)" stroke-width="2" stroke-linecap="round" opacity="0.5"></path>
+    </svg>
+    Faro
+  </span>
+  <a href="Main.dc.html" style="{{resumenStyle}}">Resumen</a>
+  <a href="RiskList.dc.html" style="{{riesgosStyle}}">Riesgos</a>
+  <a href="Catalog.dc.html" style="{{catalogoStyle}}">Catálogo</a>
+  <a href="Matrix.dc.html" style="{{matrizStyle}}">Matriz</a>
+  <a href="Audit.dc.html" style="{{auditoriaStyle}}">Auditoría</a>
+  <a href="Users.dc.html" style="{{usuariosStyle}}">Usuarios</a>
+  <span style="flex:1"></span>
+  <sc-if value="{{showNew}}" hint-placeholder-val="{{ true }}">
+    <a href="RiskForm.dc.html" style="background:var(--accent,#2F5FFF);color:#fff;padding:9px 16px;border-radius:8px;font-size:14px;font-weight:600">+ Nuevo riesgo</a>
+  </sc-if>
+  <div style="position:relative">
+    <button type="button" onClick="{{toggleNotif}}" aria-label="Notificaciones" style="background:none;border:none;cursor:pointer;position:relative;padding:6px;display:flex;align-items:center;border-radius:8px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0-6 6v3.2c0 .5-.2 1-.5 1.4L4 15.5c-.6.8 0 2 1 2h14c1 0 1.6-1.2 1-2l-1.5-2A2 2 0 0 1 18 12.2V9a6 6 0 0 0-6-6Z" stroke="var(--ink-soft,#5B6472)" stroke-width="1.6" stroke-linejoin="round"></path>
+        <path d="M9.5 19a2.5 2.5 0 0 0 5 0" stroke="var(--ink-soft,#5B6472)" stroke-width="1.6" stroke-linecap="round"></path>
+      </svg>
+      <span style="position:absolute;top:2px;right:2px;background:var(--crit-ink,#9A2B21);color:#fff;font-size:10px;font-weight:700;border-radius:999px;min-width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0 3px;line-height:1">2</span>
+    </button>
+    <sc-if value="{{showNotif}}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;right:0;top:40px;width:280px;background:var(--surface,#fff);border:1px solid var(--border,#E2E5EB);border-radius:10px;box-shadow:var(--shadow,0 1px 2px rgba(20,24,31,.06));padding:8px;z-index:10;text-align:left">
+        <div style="font-size:12px;font-weight:600;color:var(--ink,#14181F);padding:6px 8px">Notificaciones</div>
+        <a href="RiskForm.dc.html" style="display:block;padding:8px;border-radius:8px;font-size:12.5px;color:var(--ink,#14181F)">
+          <strong style="color:var(--warn-ink,#8A4B00)">R-005</strong> — pendiente de tu validación
+        </a>
+        <a href="RiskList.dc.html" style="display:block;padding:8px;border-radius:8px;font-size:12.5px;color:var(--ink,#14181F)">
+          <strong style="color:var(--crit-ink,#9A2B21)">R-003</strong> — revisión vence en 3 días
+        </a>
+      </div>
+    </sc-if>
+  </div>
+  <span style="color:var(--ink-soft,#5B6472);font-size:13px">Ana Torres · Validador</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":64}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active;
+    const activeStyle = 'font-weight:600;color:var(--ink,#14181F);border-bottom:2px solid var(--accent,#2F5FFF);padding-bottom:4px';
+    const inactiveStyle = 'color:var(--ink-soft,#5B6472);border-bottom:2px solid transparent;padding-bottom:4px';
+    return {
+      resumenStyle: active === 'resumen' ? activeStyle : inactiveStyle,
+      riesgosStyle: active === 'riesgos' ? activeStyle : inactiveStyle,
+      catalogoStyle: active === 'catalogo' ? activeStyle : inactiveStyle,
+      matrizStyle: active === 'matriz' ? activeStyle : inactiveStyle,
+      auditoriaStyle: active === 'auditoria' ? activeStyle : inactiveStyle,
+      usuariosStyle: active === 'usuarios' ? activeStyle : inactiveStyle,
+      showNew: this.props.showNew !== 'false' && this.props.showNew !== false,
+      showNotif: (this.state && this.state.showNotif) || false,
+      toggleNotif: () => this.setState({ showNotif: !(this.state && this.state.showNotif) })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<% editable = @policy.permitted_attributes.include?(:risk_owner_id) %>
+<%= form_with model: @risk, url: risk_path(@risk, tab: "responsable"), method: :patch, local: true, class: "flex flex-col gap-5" do |f| %>
+  <div class="field max-w-md">
+    <%= f.label :risk_owner_id, "Responsable del riesgo" %>
+    <%= f.collection_select :risk_owner_id, User.active.order(:name), :id, :name, {}, disabled: !editable %>
+  </div>
+  <div class="text-sm text-ink-soft">
+    Equipo: <%= @risk.risk_owner.team.presence || "—" %>
+  </div>
+  <% if editable %>
+    <div><%= f.submit "Guardar", class: "btn-primary" %></div>
+  <% end %>
+<% end %>

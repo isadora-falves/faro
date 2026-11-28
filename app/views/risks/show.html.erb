@@ -1,0 +1,44 @@
+<% content_for :title, "#{@risk.risk_code} · #{@risk.title}" %>
+
+<div class="flex items-start justify-between gap-4 flex-wrap mb-6">
+  <div>
+    <%= link_to "← Volver a Riesgos", risks_path, class: "text-sm text-ink-soft" %>
+    <h1 class="text-2xl font-bold mt-2"><%= @risk.risk_code %> · <%= @risk.title %></h1>
+    <p class="text-xs text-ink-soft mt-1">
+      Creado por <%= @risk.created_by&.name || @risk.risk_owner.name %> el <%= @risk.created_at.strftime("%d/%m/%Y") %>
+      <% if @risk.updated_by %> · Última modificación: <%= @risk.updated_by.name %>, <%= @risk.updated_at.strftime("%d/%m/%Y") %><% end %>
+    </p>
+
+    <%= form_with model: @risk, url: risk_path(@risk, tab: @tab), method: :patch, local: true, class: "flex items-center gap-2 mt-3" do |f| %>
+      <span class="text-xs text-ink-soft">Estado:</span>
+      <%= f.select :status, options_for_enum(RisksHelper::STATUS_LABELS).map { |l, v| [l, v] },
+            { selected: @risk.status }, { disabled: !@policy.permitted_attributes.include?(:status),
+            class: "border border-border rounded-md px-2 py-1 text-sm font-semibold bg-surface", onchange: "this.form.requestSubmit()" } %>
+    <% end %>
+  </div>
+
+  <%= link_to risk_path(@risk, format: :pdf), class: "btn-secondary flex items-center gap-2", target: "_blank" do %>
+    ⬇ Descargar informe PDF
+  <% end %>
+</div>
+
+<div data-controller="tabs">
+  <div class="flex gap-1 flex-wrap bg-surface border border-border rounded-xl shadow-sm p-1.5 mb-6">
+    <% [
+      ["activo", "1. Activo"], ["responsable", "2. Responsable"], ["inherente", "3. Evaluación inherente"],
+      ["controles", "4. Controles"], ["residual", "5. Evaluación residual"], ["tratamiento", "6. Tratamiento"],
+      ["validacion", "7. Validación"], ["historial", "Historial"]
+    ].each do |(name, label)| %>
+      <button type="button" class="tab <%= 'tab-active' if @tab == name %>" data-tabs-target="tab"
+              data-tab-name="<%= name %>" data-action="tabs#select"><%= label %></button>
+    <% end %>
+  </div>
+
+  <div class="card">
+    <% [:activo, :responsable, :inherente, :controles, :residual, :tratamiento, :validacion, :historial].each do |section| %>
+      <div data-tabs-target="panel" data-tab-name="<%= section %>" <%= "hidden" unless @tab == section.to_s %>>
+        <%= render "risks/tabs/#{section}" %>
+      </div>
+    <% end %>
+  </div>
+</div>

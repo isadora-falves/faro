@@ -1,0 +1,5 @@
+<% content_for :title, "Nuevo usuario" %>
+<h1 class="text-2xl font-bold mb-6">Nuevo usuario</h1>
+<div class="card max-w-xl">
+  <%= render "form", user: @user, url: users_path %>
+</div>

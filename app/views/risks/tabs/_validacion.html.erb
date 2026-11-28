@@ -1,0 +1,52 @@
+<% can_edit = @policy.permitted_attributes.include?(:validation_status) %>
+<% if can_edit %>
+  <%= form_with model: @risk, url: risk_path(@risk, tab: "validacion"), method: :patch, local: true, class: "flex flex-col gap-5" do |f| %>
+    <div class="grid grid-cols-2 gap-5">
+      <div class="field">
+        <%= f.label :validation_status, "Estado de validación" %>
+        <%= f.select :validation_status, options_for_enum(RisksHelper::VALIDATION_LABELS) %>
+      </div>
+      <div class="field">
+        <%= f.label :validated_by_id, "Validado por" %>
+        <%= f.collection_select :validated_by_id, User.where(role: :validator).order(:name), :id, :name,
+              { selected: @risk.validated_by_id || current_user.id } %>
+      </div>
+    </div>
+    <div class="field">
+      <%= f.label :validation_evidence, "Evidencia de validación" %>
+      <%= f.text_area :validation_evidence, rows: 2 %>
+    </div>
+    <div class="grid grid-cols-2 gap-5">
+      <div class="field">
+        <%= f.label :last_review_date, "Última revisión" %>
+        <%= f.date_field :last_review_date, value: Date.current %>
+      </div>
+      <div class="field">
+        <%= f.label :next_review_date, "Próxima revisión" %>
+        <%= f.date_field :next_review_date %>
+      </div>
+    </div>
+    <%= f.hidden_field :validated_at, value: Time.current %>
+    <div><%= f.submit "Guardar validación", class: "btn-primary" %></div>
+  <% end %>
+<% else %>
+  <div class="flex items-center gap-2 bg-warn-bg text-warn border border-warn rounded-lg px-4 py-3 text-sm mb-4">
+    Su rol actual no puede aprobar este paso — solo <strong>Validador</strong> (o Admin) puede editar la validación.
+    La misma <code class="bg-surface px-1.5 py-0.5 rounded">RiskPolicy</code> bloquea esta acción también en el servidor.
+  </div>
+  <div class="grid grid-cols-2 gap-5 text-sm">
+    <div><div class="text-xs text-ink-soft">Estado de validación</div><div><%= risk_validation_label(@risk.validation_status) %></div></div>
+    <div><div class="text-xs text-ink-soft">Validado por</div><div><%= @risk.validated_by&.name || "—" %></div></div>
+  </div>
+  <div class="mt-4 text-sm">
+    <div class="text-xs text-ink-soft mb-1">Evidencia de validación</div>
+    <div><%= @risk.validation_evidence.presence || "—" %></div>
+  </div>
+<% end %>
+
+<% if @risk.validated? %>
+  <div class="flex items-center gap-2 bg-good-bg text-good border border-good rounded-lg px-4 py-3 text-sm mt-5">
+    Riesgo validado: <strong><%= @risk.inherent_risk_score %> · <%= risk_level_label(@risk.inherent_risk_level) %>
+    → <%= @risk.residual_risk_score %> · <%= risk_level_label(@risk.residual_risk_level) %></strong> tras el tratamiento aplicado.
+  </div>
+<% end %>

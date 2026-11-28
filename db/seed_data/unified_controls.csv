@@ -1,0 +1,5 @@
+code,title,description,domain,control_type
+C-01,Gestión de accesos,"[PLACEHOLDER — ajustar a la organización real] Alta/baja y revisión periódica de permisos de acceso a sistemas críticos.",Acceso,preventive
+C-07,Gestión de proveedores TIC críticos,"[PLACEHOLDER — ajustar a la organización real] Registro, evaluación y seguimiento contractual de proveedores TIC críticos, incluyendo concentración de riesgo.",Proveedores,directive
+C-12,Plan de continuidad y recuperación,"[PLACEHOLDER — ajustar a la organización real] Plan documentado y probado periódicamente de continuidad de negocio y recuperación ante desastres.",Continuidad,recovery
+C-15,Notificación de incidentes,"[PLACEHOLDER — ajustar a la organización real] Procedimiento para clasificar y notificar incidentes graves de TIC al supervisor competente dentro de los plazos exigidos.",Incidentes,corrective

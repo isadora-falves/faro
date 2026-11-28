@@ -1,0 +1,81 @@
+<div class="grid grid-cols-4 gap-4 mb-6">
+  <div class="card">
+    <div class="text-2xl font-bold"><%= @critical_count %></div>
+    <div class="text-sm text-ink-soft mt-1">Riesgos críticos</div>
+  </div>
+  <div class="card">
+    <div class="text-2xl font-bold text-crit"><%= @overdue_count %></div>
+    <div class="text-sm text-ink-soft mt-1">Tratamientos vencidos</div>
+  </div>
+  <div class="card">
+    <div class="text-2xl font-bold"><%= @dora_coverage %>%</div>
+    <div class="text-sm text-ink-soft mt-1">Cobertura DORA</div>
+  </div>
+  <div class="card">
+    <div class="text-2xl font-bold"><%= @iso_coverage %>%</div>
+    <div class="text-sm text-ink-soft mt-1">Cobertura ISO 27001</div>
+  </div>
+</div>
+
+<div class="flex gap-6 flex-wrap items-start mb-6">
+  <div class="card flex-1 min-w-[380px]">
+    <h2 class="text-sm font-semibold mb-4">Matriz de riesgo</h2>
+    <div class="grid grid-cols-5 gap-1 w-56 mx-auto">
+      <% @matrix.each do |row| %>
+        <% row.each do |cell| %>
+          <% band = cell[:likelihood] * cell[:impact] %>
+          <% klass = band >= 16 ? "bg-crit-bg border-crit" : band >= 10 ? "bg-warn-bg border-warn" : band >= 5 ? "bg-warn-bg border-warn opacity-70" : "bg-good-bg border-good" %>
+          <%= link_to risks_path(q: { inherent_likelihood_eq: cell[:likelihood], inherent_impact_eq: cell[:impact] }),
+                class: "aspect-square rounded border flex items-center justify-center text-xs font-semibold #{klass}" do %>
+            <%= cell[:count] if cell[:count] > 0 %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+    <div class="flex justify-between text-xs text-ink-soft w-56 mx-auto mt-2">
+      <span>Impacto bajo</span><span>Impacto alto →</span>
+    </div>
+  </div>
+
+  <div class="card flex-1 min-w-[380px]">
+    <h2 class="text-sm font-semibold mb-1">Radar: inherente vs. residual</h2>
+    <p class="text-xs text-ink-soft mb-3">Puntuación máxima (peor caso) por categoría de riesgo.</p>
+    <canvas id="radar-chart" height="220"></canvas>
+    <script>
+      (function () {
+        var labels = <%= raw @radar["Inherente"].keys.to_json %>;
+        var inherente = <%= raw @radar["Inherente"].values.to_json %>;
+        var residual = <%= raw @radar["Residual"].values.to_json %>;
+        var ctx = document.getElementById("radar-chart");
+        new Chart(ctx, {
+          type: "radar",
+          data: {
+            labels: labels,
+            datasets: [
+              { label: "Inherente", data: inherente, borderColor: "#5B6472", backgroundColor: "rgba(91,100,114,0.1)" },
+              { label: "Residual", data: residual, borderColor: "#2F5FFF", backgroundColor: "rgba(47,95,255,0.18)" }
+            ]
+          },
+          options: { scales: { r: { min: 0, suggestedMax: 25 } } }
+        });
+      })();
+    </script>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="text-sm font-semibold mb-4">Tratamientos a vencer</h2>
+  <% @upcoming.each do |risk| %>
+    <div class="flex justify-between py-2.5 border-b border-border last:border-0 text-sm">
+      <span><%= link_to "#{risk.risk_code} · #{risk.title}", risk %></span>
+      <span class="text-ink-soft"><%= risk.treatment_owner&.name || risk.risk_owner.name %></span>
+      <% overdue = risk.treatment_deadline && risk.treatment_deadline < Date.current %>
+      <span class="<%= overdue ? 'text-crit font-semibold' : 'text-ink-soft' %>">
+        <%= overdue ? "Venció" : "Vence" %> <%= risk.treatment_deadline&.strftime("%d/%m") %>
+      </span>
+    </div>
+  <% end %>
+  <% if @upcoming.empty? %>
+    <p class="text-sm text-ink-soft">No hay tratamientos próximos a vencer.</p>
+  <% end %>
+</div>

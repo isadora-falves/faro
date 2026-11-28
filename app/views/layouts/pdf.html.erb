@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <style>
+      body { font-family: Helvetica, Arial, sans-serif; color: #14181F; font-size: 12px; }
+      h1 { font-size: 20px; margin-bottom: 4px; }
+      h2 { font-size: 14px; margin: 18px 0 6px; border-bottom: 1px solid #E2E5EB; padding-bottom: 4px; }
+      .meta { color: #5B6472; font-size: 11px; }
+      table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+      td, th { padding: 4px 6px; text-align: left; vertical-align: top; }
+      .label { color: #5B6472; width: 180px; }
+      .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-weight: bold; }
+      .critical { background: #FBE1DF; color: #9A2B21; }
+      .high { background: #FCEAD1; color: #8A4B00; }
+      .medium { background: #FCEAD1; color: #8A4B00; }
+      .low { background: #E1F5E9; color: #146C43; }
+    </style>
+  </head>
+  <body>
+    <%= yield %>
+  </body>
+</html>

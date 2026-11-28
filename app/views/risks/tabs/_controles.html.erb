@@ -1,0 +1,46 @@
+<% editable = @policy.permitted_attributes.include?(:asset_id) %>
+<p class="text-sm text-ink-soft mb-4">
+  Asocie controles del catálogo unificado. Cada control mantiene la trazabilidad con los marcos normativos de origen.
+</p>
+<%= form_with url: risk_controles_path(@risk), method: :patch, local: true do %>
+  <table class="w-full text-sm mb-4">
+    <thead>
+      <tr class="text-ink-soft text-xs border-b border-border">
+        <th class="py-2 text-left"></th>
+        <th class="py-2 text-left">Control</th>
+        <th class="py-2 text-left">Marcos</th>
+        <th class="py-2 text-left">Estado</th>
+        <th class="py-2 text-left">Efectividad</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% UnifiedControl.includes(:framework_requirements).order(:code).each do |control| %>
+        <% rc = @risk.risk_controls.find { |x| x.unified_control_id == control.id } %>
+        <tr class="border-b border-border">
+          <td class="py-2">
+            <%= check_box_tag "risk_controls[#{control.id}][associated]", "1", rc.present?, disabled: !editable %>
+          </td>
+          <td class="py-2"><strong><%= control.code %></strong> <%= control.title %></td>
+          <td class="py-2">
+            <% control.framework_requirements.each do |req| %>
+              <span class="badge bg-bg text-ink-soft mr-1"><%= req.framework.code %> <%= req.code %></span>
+            <% end %>
+          </td>
+          <td class="py-2">
+            <%= select_tag "risk_controls[#{control.id}][status]",
+                  options_for_select(options_for_enum(RisksHelper::CONTROL_STATUS_LABELS), rc&.status || "planned"),
+                  disabled: !editable %>
+          </td>
+          <td class="py-2">
+            <%= select_tag "risk_controls[#{control.id}][effectiveness]",
+                  options_for_select(options_for_enum(RisksHelper::EFFECTIVENESS_LABELS), rc&.effectiveness || "medium"),
+                  disabled: !editable %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if editable %>
+    <%= submit_tag "Guardar", class: "btn-primary" %>
+  <% end %>
+<% end %>

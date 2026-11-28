@@ -1,0 +1,84 @@
+class RisksController < ApplicationController
+  before_action :set_risk, only: %i[show update destroy]
+
+  def index
+    @q = policy_scope(Risk).includes(:asset, :risk_owner, :treatment_owner).ransack(params[:q])
+    @q.sorts = "created_at desc" if @q.sorts.empty?
+    @risks = @q.result
+  end
+
+  def show
+    authorize @risk
+    @tab = params[:tab].presence || "activo"
+    @policy = policy(@risk)
+    @suggested_residual = RiskCalculator.new(@risk).suggested_residual
+    @history = @risk.versions.reorder(created_at: :desc)
+
+    respond_to do |format|
+      format.html
+      format.pdf do
+        render pdf: "riesgo_#{@risk.risk_code}",
+               template: "risks/show_pdf",
+               formats: [:html],
+               layout: "pdf"
+      end
+    end
+  end
+
+  def new
+    @risk = Risk.new(organization: current_user.organization)
+    authorize @risk
+  end
+
+  def create
+    @risk = Risk.new(risk_params_for_create)
+    @risk.organization = current_user.organization
+    @risk.created_by = current_user
+    @risk.updated_by = current_user
+    authorize @risk
+
+    if @risk.save
+      redirect_to @risk, notice: "Riesgo creado. Continúa completando las demás pestañas."
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def update
+    authorize @risk
+    @risk.updated_by = current_user
+
+    permitted = policy(@risk).permitted_attributes
+    attrs = params.require(:risk).permit(*permitted)
+
+    if attrs.to_h.empty?
+      redirect_to @risk, alert: "No tienes permiso para editar estos campos."
+      return
+    end
+
+    if @risk.update(attrs)
+      redirect_to risk_path(@risk, tab: params[:tab]), notice: "Cambios guardados."
+    else
+      redirect_to risk_path(@risk, tab: params[:tab]), alert: @risk.errors.full_messages.to_sentence
+    end
+  end
+
+  def destroy
+    authorize @risk
+    @risk.destroy
+    redirect_to risks_path, notice: "Riesgo eliminado."
+  end
+
+  private
+
+  def set_risk
+    @risk = policy_scope(Risk).find(params[:id])
+  end
+
+  def risk_params_for_create
+    params.require(:risk).permit(
+      :asset_id, :risk_category, :title, :threat, :vulnerability, :description,
+      :risk_owner_id, :inherent_likelihood, :inherent_impact, :inherent_rationale
+    )
+  end
+end

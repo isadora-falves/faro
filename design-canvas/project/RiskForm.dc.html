@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Faro — Formulario de riesgo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --ink:#14181F;--ink-soft:#5B6472;--bg:#F5F6FA;--surface:#FFFFFF;--border:#E2E5EB;
+  --accent:#2F5FFF;--accent-ink:#1E46D1;--accent-soft:#E8EEFF;
+  --good-bg:#E1F5E9;--good-ink:#146C43;
+  --warn-bg:#FCEAD1;--warn-ink:#8A4B00;
+  --crit-bg:#FBE1DF;--crit-ink:#9A2B21;
+  --shadow:0 1px 2px rgba(20,24,31,.06),0 1px 1px rgba(20,24,31,.04);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+h1,h2{font-family:'Space Grotesk','Inter',system-ui,sans-serif;letter-spacing:-0.01em;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{color:var(--accent-ink);}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-soft);}
+input,select,textarea{font-family:inherit;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;color:var(--ink);background:var(--surface);}
+textarea{resize:vertical;}
+.tab{padding:10px 16px;border-radius:8px;border:1px solid transparent;background:none;font-size:13px;color:var(--ink-soft);cursor:pointer;font-family:inherit;}
+.tab-active{background:var(--accent-soft);color:var(--accent-ink);font-weight:600;}
+.btn-primary{background:var(--accent);color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn-secondary{padding:10px 18px;border-radius:8px;border:1px solid var(--border);background:none;font-size:14px;color:var(--ink-soft);cursor:pointer;font-family:inherit;}
+.footer-row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding-top:20px;}
+table{border-collapse:collapse;width:100%;}
+th{text-align:left;font-size:12px;color:var(--ink-soft);font-weight:600;padding:0 10px 8px;border-bottom:1px solid var(--border);}
+td{padding:10px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle;}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;}
+.chip{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;background:var(--bg);color:var(--ink-soft);border:1px solid var(--border);margin-right:4px;}
+</style>
+</helmet>
+<div style="max-width:1280px;margin:0 auto;padding:28px 40px 64px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box">
+
+<dc-import name="NavBar" show-new="false" hint-size="100%,64px"></dc-import>
+
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
+<div>
+  <a href="RiskList.dc.html" style="font-size:13px;color:var(--ink-soft)">← Volver a Riesgos</a>
+  <h1 style="margin:8px 0 0;font-size:22px;font-weight:700">R-005 · Caída del proveedor cloud de pagos</h1>
+  <p style="margin:4px 0 0;font-size:12.5px;color:var(--ink-soft)">Creado por Ana Torres el 10/12/2026 · Última modificación: Diego Ruiz, 15/12/2026</p>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+    <span style="font-size:12.5px;color:var(--ink-soft)">Estado:</span>
+    <select style="border:1px solid var(--border);background:var(--surface);color:var(--ink);padding:5px 10px;border-radius:6px;font-size:13px;font-weight:600">
+      <option>Identificado</option>
+      <option>En evaluación</option>
+      <option>Tratamiento planificado</option>
+      <option selected>En tratamiento</option>
+      <option>Pendiente de validación</option>
+      <option>Validado</option>
+      <option>Cerrado</option>
+      <option>Aceptado</option>
+    </select>
+  </div>
+</div>
+<button type="button" class="btn-secondary" style="display:flex;align-items:center;gap:8px;white-space:nowrap">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M12 3v12m0 0-4-4m4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+  </svg>
+  Descargar informe PDF
+</button>
+</div>
+
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:10px 16px;font-size:13px">
+  <span style="color:var(--accent-ink);font-weight:600">Viendo como:</span>
+  <select value="{{role}}" onChange="{{setRole}}" style="border:1px solid var(--accent);background:var(--surface);color:var(--ink);padding:6px 10px;border-radius:6px;font-size:13px">
+    <option value="gestion">Gestión / Dirección</option>
+    <option value="tratamiento">Responsable de tratamiento</option>
+    <option value="validacion">Validador</option>
+  </select>
+  <span style="color:var(--ink-soft);font-size:12px">— simula el control de acceso: cada rol ve solo lo que su policy (Pundit) permite, en el frontend y en el servidor</span>
+</div>
+
+<div role="tablist" aria-label="Pasos de evaluación del riesgo" style="display:flex;gap:4px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:6px">
+  <button type="button" role="tab" class="{{clsActivo}}" onClick="{{goActivo}}">1. Activo</button>
+  <button type="button" role="tab" class="{{clsResponsable}}" onClick="{{goResponsable}}">2. Responsable</button>
+  <button type="button" role="tab" class="{{clsInherente}}" onClick="{{goInherente}}">3. Evaluación inherente</button>
+  <button type="button" role="tab" class="{{clsControles}}" onClick="{{goControles}}">4. Controles</button>
+  <button type="button" role="tab" class="{{clsResidual}}" onClick="{{goResidual}}">5. Evaluación residual</button>
+  <button type="button" role="tab" class="{{clsTratamiento}}" onClick="{{goTratamiento}}">6. Tratamiento</button>
+  <button type="button" role="tab" class="{{clsValidacion}}" onClick="{{goValidacion}}">7. Validación</button>
+  <button type="button" role="tab" class="{{clsHistorial}}" onClick="{{goHistorial}}">Historial</button>
+</div>
+
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:28px;display:flex;flex-direction:column;gap:20px">
+
+<sc-if value="{{isActivo}}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <label>Riesgo (denominación)
+      <input type="text" value="Caída del proveedor cloud de pagos">
+    </label>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+      <label>Tipo de activo
+        <select>
+          <option>Servicio cloud</option>
+          <option>Base de datos</option>
+          <option>Infraestructura de pagos</option>
+          <option>Aplicación web</option>
+          <option>Proveedor externo</option>
+        </select>
+      </label>
+      <label>Nombre del activo
+        <input type="text" value="ArcaPedidos (servicio cloud)">
+      </label>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+      <label>Propietario del activo
+        <select>
+          <option>Equipo de Infraestructura</option>
+          <option>Ana Torres</option>
+          <option>Diego Ruiz</option>
+        </select>
+      </label>
+      <label>Criticidad del activo
+        <select>
+          <option>Alta</option>
+          <option>Media</option>
+          <option>Baja</option>
+        </select>
+      </label>
+    </div>
+    <label>Descripción breve
+      <textarea rows="2">Servicio cloud que procesa pedidos y confirmaciones de pago para 4.000 comercios.</textarea>
+    </label>
+  </div>
+  <div class="footer-row">
+    <span></span>
+    <button type="button" class="btn-primary" onClick="{{goResponsable}}">Guardar y continuar: Responsable →</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{isResponsable}}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+      <label>Responsable del riesgo
+        <select>
+          <option>Ana Torres</option>
+          <option>Diego Ruiz</option>
+        </select>
+      </label>
+      <label>Equipo
+        <input type="text" value="Ciberseguridad — ArcaNube">
+      </label>
+    </div>
+    <label style="flex-direction:row;align-items:center;gap:8px">
+      <input type="checkbox" checked style="width:auto"> Notificar por correo al asignar el riesgo
+    </label>
+  </div>
+  <div class="footer-row">
+    <button type="button" class="btn-secondary" onClick="{{goActivo}}">← Activo</button>
+    <button type="button" class="btn-primary" onClick="{{goInherente}}">Guardar y continuar: Evaluación inherente →</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{isInherente}}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <label>Amenaza
+      <input type="text" value="Interrupción del proveedor de infraestructura cloud">
+    </label>
+    <label>Vulnerabilidad
+      <input type="text" value="Ausencia de proveedor alternativo (single point of failure)">
+    </label>
+    <label>Descripción del riesgo
+      <textarea rows="3">Una caída prolongada del proveedor cloud impide procesar pagos de los 4.000 comercios, con impacto directo en ingresos y en las obligaciones de continuidad operativa exigidas por DORA.</textarea>
+    </label>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:end">
+      <label>Probabilidad inherente
+        <select>
+          <option>1 · Rara</option>
+          <option>2 · Improbable</option>
+          <option selected>4 · Probable</option>
+          <option>5 · Casi segura</option>
+        </select>
+      </label>
+      <label>Impacto inherente
+        <select>
+          <option>1 · Insignificante</option>
+          <option>3 · Moderado</option>
+          <option selected>5 · Catastrófico</option>
+        </select>
+      </label>
+      <div style="background:var(--crit-bg);border:1px solid var(--crit-ink);border-radius:8px;padding:12px 16px;text-align:center">
+        <div style="font-size:12px;color:var(--crit-ink)">Puntuación inherente</div>
+        <div style="font-size:20px;font-weight:700;color:var(--crit-ink)">20 · Crítico</div>
+      </div>
+    </div>
+    <label>Justificación de la valoración
+      <textarea rows="2">Basado en el historial de incidentes del proveedor (2 caídas de más de 4 horas en los últimos 12 meses) y en la dependencia total de ArcaPedidos para procesar pagos: sin este servicio, el negocio se detiene por completo.</textarea>
+    </label>
+  </div>
+  <div class="footer-row">
+    <button type="button" class="btn-secondary" onClick="{{goResponsable}}">← Responsable</button>
+    <button type="button" class="btn-primary" onClick="{{goControles}}">Guardar y continuar: Controles →</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{isControles}}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <p style="margin:0;font-size:13px;color:var(--ink-soft)">Asocie controles del catálogo unificado. Cada control mantiene la trazabilidad con los marcos normativos de origen.</p>
+    <table>
+      <thead>
+        <tr><th></th><th>Control</th><th>Marcos</th><th>Estado</th><th>Efectividad</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="checkbox" checked style="width:auto"></td>
+          <td><strong>C-01</strong> Gestión de accesos</td>
+          <td><span class="chip">ISO A.5.15</span><span class="chip">DORA Art.9</span></td>
+          <td><span class="badge" style="background:var(--good-bg);color:var(--good-ink)">Implementado</span></td>
+          <td><select><option>Alta</option><option>Media</option><option>Baja</option></select></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" style="width:auto"></td>
+          <td><strong>C-07</strong> Gestión de proveedores TIC críticos</td>
+          <td><span class="chip">DORA Art.28</span></td>
+          <td><span class="badge" style="background:var(--warn-bg);color:var(--warn-ink)">Planificado</span></td>
+          <td><select><option>Media</option><option>Alta</option><option>Baja</option></select></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" checked style="width:auto"></td>
+          <td><strong>C-12</strong> Plan de continuidad y recuperación</td>
+          <td><span class="chip">ISO A.5.30</span><span class="chip">DORA Art.11</span></td>
+          <td><span class="badge" style="background:var(--good-bg);color:var(--good-ink)">Existente</span></td>
+          <td><select><option>Alta</option><option>Media</option><option>Baja</option></select></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer-row">
+    <button type="button" class="btn-secondary" onClick="{{goInherente}}">← Evaluación inherente</button>
+    <button type="button" class="btn-primary" onClick="{{goResidual}}">Guardar y continuar: Evaluación residual →</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{isResidual}}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px">
+        <div style="font-size:12px;color:var(--ink-soft)">Antes (inherente)</div>
+        <div style="font-size:18px;font-weight:700;color:var(--crit-ink)">20 · Crítico</div>
+      </div>
+      <div style="align-self:center;color:var(--ink-soft);font-size:18px">→</div>
+      <div style="flex:1;min-width:200px;background:var(--good-bg);border:1px solid var(--good-ink);border-radius:8px;padding:14px 16px">
+        <div style="font-size:12px;color:var(--good-ink)">Después (residual, con los controles asociados)</div>
+        <div style="font-size:18px;font-weight:700;color:var(--good-ink)">8 · Medio</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+      <label>Probabilidad residual
+        <select>
+          <option>1 · Rara</option>
+          <option selected>2 · Improbable</option>
+          <option>4 · Probable</option>
+        </select>
+      </label>
+      <label>Impacto residual
+        <select>
+          <option>1 · Insignificante</option>
+          <option selected>4 · Mayor</option>
+          <option>5 · Catastrófico</option>
+        </select>
+      </label>
+    </div>
+    <label>Justificación de la valoración residual
+      <textarea rows="2">La reducción se basa en el control C-12 (plan de continuidad, efectividad alta) ya implementado — reduce la probabilidad de una interrupción prolongada, aunque el proveedor sigue siendo un punto único de fallo.</textarea>
+    </label>
+  </div>
+  <div class="footer-row">
+    <button type="button" class="btn-secondary" onClick="{{goControles}}">← Controles</button>
+    <button type="button" class="btn-primary" onClick="{{goTratamiento}}">Guardar y continuar: Tratamiento →</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{isTratamiento}}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+      <label>Estrategia de tratamiento
+        <select>
+          <option>Aceptar</option>
+          <option selected>Mitigar</option>
+          <option>Evitar</option>
+          <option>Transferir</option>
+        </select>
+      </label>
+      <label>Responsable del tratamiento
+        <select>
+          <option>Diego Ruiz</option>
+          <option>Ana Torres</option>
+        </select>
+      </label>
+    </div>
+    <label>Acciones de tratamiento
+      <textarea rows="3">Contratar un segundo proveedor cloud (arquitectura multi-región) y automatizar el failover de ArcaPedidos.</textarea>
+    </label>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+      <label style="max-width:260px">Fecha límite
+        <input type="date" value="2026-12-20">
+      </label>
+      <label>Responsable de la aceptación <span style="color:var(--ink-soft);font-weight:400">(solo si la estrategia es "Aceptar")</span>
+        <select>
+          <option>— No aplica —</option>
+          <option>Ana Torres</option>
+          <option>Diego Ruiz</option>
+        </select>
+      </label>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:20px;display:flex;flex-direction:column;gap:12px">
+      <div>
+        <h3 style="margin:0;font-size:14px;font-weight:600">Riesgo residual objetivo (planificado)</h3>
+        <p style="margin:4px 0 0;font-size:12.5px;color:var(--ink-soft)">Lo que se espera alcanzar con este tratamiento, para comparar después con el residual real medido.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:end">
+        <label>Probabilidad objetivo
+          <select>
+            <option>1 · Rara</option>
+            <option selected>2 · Improbable</option>
+            <option>3 · Posible</option>
+          </select>
+        </label>
+        <label>Impacto objetivo
+          <select>
+            <option>1 · Insignificante</option>
+            <option selected>3 · Moderado</option>
+            <option>4 · Mayor</option>
+          </select>
+        </label>
+        <div style="background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;padding:12px 16px;text-align:center">
+          <div style="font-size:12px;color:var(--accent-ink)">Objetivo planificado</div>
+          <div style="font-size:20px;font-weight:700;color:var(--accent-ink)">6 · Medio</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-row">
+    <button type="button" class="btn-secondary" onClick="{{goResidual}}">← Evaluación residual</button>
+    <button type="button" class="btn-primary" onClick="{{goValidacion}}">Guardar y continuar: Validación →</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{isValidacion}}" hint-placeholder-val="{{ false }}">
+  <sc-if value="{{canApprove}}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+        <label>Estado de validación
+          <select>
+            <option>Pendiente</option>
+            <option selected>Aprobado</option>
+            <option>Rechazado</option>
+          </select>
+        </label>
+        <label>Validado por
+          <select>
+            <option>Ana Torres</option>
+            <option>Diego Ruiz</option>
+          </select>
+        </label>
+      </div>
+      <label>Evidencia de validación
+        <textarea rows="2">Prueba de failover ejecutada el 18/12: tiempo de recuperación de 12 minutos, dentro del objetivo.</textarea>
+      </label>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+        <label>Última revisión
+          <input type="date" value="2026-12-18">
+        </label>
+        <label>Próxima revisión
+          <input type="date" value="2027-03-18">
+        </label>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;background:var(--good-bg);border:1px solid var(--good-ink);border-radius:8px;padding:14px 16px">
+        <span style="font-size:13px;color:var(--good-ink)">Riesgo validado: <strong>20 · Crítico → 8 · Medio</strong> tras el tratamiento aplicado.</span>
+      </div>
+    </div>
+    <div class="footer-row">
+      <button type="button" class="btn-secondary" onClick="{{goTratamiento}}">← Tratamiento</button>
+      <a href="RiskList.dc.html" class="btn-primary" style="text-decoration:none;display:inline-block">Guardar y volver a Riesgos</a>
+    </div>
+  </sc-if>
+  <sc-if value="{{isReadOnlyValidation}}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;gap:10px;background:var(--warn-bg);border:1px solid var(--warn-ink);border-radius:8px;padding:12px 16px">
+        <span style="font-size:13px;color:var(--warn-ink)">Su rol actual no puede aprobar este paso — solo <strong>Validador</strong> puede editar la validación. La misma <code style="background:var(--surface);padding:1px 6px;border-radius:4px">RiskPolicy</code> bloquearía esta acción en el servidor, no solo aquí.</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;font-size:14px">
+        <div><div style="font-size:12px;color:var(--ink-soft)">Estado de validación</div><div>Aprobado</div></div>
+        <div><div style="font-size:12px;color:var(--ink-soft)">Validado por</div><div>Ana Torres</div></div>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-bottom:4px">Evidencia de validación</div>
+        <div style="font-size:14px">Prueba de failover ejecutada el 18/12: tiempo de recuperación de 12 minutos, dentro del objetivo.</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;background:var(--good-bg);border:1px solid var(--good-ink);border-radius:8px;padding:14px 16px">
+        <span style="font-size:13px;color:var(--good-ink)">Riesgo validado: <strong>20 · Crítico → 8 · Medio</strong> tras el tratamiento aplicado.</span>
+      </div>
+    </div>
+    <div class="footer-row">
+      <button type="button" class="btn-secondary" onClick="{{goTratamiento}}">← Tratamiento</button>
+      <span></span>
+    </div>
+  </sc-if>
+</sc-if>
+
+<sc-if value="{{isHistorial}}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <p style="margin:0;font-size:13px;color:var(--ink-soft)">Historial de cambios de este riesgo, generado automáticamente (PaperTrail), más reciente primero.</p>
+    <div style="display:flex;flex-direction:column">
+      <div style="display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:6px;flex-shrink:0"></div>
+        <div>
+          <div style="font-size:12.5px;color:var(--ink-soft)">18/12/2026 14:32 · Ana Torres</div>
+          <div style="font-size:14px;margin-top:2px">Validó el tratamiento — riesgo residual <strong style="color:var(--crit-ink)">20 (Crítico)</strong> → <strong style="color:var(--good-ink)">8 (Medio)</strong></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--ink-soft);margin-top:6px;flex-shrink:0"></div>
+        <div>
+          <div style="font-size:12.5px;color:var(--ink-soft)">15/12/2026 09:10 · Diego Ruiz</div>
+          <div style="font-size:14px;margin-top:2px">Actualizó el estado: <strong>Identificado</strong> → <strong>En tratamiento</strong></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--ink-soft);margin-top:6px;flex-shrink:0"></div>
+        <div>
+          <div style="font-size:12.5px;color:var(--ink-soft)">12/12/2026 17:05 · Ana Torres</div>
+          <div style="font-size:14px;margin-top:2px">Asoció el control <strong>C-12 Plan de continuidad</strong> (efectividad: ninguna → alta)</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;padding:14px 0">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--ink-soft);margin-top:6px;flex-shrink:0"></div>
+        <div>
+          <div style="font-size:12.5px;color:var(--ink-soft)">10/12/2026 16:40 · Ana Torres</div>
+          <div style="font-size:14px;margin-top:2px">Creó el riesgo <strong>Caída del proveedor cloud de pagos</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-row">
+    <button type="button" class="btn-secondary" onClick="{{goValidacion}}">← Validación</button>
+    <span></span>
+  </div>
+</sc-if>
+
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":920}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (this.state && this.state.tab) || 'activo';
+    const set = (t) => () => this.setState({ tab: t });
+    const cls = (name) => 'tab' + (tab === name ? ' tab-active' : '');
+    const role = (this.state && this.state.role) || 'validador';
+    const setRole = (e) => this.setState({ role: e.target.value });
+    return {
+      role: role,
+      setRole: setRole,
+      canApprove: role === 'validacion',
+      isReadOnlyValidation: role !== 'validador',
+      clsActivo: cls('activo'),
+      clsResponsable: cls('responsable'),
+      clsInherente: cls('inherente'),
+      clsControles: cls('controles'),
+      clsResidual: cls('residual'),
+      clsTratamiento: cls('tratamiento'),
+      clsValidacion: cls('validacion'),
+      clsHistorial: cls('historial'),
+      isActivo: tab === 'activo',
+      isResponsable: tab === 'responsable',
+      isInherente: tab === 'inherente',
+      isControles: tab === 'controles',
+      isResidual: tab === 'residual',
+      isTratamiento: tab === 'tratamiento',
+      isValidacion: tab === 'validacion',
+      isHistorial: tab === 'historial',
+      goActivo: set('activo'),
+      goResponsable: set('responsable'),
+      goInherente: set('inherente'),
+      goControles: set('controles'),
+      goResidual: set('residual'),
+      goTratamiento: set('tratamiento'),
+      goValidacion: set('validacion'),
+      goHistorial: set('historial')
+    };
+  }
+}
+</script>
+</body>
+</html>

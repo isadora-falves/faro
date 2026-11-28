@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Faro — Auditoría</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --ink:#14181F;--ink-soft:#5B6472;--bg:#F5F6FA;--surface:#FFFFFF;--border:#E2E5EB;
+  --accent:#2F5FFF;--accent-ink:#1E46D1;--accent-soft:#E8EEFF;
+  --good-bg:#E1F5E9;--good-ink:#146C43;
+  --warn-bg:#FCEAD1;--warn-ink:#8A4B00;
+  --crit-bg:#FBE1DF;--crit-ink:#9A2B21;
+  --shadow:0 1px 2px rgba(20,24,31,.06),0 1px 1px rgba(20,24,31,.04);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+h1,h2{font-family:'Space Grotesk','Inter',system-ui,sans-serif;letter-spacing:-0.01em;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{color:var(--accent-ink);}
+table{border-collapse:collapse;width:100%;}
+th{text-align:left;font-size:12px;color:var(--ink-soft);font-weight:600;padding:0 10px 8px;border-bottom:1px solid var(--border);}
+td{padding:12px 10px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top;}
+</style>
+</helmet>
+<div style="max-width:1280px;margin:0 auto;padding:28px 40px 64px;display:flex;flex-direction:column;gap:24px;box-sizing:border-box">
+
+<dc-import name="NavBar" active="auditoria" hint-size="100%,64px"></dc-import>
+
+<div>
+  <h1 style="margin:0;font-size:22px;font-weight:700">Auditoría</h1>
+  <p style="margin:6px 0 0;color:var(--ink-soft);font-size:14px">Historial de cambios sobre riesgos, controles y tratamientos, más reciente primero.</p>
+</div>
+
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:8px 24px">
+  <table>
+    <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Riesgo</th><th>Detalle</th></tr></thead>
+    <tbody>
+      <tr>
+        <td style="white-space:nowrap">18/12/2026 14:32</td>
+        <td>Ana Torres</td>
+        <td>Validó tratamiento</td>
+        <td><a href="RiskForm.dc.html">R-005</a></td>
+        <td style="color:var(--ink-soft)">Riesgo residual 20 → 8 (Crítico → Medio)</td>
+      </tr>
+      <tr>
+        <td style="white-space:nowrap">15/12/2026 09:10</td>
+        <td>Diego Ruiz</td>
+        <td>Actualizó tratamiento</td>
+        <td><a href="RiskForm.dc.html">R-002</a></td>
+        <td style="color:var(--ink-soft)">Estado cambiado a "En tratamiento"</td>
+      </tr>
+      <tr>
+        <td style="white-space:nowrap">12/12/2026 17:05</td>
+        <td>Ana Torres</td>
+        <td>Asoció control</td>
+        <td><a href="RiskForm.dc.html">R-005</a></td>
+        <td style="color:var(--ink-soft)">C-12 Plan de continuidad (efectividad alta)</td>
+      </tr>
+      <tr>
+        <td style="white-space:nowrap">10/12/2026 16:40</td>
+        <td>Ana Torres</td>
+        <td>Creó riesgo</td>
+        <td><a href="RiskForm.dc.html">R-005</a></td>
+        <td style="color:var(--ink-soft)">Caída del proveedor cloud de pagos</td>
+      </tr>
+      <tr>
+        <td style="white-space:nowrap">05/12/2026 11:02</td>
+        <td>Diego Ruiz</td>
+        <td>Asoció control</td>
+        <td><a href="RiskForm.dc.html">R-004</a></td>
+        <td style="color:var(--ink-soft)">C-01 Gestión de accesos (efectividad alta)</td>
+      </tr>
+      <tr>
+        <td style="white-space:nowrap">01/12/2026 08:15</td>
+        <td>Sistema</td>
+        <td>Marcó vencido</td>
+        <td><a href="RiskForm.dc.html">R-002</a></td>
+        <td style="color:var(--ink-soft)">Tratamiento venció sin validación</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

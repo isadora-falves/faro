@@ -1,0 +1,68 @@
+# Faro — GRC Challenge
+
+Solución de Governance, Risk & Compliance para una fintech de pagos ficticia
+(ArcaNube), uniendo el mapeo normativo ISO/IEC 27001 × DORA con un registro
+de riesgos funcional. Máster en Ciberseguridad (Universidad Europea, 2026–2027).
+
+**Todos los datos de este repositorio son ficticios.**
+
+## Ejecución 100% local (sin depender de ningún servicio externo)
+
+Requisitos: Ruby 3.2, PostgreSQL, Node (para los assets).
+
+```bash
+bundle install
+bin/rails db:setup   # crea la base de datos, carga el esquema y db/seed_data
+bin/rails server
+```
+
+Abrir `http://localhost:3000` e iniciar sesión con cualquiera de los usuarios de
+demostración (contraseña `faro1234` para todos):
+
+| Correo | Rol |
+|---|---|
+| admin@arcanube-demo.test | Admin |
+| marta.soler@arcanube-demo.test | Gestor de riesgos |
+| diego.ruiz@arcanube-demo.test | Responsable de tratamiento |
+| ana.torres@arcanube-demo.test | Validador |
+| direccion@arcanube-demo.test | Consulta (inactivo) |
+
+Si el despliegue público estuviera "dormido" por inactividad (plan gratuito),
+el primer acceso puede tardar unos segundos en responder — por eso esta vía
+local es la forma garantizada de probar la aplicación sin ajustes adicionales.
+
+## Exportación de datos
+
+- `db/seed_data/*.csv`: catálogo normativo (frameworks, requisitos, crosswalk,
+  catálogo unificado de controles) — reconstruible en cualquier momento con
+  `rails db:seed`.
+- Para exportar el estado completo de una base ya poblada: `pg_dump faro_development > export.sql`.
+
+## Qué verificar
+
+1. `bundle exec rspec spec/requests/authorization_spec.rb` — prueba que la
+   restricción de acceso por rol es efectiva (bloquea en el servidor, no solo
+   oculta en la interfaz).
+2. Iniciar sesión con cada uno de los 5 usuarios y confirmar que el **Resumen**
+   cambia según el rol (Gestión / Tratamiento / Validación), y que el botón
+   "+ Nuevo riesgo" solo aparece para Gestión.
+3. Recorrer el flujo completo de un riesgo (`/risks/1`): pestañas Activo →
+   Responsable → Evaluación inherente → Controles → Evaluación residual →
+   Tratamiento → Validación → Historial.
+4. Descargar el informe PDF de un riesgo (botón en la parte superior de su ficha).
+
+## Advertencia sobre el contenido normativo
+
+Los textos en `db/seed_data/framework_requirements.csv` y `crosswalk.csv` están
+marcados como `[PLACEHOLDER — verificar]`: son resúmenes ilustrativos para que
+la aplicación funcione de extremo a extremo, **no han sido verificados contra
+el texto oficial** de la ISO/IEC 27001:2022 ni del DORA (EUR-Lex). El equipo
+debe revisar y corregir cada referencia antes de la entrega — es un requisito
+explícito del enunciado.
+
+## Stack
+
+Ruby on Rails 7.1 + PostgreSQL · Devise (autenticación) · Pundit (autorización
+por rol, con scopes que restringen de verdad el acceso) · PaperTrail
+(auditoría e historial) · Ransack (filtros) · Chart.js vía el bundle de
+Chartkick (radar y matriz) · WickedPDF (informe en PDF) · Tailwind CSS.

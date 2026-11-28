@@ -1,0 +1,64 @@
+<% content_for :title, "Nuevo riesgo" %>
+<h1 class="text-2xl font-bold mb-6">Nuevo riesgo</h1>
+
+<div class="card max-w-2xl">
+  <%= form_with model: @risk, url: risks_path, local: true, class: "flex flex-col gap-5" do |f| %>
+    <% if @risk.errors.any? %>
+      <div class="bg-crit-bg text-crit rounded-lg px-4 py-3 text-sm">
+        <%= @risk.errors.full_messages.to_sentence %>
+      </div>
+    <% end %>
+
+    <div class="field">
+      <%= f.label :title, "Riesgo (denominación)" %>
+      <%= f.text_field :title %>
+    </div>
+    <div class="grid grid-cols-2 gap-5">
+      <div class="field">
+        <%= f.label :asset_id, "Activo afectado" %>
+        <%= f.collection_select :asset_id, Asset.includes(:asset_type).order(:name), :id,
+              ->(a) { "#{a.name} (#{a.asset_type.name})" }, include_blank: true %>
+      </div>
+      <div class="field">
+        <%= f.label :risk_category, "Categoría del riesgo" %>
+        <%= f.select :risk_category, options_for_enum(RisksHelper::CATEGORY_LABELS), include_blank: true %>
+      </div>
+    </div>
+    <div class="field">
+      <%= f.label :risk_owner_id, "Responsable del riesgo" %>
+      <%= f.collection_select :risk_owner_id, User.active.order(:name), :id, :name, include_blank: true %>
+    </div>
+    <div class="field">
+      <%= f.label :threat, "Amenaza" %>
+      <%= f.text_field :threat %>
+    </div>
+    <div class="field">
+      <%= f.label :vulnerability, "Vulnerabilidad" %>
+      <%= f.text_field :vulnerability %>
+    </div>
+    <div class="field">
+      <%= f.label :description, "Descripción del riesgo" %>
+      <%= f.text_area :description, rows: 3 %>
+    </div>
+    <div class="grid grid-cols-2 gap-5">
+      <div class="field">
+        <%= f.label :inherent_likelihood, "Probabilidad inherente" %>
+        <%= f.select :inherent_likelihood, (1..5).map { |n| ["#{n}", n] }, include_blank: true %>
+      </div>
+      <div class="field">
+        <%= f.label :inherent_impact, "Impacto inherente" %>
+        <%= f.select :inherent_impact, (1..5).map { |n| ["#{n}", n] }, include_blank: true %>
+      </div>
+    </div>
+    <div class="field">
+      <%= f.label :inherent_rationale, "Justificación de la valoración" %>
+      <%= f.text_area :inherent_rationale, rows: 2 %>
+    </div>
+
+    <p class="text-xs text-ink-soft">
+      Las demás pestañas (Controles, Evaluación residual, Tratamiento, Validación) se completan después de crear el riesgo.
+    </p>
+
+    <div><%= f.submit "Crear riesgo", class: "btn-primary" %></div>
+  <% end %>
+</div>

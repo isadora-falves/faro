@@ -1,0 +1,59 @@
+<h1><%= @risk.risk_code %> · <%= @risk.title %></h1>
+<p class="meta">
+  Generado el <%= l(Time.current, format: :long) rescue Time.current.strftime("%d/%m/%Y %H:%M") %> ·
+  Activo: <%= @risk.asset.name %> (<%= @risk.asset.asset_type.name %>) ·
+  Responsable: <%= @risk.risk_owner.name %>
+</p>
+
+<h2>Descripción</h2>
+<p><strong>Amenaza:</strong> <%= @risk.threat %></p>
+<p><strong>Vulnerabilidad:</strong> <%= @risk.vulnerability %></p>
+<p><%= @risk.description %></p>
+
+<h2>Evaluación inherente</h2>
+<table>
+  <tr><td class="label">Probabilidad</td><td><%= @risk.inherent_likelihood %></td>
+      <td class="label">Impacto</td><td><%= @risk.inherent_impact %></td></tr>
+  <tr><td class="label">Puntuación</td><td><%= @risk.inherent_risk_score %></td>
+      <td class="label">Nivel</td><td><span class="badge <%= @risk.inherent_risk_level %>"><%= @risk.inherent_risk_level&.upcase %></span></td></tr>
+</table>
+<% if @risk.inherent_rationale.present? %><p class="meta"><%= @risk.inherent_rationale %></p><% end %>
+
+<h2>Controles asociados</h2>
+<table>
+  <tr><th>Código</th><th>Control</th><th>Estado</th><th>Efectividad</th></tr>
+  <% @risk.risk_controls.includes(:unified_control).each do |rc| %>
+    <tr>
+      <td><%= rc.unified_control.code %></td>
+      <td><%= rc.unified_control.title %></td>
+      <td><%= rc.status %></td>
+      <td><%= rc.effectiveness %></td>
+    </tr>
+  <% end %>
+</table>
+
+<h2>Evaluación residual</h2>
+<table>
+  <tr><td class="label">Probabilidad</td><td><%= @risk.residual_likelihood || "—" %></td>
+      <td class="label">Impacto</td><td><%= @risk.residual_impact || "—" %></td></tr>
+  <tr><td class="label">Puntuación</td><td><%= @risk.residual_risk_score || "—" %></td>
+      <td class="label">Nivel</td><td><% if @risk.residual_risk_level %><span class="badge <%= @risk.residual_risk_level %>"><%= @risk.residual_risk_level.upcase %></span><% else %>—<% end %></td></tr>
+</table>
+
+<h2>Tratamiento</h2>
+<table>
+  <tr><td class="label">Estrategia</td><td><%= @risk.risk_treatment_strategy || "—" %></td></tr>
+  <tr><td class="label">Acciones</td><td><%= @risk.treatment_actions || "—" %></td></tr>
+  <tr><td class="label">Responsable</td><td><%= @risk.treatment_owner&.name || "—" %></td></tr>
+  <tr><td class="label">Fecha límite</td><td><%= @risk.treatment_deadline || "—" %></td></tr>
+  <tr><td class="label">Estado</td><td><%= @risk.status %></td></tr>
+</table>
+
+<h2>Validación</h2>
+<table>
+  <tr><td class="label">Estado</td><td><%= @risk.validation_status %></td></tr>
+  <tr><td class="label">Evidencia</td><td><%= @risk.validation_evidence || "—" %></td></tr>
+  <tr><td class="label">Validado por</td><td><%= @risk.validated_by&.name || "—" %></td></tr>
+  <tr><td class="label">Última revisión</td><td><%= @risk.last_review_date || "—" %></td></tr>
+  <tr><td class="label">Próxima revisión</td><td><%= @risk.next_review_date || "—" %></td></tr>
+</table>

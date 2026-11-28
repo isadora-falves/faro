@@ -1,0 +1,8 @@
+control_code,framework_code,requirement_code
+C-01,ISO27001,A.5.15
+C-01,DORA,Art.9
+C-07,DORA,Art.28
+C-12,ISO27001,A.5.30
+C-12,DORA,Art.11
+C-15,ISO27001,A.5.24
+C-15,DORA,Art.19

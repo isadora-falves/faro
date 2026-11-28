@@ -1,0 +1,56 @@
+<% content_for :title, "Usuarios" %>
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">Usuarios y roles</h1>
+    <p class="text-sm text-ink-soft mt-1">Solo accesible para el rol <strong>Admin</strong>.</p>
+  </div>
+  <%= link_to "+ Nuevo usuario", new_user_path, class: "btn-primary" %>
+</div>
+
+<div class="card !p-0 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-ink-soft text-xs border-b border-border">
+        <th class="py-3 px-4 text-left">Nombre</th>
+        <th class="py-3 px-4 text-left">Correo</th>
+        <th class="py-3 px-4 text-left">Rol</th>
+        <th class="py-3 px-4 text-left">Riesgos asociados</th>
+        <th class="py-3 px-4 text-left">Estado</th>
+        <th class="py-3 px-4"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @users.each do |user| %>
+        <tr class="border-b border-border last:border-0">
+          <td class="py-3 px-4"><%= user.name %></td>
+          <td class="py-3 px-4 text-ink-soft"><%= user.email %></td>
+          <td class="py-3 px-4"><span class="badge bg-accent-soft text-accent-ink"><%= user.role.humanize %></span></td>
+          <td class="py-3 px-4">
+            <% risks = Risk.where(risk_owner: user).or(Risk.where(treatment_owner: user)).or(Risk.where(validated_by: user)).distinct %>
+            <% if risks.any? %>
+              <% risks.each { |r| %><%= link_to r.risk_code, r, class: "badge bg-bg text-ink mr-1" %><% } %>
+            <% else %>
+              <span class="text-ink-soft">— (sin riesgos asignados)</span>
+            <% end %>
+          </td>
+          <td class="py-3 px-4">
+            <span class="badge <%= user.active? ? 'bg-good-bg text-good' : 'bg-bg text-ink-soft' %>">
+              <%= user.active? ? "Activo" : "Inactivo" %>
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right">
+            <%= link_to "Editar", edit_user_path(user), class: "text-accent text-sm" %>
+            <% if user.active? && user != current_user %>
+              <%= button_to "Desactivar", user_path(user), method: :delete, class: "text-crit text-sm bg-transparent border-0 cursor-pointer ml-2" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<p class="text-sm text-ink-soft mt-4">
+  Los perfiles de prueba también se cargan automáticamente al ejecutar <code class="bg-surface border border-border px-1.5 py-0.5 rounded">rails db:seed</code> —
+  el profesor no necesita crear usuarios manualmente para probar la aplicación.
+</p>

@@ -1,0 +1,55 @@
+<% notifications = Risk.notifications_for(current_user) %>
+<nav class="max-w-6xl mx-auto mt-6 px-6 flex items-center gap-7 flex-wrap bg-surface border border-border rounded-xl shadow-sm px-5 py-3.5">
+  <span class="flex items-center gap-2 font-bold text-lg font-display text-ink">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="shrink-0">
+      <circle cx="12" cy="19" r="1.6" fill="#2F5FFF"></circle>
+      <path d="M8.2 15.3a5.4 5.4 0 0 1 7.6 0" stroke="#2F5FFF" stroke-width="2" stroke-linecap="round" opacity="0.9"></path>
+      <path d="M4.6 11.7a10.8 10.8 0 0 1 14.8 0" stroke="#2F5FFF" stroke-width="2" stroke-linecap="round" opacity="0.5"></path>
+    </svg>
+    Faro
+  </span>
+
+  <% nav_items = [["Resumen", root_path], ["Riesgos", risks_path], ["Catálogo", catalogo_path],
+                  ["Matriz", risk_matrix_path], ["Auditoría", audit_path]] %>
+  <% nav_items << ["Usuarios", users_path] if policy(User).index? %>
+  <% nav_items.each do |(label, path)| %>
+    <%= link_to label, path,
+        class: "text-sm #{current_page?(path) ? 'font-semibold text-ink border-b-2 border-accent pb-1' : 'text-ink-soft border-b-2 border-transparent pb-1'}" %>
+  <% end %>
+
+  <span class="flex-1"></span>
+
+  <% if policy(Risk).create? %>
+    <%= link_to "+ Nuevo riesgo", new_risk_path, class: "btn-primary" %>
+  <% end %>
+
+  <div class="relative" data-controller="dropdown">
+    <button type="button" data-action="dropdown#toggle" aria-label="Notificaciones" class="relative p-1.5 rounded-lg flex items-center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0-6 6v3.2c0 .5-.2 1-.5 1.4L4 15.5c-.6.8 0 2 1 2h14c1 0 1.6-1.2 1-2l-1.5-2A2 2 0 0 1 18 12.2V9a6 6 0 0 0-6-6Z" stroke="#5B6472" stroke-width="1.6" stroke-linejoin="round"></path>
+        <path d="M9.5 19a2.5 2.5 0 0 0 5 0" stroke="#5B6472" stroke-width="1.6" stroke-linecap="round"></path>
+      </svg>
+      <% if notifications.any? %>
+        <span class="absolute top-0.5 right-0.5 bg-crit text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 flex items-center justify-center px-1 leading-none">
+          <%= notifications.size %>
+        </span>
+      <% end %>
+    </button>
+    <div data-dropdown-target="menu" class="hidden absolute right-0 top-10 w-80 bg-surface border border-border rounded-xl shadow-sm p-2 z-10 text-left">
+      <div class="text-xs font-semibold text-ink px-2 py-1.5">Notificaciones</div>
+      <% if notifications.empty? %>
+        <div class="text-xs text-ink-soft px-2 py-2">No tienes notificaciones.</div>
+      <% else %>
+        <% notifications.first(6).each do |item| %>
+          <%= link_to risk_path(item[:risk]), class: "block px-2 py-2 rounded-lg text-sm text-ink hover:bg-bg" do %>
+            <strong class="<%= item[:message].include?("vencido") ? 'text-crit' : 'text-warn' %>"><%= item[:risk].risk_code %></strong>
+            — <%= item[:message] %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <span class="text-sm text-ink-soft"><%= current_user.name %> · <%= t("roles.#{current_user.role}", default: current_user.role.humanize) %></span>
+  <%= button_to "Salir", destroy_user_session_path, method: :delete, class: "btn-secondary", form: { class: "inline" } %>
+</nav>

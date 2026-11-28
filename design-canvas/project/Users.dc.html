@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Faro — Usuarios y roles</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --ink:#14181F;--ink-soft:#5B6472;--bg:#F5F6FA;--surface:#FFFFFF;--border:#E2E5EB;
+  --accent:#2F5FFF;--accent-ink:#1E46D1;--accent-soft:#E8EEFF;
+  --good-bg:#E1F5E9;--good-ink:#146C43;
+  --warn-bg:#FCEAD1;--warn-ink:#8A4B00;
+  --crit-bg:#FBE1DF;--crit-ink:#9A2B21;
+  --shadow:0 1px 2px rgba(20,24,31,.06),0 1px 1px rgba(20,24,31,.04);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+h1,h2{font-family:'Space Grotesk','Inter',system-ui,sans-serif;letter-spacing:-0.01em;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{color:var(--accent-ink);}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-soft);}
+input,select{font-family:inherit;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font-size:14px;color:var(--ink);background:var(--surface);}
+table{border-collapse:collapse;width:100%;}
+th{text-align:left;font-size:12px;color:var(--ink-soft);font-weight:600;padding:0 12px 10px;border-bottom:1px solid var(--border);}
+td{padding:12px;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:middle;}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--accent-soft);color:var(--accent-ink);}
+.badge-off{background:var(--bg);color:var(--ink-soft)}
+.btn-primary{background:var(--accent);color:#fff;border:none;padding:9px 16px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn-secondary{padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:none;font-size:13px;color:var(--ink-soft);cursor:pointer;font-family:inherit;}
+.btn-link{background:none;border:none;color:var(--accent);font-size:13px;cursor:pointer;font-family:inherit;padding:0}
+.risk-chip{display:inline-block;margin:0 4px 4px 0;font-size:11.5px;background:var(--bg);border:1px solid var(--border);padding:2px 8px;border-radius:6px;color:var(--ink);}
+</style>
+</helmet>
+<div style="max-width:1280px;margin:0 auto;padding:28px 40px 64px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box">
+
+<dc-import name="NavBar" active="usuarios" show-new="false" hint-size="100%,64px"></dc-import>
+
+<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+  <div>
+    <h1 style="margin:0;font-size:22px;font-weight:700">Usuarios y roles</h1>
+    <p style="margin:4px 0 0;font-size:13.5px;color:var(--ink-soft)">Solo accesible para el rol <strong>Admin</strong> — gestionado vía <code style="background:var(--bg);padding:1px 6px;border-radius:4px">policy(User).manage?</code> en el servidor.</p>
+  </div>
+  <button type="button" class="btn-primary" onClick="{{toggleForm}}">{{formButtonLabel}}</button>
+</div>
+
+<sc-if value="{{showForm}}" hint-placeholder-val="{{ false }}">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:22px 24px;display:flex;flex-direction:column;gap:16px">
+    <h2 style="margin:0;font-size:15px;font-weight:600">Nuevo usuario</h2>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+      <label>Nombre completo
+        <input type="text" placeholder="Nombre y apellido">
+      </label>
+      <label>Correo
+        <input type="email" placeholder="nombre@arcanube-demo.test">
+      </label>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+      <label>Rol
+        <select>
+          <option>Admin</option>
+          <option>Gestor de riesgos</option>
+          <option selected>Responsable de tratamiento</option>
+          <option>Validador</option>
+          <option>Consulta</option>
+        </select>
+      </label>
+      <label>Equipo
+        <input type="text" placeholder="Ciberseguridad">
+      </label>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:12px;border-top:1px solid var(--border);padding-top:16px">
+      <button type="button" class="btn-secondary" onClick="{{toggleForm}}">Cancelar</button>
+      <button type="button" class="btn-primary" onClick="{{toggleForm}}">Guardar usuario</button>
+    </div>
+  </div>
+</sc-if>
+
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:8px 16px">
+  <table>
+    <thead>
+      <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Riesgos asociados</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Ana Torres</td>
+        <td style="color:var(--ink-soft)">ana.torres@arcanube-demo.test</td>
+        <td><span class="badge">Validador</span></td>
+        <td>
+          <a href="RiskList.dc.html" class="risk-chip">R-001 · dueña</a>
+          <a href="RiskList.dc.html" class="risk-chip">R-003 · dueña</a>
+          <a href="RiskForm.dc.html" class="risk-chip">R-005 · validadora</a>
+        </td>
+        <td><span class="badge" style="background:var(--good-bg);color:var(--good-ink)">Activo</span></td>
+        <td style="text-align:right"><button type="button" class="btn-link">Editar</button></td>
+      </tr>
+      <tr>
+        <td>Diego Ruiz</td>
+        <td style="color:var(--ink-soft)">diego.ruiz@arcanube-demo.test</td>
+        <td><span class="badge">Responsable de tratamiento</span></td>
+        <td>
+          <a href="RiskList.dc.html" class="risk-chip">R-002 · dueño</a>
+          <a href="RiskList.dc.html" class="risk-chip">R-004 · dueño</a>
+          <a href="RiskForm.dc.html" class="risk-chip">R-005 · tratamiento</a>
+        </td>
+        <td><span class="badge" style="background:var(--good-bg);color:var(--good-ink)">Activo</span></td>
+        <td style="text-align:right"><button type="button" class="btn-link">Editar</button></td>
+      </tr>
+      <tr>
+        <td>Marta Soler</td>
+        <td style="color:var(--ink-soft)">marta.soler@arcanube-demo.test</td>
+        <td><span class="badge">Gestor de riesgos</span></td>
+        <td style="color:var(--ink-soft);font-size:13px">— (sin riesgos asignados aún)</td>
+        <td><span class="badge" style="background:var(--good-bg);color:var(--good-ink)">Activo</span></td>
+        <td style="text-align:right"><button type="button" class="btn-link">Editar</button></td>
+      </tr>
+      <tr>
+        <td>Admin Faro</td>
+        <td style="color:var(--ink-soft)">admin@arcanube-demo.test</td>
+        <td><span class="badge">Admin</span></td>
+        <td style="color:var(--ink-soft);font-size:13px">Ve todos (5)</td>
+        <td><span class="badge" style="background:var(--good-bg);color:var(--good-ink)">Activo</span></td>
+        <td style="text-align:right"><button type="button" class="btn-link">Editar</button></td>
+      </tr>
+      <tr>
+        <td>Equipo Dirección</td>
+        <td style="color:var(--ink-soft)">direccion@arcanube-demo.test</td>
+        <td><span class="badge">Consulta</span></td>
+        <td style="color:var(--ink-soft);font-size:13px">— (solo lectura, no es dueño de riesgos)</td>
+        <td><span class="badge badge-off">Inactivo</span></td>
+        <td style="text-align:right"><button type="button" class="btn-link">Editar</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p style="color:var(--ink-soft);font-size:13px;margin:0">Los cinco perfiles de prueba (uno por rol) también se cargan automáticamente al ejecutar <code style="background:var(--surface);border:1px solid var(--border);padding:1px 6px;border-radius:4px">rails db:seed</code> — el profesor no necesita crear usuarios manualmente para probar la aplicación.</p>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":680}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const showForm = (this.state && this.state.showForm) || false;
+    return {
+      showForm: showForm,
+      formButtonLabel: showForm ? 'Cancelar' : '+ Nuevo usuario',
+      toggleForm: () => this.setState({ showForm: !showForm })
+    };
+  }
+}
+</script>
+</body>
+</html>

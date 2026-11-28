@@ -1,0 +1,45 @@
+<h1 class="text-xl font-bold mb-1">Hola, <%= current_user.name %></h1>
+<p class="text-sm text-ink-soft mb-6">Tienes <%= @pending_count %> validación<%= "es" if @pending_count != 1 %> pendiente<%= "s" if @pending_count != 1 %>.</p>
+
+<div class="grid grid-cols-2 gap-4 mb-6">
+  <div class="card">
+    <div class="text-2xl font-bold text-warn"><%= @pending_count %></div>
+    <div class="text-sm text-ink-soft mt-1">Pendientes de validar</div>
+  </div>
+  <div class="card">
+    <div class="text-2xl font-bold text-good"><%= @validated_month_count %></div>
+    <div class="text-sm text-ink-soft mt-1">Validadas este mes</div>
+  </div>
+</div>
+
+<div class="card mb-5">
+  <h2 class="text-sm font-semibold mb-3">Pendiente de tu validación</h2>
+  <% @pending_validations.each do |risk| %>
+    <div class="flex items-center justify-between gap-4 flex-wrap bg-warn-bg border border-warn rounded-lg px-4 py-3 mb-2 last:mb-0">
+      <div>
+        <div class="font-semibold"><%= risk.risk_code %> · <%= risk.title %></div>
+        <div class="text-xs text-ink-soft mt-0.5">
+          Tratamiento aplicado por <%= risk.treatment_owner&.name || "—" %>
+          <% if risk.residual_risk_score %> · Residual propuesto: <%= risk.residual_risk_score %> · <%= risk_level_label(risk.residual_risk_level) %><% end %>
+        </div>
+      </div>
+      <%= link_to "Revisar y validar →", risk_path(risk, tab: "validacion"), class: "btn-primary" %>
+    </div>
+  <% end %>
+  <% if @pending_validations.empty? %>
+    <p class="text-sm text-ink-soft">No hay validaciones pendientes.</p>
+  <% end %>
+</div>
+
+<div class="text-sm text-ink-soft mb-5">
+  Validadas recientemente:
+  <% @recent_validations.each do |r| %>
+    <%= link_to "#{r.risk_code} (#{r.validated_at&.strftime('%d/%m')})", r, class: "mr-2" %>
+  <% end %>
+  <% if @recent_validations.empty? %>—<% end %>
+</div>
+
+<div class="flex items-center gap-2 bg-warn-bg text-warn border border-warn rounded-lg px-4 py-3 text-sm">
+  🚫 No puede crear riesgos nuevos · Solo puede editar la pestaña "Validación" de los riesgos pendientes asignados a él —
+  el resto del formulario queda en solo lectura.
+</div>
