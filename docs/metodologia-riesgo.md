@@ -1,0 +1,133 @@
+# Metodología de gestión de riesgos — Faro
+
+> Responde a la sección 2.2 del enunciado. Toma como referencia ISO/IEC 27005
+> y NIST SP 800-30, adaptada al contexto de ArcaNube. Implementada en
+> `app/models/risk.rb` y `app/services/risk_calculator.rb`.
+
+## 1. Clasificación y tipología de activos
+
+Catálogo cerrado de valores en `AssetType` (seleccionable, no texto libre):
+Servicio cloud, Base de datos, Infraestructura de pagos, Aplicación web,
+Proveedor externo. Cada activo tiene además una **criticidad** (`Asset#criticality`:
+baja/media/alta) y un propietario (`Asset#owner`).
+
+Adicionalmente, cada riesgo se clasifica por **categoría** (`Risk#risk_category`:
+acceso, proveedores, continuidad, datos, resiliencia) — esta clasificación no
+la pide el enunciado explícitamente, pero es la que alimenta el radar del
+dashboard (ver más abajo) y agrupa los riesgos por el tipo de "trabajo" que
+representan para la organización.
+
+## 2. Escalas de probabilidad e impacto
+
+Escala 1–5 para ambas dimensiones, consistente con el uso más extendido en
+ISO 27005 y MAGERIT:
+
+| Valor | Probabilidad | Impacto |
+|---|---|---|
+| 1 | Rara (menos de 1 vez cada 5 años) | Insignificante |
+| 2 | Improbable | Menor |
+| 3 | Posible | Moderado |
+| 4 | Probable | Mayor |
+| 5 | Casi segura (mensual o más frecuente) | Catastrófico |
+
+Los niveles 4–5 de impacto se ancoran, cuando aplica, en los criterios de
+severidad de incidente de la propia DORA (RTS de clasificación de incidentes)
+— esto refuerza el crosswalk: un mismo hecho (p. ej. caída del proveedor
+cloud) se valora con el mismo criterio de gravedad que usaría el regulador.
+
+## 3. Método de cálculo del riesgo
+
+```
+score = probabilidad × impacto     (rango 1–25)
+```
+
+Implementado como columna generada por PostgreSQL (`t.virtual ... stored: true`
+en la migración de `risks`), nunca recalculada a mano — evita inconsistencias
+entre lo guardado y lo mostrado.
+
+## 4. Niveles de criticidad
+
+| Nivel | Rango de score |
+|---|---|
+| Bajo | 1–4 |
+| Medio | 5–9 |
+| Alto | 10–15 |
+| Crítico | 16–25 |
+
+Los límites están parametrizados por organización en `RiskMethodologyParam#risk_level_thresholds`
+(con un valor por defecto en `RiskMethodologyParam::DEFAULT_THRESHOLDS`), no
+hardcodeados — una organización distinta podría usar una matriz 3×3 con otros
+límites sin cambiar el código.
+
+## 5. Criterios de aceptación del riesgo
+
+| Nivel | Criterio |
+|---|---|
+| Bajo | Aceptable sin acción adicional. |
+| Medio | Aceptable con justificación documentada del `risk_owner` (`inherent_rationale`/`residual_rationale`). |
+| Alto | Exige un plan de tratamiento obligatorio con plazo (`treatment_deadline`). |
+| Crítico | Exige plan de tratamiento **y** validación formal del rol `validator` antes de poder cerrarse o aceptarse. |
+
+## 6. Estrategias de tratamiento
+
+`Risk#risk_treatment_strategy`: **Aceptar** (riesgo dentro del apetite de la
+organización; exige `acceptance_owner`, el responsable de la aceptación) ·
+**Mitigar** (reforzar o añadir controles — la estrategia más común) ·
+**Evitar** (eliminar la actividad o proceso que genera el riesgo) ·
+**Transferir/Compartir** (traspasar el riesgo a un tercero vía contrato o seguro).
+
+### Regla de reducción del riesgo residual (no arbitraria)
+
+El punto que el profesor advirtió explícitamente: *"no será suficiente asignar
+valores de probabilidad e impacto de forma arbitraria"*. La regla implementada
+en `RiskCalculator#suggested_residual`:
+
+1. Solo cuentan los controles asociados con `status: implemented` — uno
+   `planned` todavía no reduce nada. Esto es intencional: es la razón por la
+   que el **paso 9 de la demo** (reevaluar tras el tratamiento) cambia el
+   resultado una vez que el control pasa de planificado a implementado.
+2. Se usa la **mayor** efectividad entre los controles implementados de cada
+   tipo (no arbitraria en el sentido de ser la más favorable y, por tanto, la
+   más defendible ante una auditoría exigente).
+3. Controles **preventivos/detectivos** reducen la **probabilidad**: efectividad
+   alta → −2 niveles, media → −1 nivel, baja/ninguna → 0 (piso en 1).
+4. Controles **correctivos/de recuperación** (backup, continuidad) reducen el
+   **impacto**, con la misma regla de niveles.
+
+Esta separación (preventivo/detectivo vs. correctivo/recuperación) es lectura
+estándar de ISO 27005 y NIST SP 800-30: un control que previene o detecta
+reduce la probabilidad de que el incidente ocurra; un control que permite
+recuperarse reduce las consecuencias cuando ya ocurrió.
+
+La sugerencia solo **pre-rellena** los campos de "Evaluación residual" — el
+valor que se guarda siempre es el que la persona confirma, nunca uno impuesto
+en silencio.
+
+### Riesgo residual objetivo (campo adicional)
+
+Campo adicional sugerido por el propio enunciado: `target_residual_likelihood`/
+`target_residual_impact`, definidos al planificar el tratamiento (antes de
+ejecutarlo), para comparar después con el residual real medido — distingue
+"lo que planeamos lograr" de "lo que efectivamente logramos".
+
+## 7. Criterios de validación, revisión y seguimiento
+
+- **Validación**: un tratamiento solo se considera validado con evidencia
+  objetiva (`validation_evidence`, ej. "prueba de failover ejecutada el 18/12,
+  12 minutos de recuperación") **y** aprobación del rol `validator` — no basta
+  con marcar "Aprobado" sin evidencia adjunta.
+- **Revisión**: la periodicidad de `next_review_date` se define según la banda
+  de criticidad **residual** actual: Crítico → mensual, Alto → trimestral,
+  Medio → semestral, Bajo → anual.
+- **Seguimiento**: los tratamientos con `treatment_deadline` vencido sin
+  validación se calculan vía el scope `Risk.overdue_treatments` (no una
+  columna booleana que quedaría desactualizada) y alimentan tanto el
+  dashboard como las notificaciones in-app.
+
+## Agregación para el radar del dashboard
+
+El radar (inerente vs. residual por categoría) agrega por **pior caso**
+(`Risk.group(:risk_category).maximum(:inherent_risk_score)`), no por media: un
+único riesgo crítico aislado en una categoría ya "enciende" esa punta del
+radar, en vez de diluirse entre riesgos bajos de la misma categoría — comunica
+mejor el techo de exposición real a la dirección.

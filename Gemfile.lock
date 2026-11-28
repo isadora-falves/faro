@@ -104,6 +104,8 @@ GEM
       responders
       warden (~> 1.2.3)
     diff-lcs (1.6.2)
+    dockerfile-rails (1.7.10)
+      rails (>= 3.0.0)
     drb (2.2.3)
     erb (6.0.7)
     erubi (1.13.1)
@@ -310,6 +312,7 @@ DEPENDENCIES
   chartkick
   debug
   devise
+  dockerfile-rails (>= 1.7)
   factory_bot_rails
   groupdate
   importmap-rails
