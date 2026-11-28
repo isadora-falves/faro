@@ -77,7 +77,7 @@ class RisksController < ApplicationController
 
   def risk_params_for_create
     params.require(:risk).permit(
-      :asset_id, :risk_category, :title, :threat, :vulnerability, :description,
+      :asset_id, :risk_category, :title, :threat, :vulnerability_id, :description,
       :risk_owner_id, :inherent_likelihood, :inherent_impact, :inherent_rationale
     )
   end

@@ -17,6 +17,20 @@ la pide el enunciado explícitamente, pero es la que alimenta el radar del
 dashboard (ver más abajo) y agrupa los riesgos por el tipo de "trabajo" que
 representan para la organización.
 
+### Catálogo de vulnerabilidades (NVD)
+
+La vulnerabilidad de cada riesgo se elige de un catálogo cerrado (`Vulnerability`,
+desplegable en el formulario), no de texto libre — evita que cada persona
+describa la misma vulnerabilidad con palabras distintas. El catálogo combina:
+
+- CVEs reales del **NVD** (nvd.nist.gov), con su CVSS y severidad oficial,
+  cacheados en `db/seed_data/vulnerabilities_nvd.json` (actualizable con
+  `rails nvd:refresh`) para no depender de la disponibilidad de la API en
+  tiempo de ejecución.
+- Vulnerabilidades **internas** sin CVE (fallos de proceso: falta de MFA,
+  revisión de accesos, pruebas de restauración) — igual de reales en un
+  registro de riesgos, solo que no tienen un identificador público.
+
 ## 2. Escalas de probabilidad e impacto
 
 Escala 1–5 para ambas dimensiones, consistente con el uso más extendido en

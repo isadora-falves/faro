@@ -1,0 +1,74 @@
+[
+  {
+    "cve_id": "CVE-2018-0271",
+    "title": "Bypass de autenticación en gateway API",
+    "description": "A vulnerability in the API gateway of the Cisco Digital Network Architecture (DNA) Center could allow an unauthenticated, remote attacker to bypass authentication and access critical services. The vulnerability is due to a failure to normalize URLs prior to servicing requests. An attacker could exploit this vulnerability by submitting a crafted URL designed to exploit the issue. A successful exploit could allow the attacker to gain unauthenticated access to critical services, resulting in elevated privileges in DNA Center.",
+    "cvss_score": 9.8,
+    "severity": "critical",
+    "published_on": "2018-05-17",
+    "reference_url": "https://nvd.nist.gov/vuln/detail/CVE-2018-0271"
+  },
+  {
+    "cve_id": "CVE-2022-24768",
+    "title": "Escalado de privilegios en herramienta GitOps/Kubernetes",
+    "description": "Argo CD is a declarative, GitOps continuous delivery tool for Kubernetes. All unpatched versions of Argo CD starting with 1.0.0 are vulnerable to an improper access control bug, allowing a malicious user to potentially escalate their privileges to admin-level. To perform exploits, an authorized Argo CD user must have push access to an Application's source git or Helm repository or sync and override access to an Application.",
+    "cvss_score": 9.9,
+    "severity": "critical",
+    "published_on": "2022-03-23",
+    "reference_url": "https://nvd.nist.gov/vuln/detail/CVE-2022-24768"
+  },
+  {
+    "cve_id": "CVE-2019-11253",
+    "title": "Denegación de servicio por payloads malformados en API de Kubernetes",
+    "description": "Improper input validation in the Kubernetes API server allows authorized users to send malicious YAML or JSON payloads, causing the API server to consume excessive CPU or memory, potentially crashing and becoming unavailable. Prior to v1.14.0, default RBAC policy authorized anonymous users to submit requests that could trigger this vulnerability.",
+    "cvss_score": 7.5,
+    "severity": "high",
+    "published_on": "2019-10-17",
+    "reference_url": "https://nvd.nist.gov/vuln/detail/CVE-2019-11253"
+  },
+  {
+    "cve_id": "CVE-2001-1379",
+    "title": "Inyección SQL en módulo de autenticación de PostgreSQL",
+    "description": "The PostgreSQL authentication modules (mod_auth_pgsql, mod_auth_pgsql_sys) allow remote attackers to bypass authentication and execute arbitrary SQL via a SQL injection attack on the user name.",
+    "cvss_score": 7.5,
+    "severity": "high",
+    "published_on": "2001-08-29",
+    "reference_url": "https://nvd.nist.gov/vuln/detail/CVE-2001-1379"
+  },
+  {
+    "cve_id": "CVE-2001-0201",
+    "title": "Inyección SQL en frontend web para PostgreSQL",
+    "description": "The Postaci frontend for PostgreSQL does not properly filter characters such as semicolons, which could allow remote attackers to execute arbitrary SQL queries via the deletecontact.php program.",
+    "cvss_score": 7.5,
+    "severity": "high",
+    "published_on": "2001-03-26",
+    "reference_url": "https://nvd.nist.gov/vuln/detail/CVE-2001-0201"
+  },
+  {
+    "cve_id": "CVE-2014-3476",
+    "title": "Escalado de privilegios por delegación encadenada (IAM)",
+    "description": "OpenStack Identity (Keystone) does not properly handle chained delegation, which allows remote authenticated users to gain privileges by leveraging a trust or OAuth token with impersonation enabled to create a new token with additional roles.",
+    "cvss_score": 6.0,
+    "severity": "medium",
+    "published_on": "2014-06-17",
+    "reference_url": "https://nvd.nist.gov/vuln/detail/CVE-2014-3476"
+  },
+  {
+    "cve_id": "CVE-2021-36371",
+    "title": "Bypass de certificado mTLS en API gateway",
+    "description": "Emissary-Ingress (formerly Ambassador API Gateway) allows attackers to bypass client certificate requirements (mTLS cert_required) on backend upstreams when more than one TLSContext is defined and at least one configuration exists that does not require client certificate authentication.",
+    "cvss_score": 3.7,
+    "severity": "low",
+    "published_on": "2021-07-09",
+    "reference_url": "https://nvd.nist.gov/vuln/detail/CVE-2021-36371"
+  },
+  {
+    "cve_id": "CVE-1999-0862",
+    "title": "Permisos inseguros exponen contraseña en texto plano",
+    "description": "Insecure directory permissions in RPM distribution for PostgreSQL allows local users to gain privileges by reading a plaintext password file.",
+    "cvss_score": 2.1,
+    "severity": "low",
+    "published_on": "1999-12-02",
+    "reference_url": "https://nvd.nist.gov/vuln/detail/CVE-1999-0862"
+  }
+]

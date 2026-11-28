@@ -12,10 +12,11 @@ RSpec.describe RiskCalculator do
                  organization: organization)
   end
 
+  let(:vulnerability) { Vulnerability.create!(title: "v", description: "d", source: "Interno") }
   let(:risk) do
     Risk.create!(
       organization: organization, asset: asset, risk_category: :acceso,
-      title: "Riesgo", threat: "t", vulnerability: "v", description: "d",
+      title: "Riesgo", threat: "t", vulnerability: vulnerability, description: "d",
       risk_owner: owner, inherent_likelihood: 4, inherent_impact: 5
     )
   end

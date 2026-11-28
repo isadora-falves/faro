@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_28_112619) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_28_123559) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -120,7 +120,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_112619) do
     t.string "risk_code", null: false
     t.integer "risk_category", null: false
     t.text "threat", null: false
-    t.text "vulnerability", null: false
     t.string "title", null: false
     t.text "description", null: false
     t.bigint "risk_owner_id", null: false
@@ -153,6 +152,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_112619) do
     t.bigint "updated_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "vulnerability_id", null: false
     t.index ["acceptance_owner_id"], name: "index_risks_on_acceptance_owner_id"
     t.index ["asset_id"], name: "index_risks_on_asset_id"
     t.index ["created_by_id"], name: "index_risks_on_created_by_id"
@@ -164,6 +164,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_112619) do
     t.index ["treatment_owner_id"], name: "index_risks_on_treatment_owner_id"
     t.index ["updated_by_id"], name: "index_risks_on_updated_by_id"
     t.index ["validated_by_id"], name: "index_risks_on_validated_by_id"
+    t.index ["vulnerability_id"], name: "index_risks_on_vulnerability_id"
   end
 
   create_table "unified_controls", force: :cascade do |t|
@@ -206,6 +207,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_112619) do
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
+  create_table "vulnerabilities", force: :cascade do |t|
+    t.string "cve_id"
+    t.string "title", null: false
+    t.text "description", null: false
+    t.string "source", default: "NVD", null: false
+    t.decimal "cvss_score", precision: 3, scale: 1
+    t.integer "severity", default: 0, null: false
+    t.date "published_on"
+    t.string "reference_url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cve_id"], name: "index_vulnerabilities_on_cve_id", unique: true
+  end
+
   add_foreign_key "assets", "asset_types"
   add_foreign_key "assets", "organizations"
   add_foreign_key "assets", "users", column: "owner_id"
@@ -225,5 +240,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_112619) do
   add_foreign_key "risks", "users", column: "treatment_owner_id"
   add_foreign_key "risks", "users", column: "updated_by_id"
   add_foreign_key "risks", "users", column: "validated_by_id"
+  add_foreign_key "risks", "vulnerabilities"
   add_foreign_key "users", "organizations"
 end

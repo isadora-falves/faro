@@ -5,8 +5,24 @@
     <%= f.text_field :threat, disabled: !editable %>
   </div>
   <div class="field">
-    <%= f.label :vulnerability, "Vulnerabilidad" %>
-    <%= f.text_field :vulnerability, disabled: !editable %>
+    <%= f.label :vulnerability_id, "Vulnerabilidad" %>
+    <%= f.select :vulnerability_id,
+          option_groups_from_collection_for_select(
+            { "NVD" => Vulnerability.nvd.order(:cve_id), "Interno (no CVE)" => Vulnerability.internal.order(:title) },
+            :last, :first, :id, :select_label, @risk.vulnerability_id
+          ), {}, disabled: !editable %>
+    <% if @risk.vulnerability %>
+      <p class="text-xs text-ink-soft mt-1">
+        <%= @risk.vulnerability.description %>
+        <% if @risk.vulnerability.cvss_score.present? %>
+          · CVSS <%= @risk.vulnerability.cvss_score %>
+          (<%= risk_level_label(@risk.vulnerability.severity) %>)
+        <% end %>
+        <% if @risk.vulnerability.reference_url.present? %>
+          · <%= link_to "Ver en NVD", @risk.vulnerability.reference_url, target: "_blank", rel: "noopener", class: "text-accent-ink underline" %>
+        <% end %>
+      </p>
+    <% end %>
   </div>
   <div class="field">
     <%= f.label :description, "Descripción del riesgo" %>

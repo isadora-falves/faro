@@ -7,7 +7,7 @@
 
 <h2>Descripción</h2>
 <p><strong>Amenaza:</strong> <%= @risk.threat %></p>
-<p><strong>Vulnerabilidad:</strong> <%= @risk.vulnerability %></p>
+<p><strong>Vulnerabilidad:</strong> <%= @risk.vulnerability.select_label %> — <%= @risk.vulnerability.description %></p>
 <p><%= @risk.description %></p>
 
 <h2>Evaluación inherente</h2>

@@ -31,6 +31,20 @@ Si el despliegue público estuviera "dormido" por inactividad (plan gratuito),
 el primer acceso puede tardar unos segundos en responder — por eso esta vía
 local es la forma garantizada de probar la aplicación sin ajustes adicionales.
 
+## Catálogo de vulnerabilidades (NVD)
+
+Al crear o editar un riesgo, el campo **Vulnerabilidad** es un desplegable
+alimentado por dos fuentes:
+
+- **NVD** (`db/seed_data/vulnerabilities_nvd.json`): CVEs reales del National
+  Vulnerability Database (nvd.nist.gov), cacheados localmente para que
+  `rails db:seed` no dependa de que el NVD esté disponible el día de la demo.
+  Para volver a consultar la API pública y refrescar el caché: `rails nvd:refresh`
+  (ver `app/services/nvd_importer.rb`).
+- **Interno**: vulnerabilidades de proceso que no corresponden a un CVE (p. ej.
+  "falta de autenticación multifactor"), igual de válidas en un registro de
+  riesgos real.
+
 ## Exportación de datos
 
 - `db/seed_data/*.csv`: catálogo normativo (frameworks, requisitos, crosswalk,

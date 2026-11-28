@@ -121,6 +121,51 @@ soporte_app = Asset.find_or_create_by!(name: "Panel de soporte interno") do |a|
   a.description = "Aplicación web usada por el equipo de soporte para gestionar incidencias de comercios."
 end
 
+puts "== Catálogo de vulnerabilidades (NVD + interno) =="
+NvdImporter.cached.each do |row|
+  v = Vulnerability.find_or_initialize_by(cve_id: row["cve_id"])
+  v.assign_attributes(
+    title: row["title"], description: row["description"], source: "NVD",
+    cvss_score: row["cvss_score"], severity: row["severity"],
+    published_on: row["published_on"], reference_url: row["reference_url"]
+  )
+  v.save!
+end
+
+def seed_internal_vuln(title, description, severity)
+  Vulnerability.find_or_create_by!(title: title) do |v|
+    v.description = description
+    v.source = "Interno"
+    v.severity = severity
+  end
+end
+
+vuln_sin_redundancia = seed_internal_vuln(
+  "Ausencia de proveedor alternativo (single point of failure)",
+  "No existe un segundo proveedor cloud ni failover automático: una caída del proveedor principal detiene " \
+  "por completo el procesamiento de pedidos y pagos.", :high
+)
+vuln_baja_sin_revision = seed_internal_vuln(
+  "Proceso de baja de personal sin revisión automática de accesos",
+  "Al darse de baja una persona, sus accesos a sistemas internos no se revocan automáticamente, dejando " \
+  "una ventana de acceso residual no autorizado.", :medium
+)
+vuln_sin_mfa = seed_internal_vuln(
+  "Falta de autenticación multifactor en el panel de soporte",
+  "El panel de soporte interno solo exige usuario y contraseña, sin un segundo factor, facilitando el uso " \
+  "de credenciales obtenidas por phishing.", :medium
+)
+vuln_logs_sin_revision = seed_internal_vuln(
+  "Logs de acceso sin revisión periódica",
+  "Los logs de acceso a la base de datos de clientes se generan pero no se revisan de forma periódica ni " \
+  "automatizada, retrasando la detección de accesos indebidos.", :low
+)
+vuln_sin_pruebas_restauracion = seed_internal_vuln(
+  "Ausencia de pruebas de restauración periódicas",
+  "No se ejecutan pruebas periódicas de restauración de las copias de seguridad, por lo que una corrupción " \
+  "silenciosa solo se detectaría al intentar recuperar datos tras un incidente real.", :medium
+)
+
 puts "== Riesgos de demostración =="
 
 def upsert_risk(title:, **attrs)
@@ -134,7 +179,7 @@ r1 = upsert_risk(
   title: "Caída del proveedor cloud de pagos",
   organization: organization, asset: arca_pedidos, risk_category: :proveedores,
   threat: "Interrupción prolongada del proveedor de infraestructura cloud",
-  vulnerability: "Ausencia de proveedor alternativo (single point of failure)",
+  vulnerability: vuln_sin_redundancia,
   description: "Una caída prolongada del proveedor cloud impide procesar pagos de los 4.000 comercios, con " \
                "impacto directo en ingresos y en las obligaciones de continuidad operativa exigidas por DORA.",
   risk_owner: validator,
@@ -167,7 +212,7 @@ r2 = upsert_risk(
   title: "Acceso residual de ex-empleado",
   organization: organization, asset: clientes_db, risk_category: :acceso,
   threat: "Cuenta de ex-empleado con acceso no revocado",
-  vulnerability: "Proceso de baja de personal sin revisión automática de accesos",
+  vulnerability: vuln_baja_sin_revision,
   description: "Un ex-empleado del equipo de soporte mantiene acceso a la base de datos de clientes semanas " \
                "después de su salida, permitiendo una fuga o manipulación de datos personales.",
   risk_owner: treatment_owner,
@@ -190,7 +235,7 @@ r3 = upsert_risk(
   title: "Phishing dirigido a soporte",
   organization: organization, asset: soporte_app, risk_category: :acceso,
   threat: "Campaña de phishing dirigida a agentes de soporte",
-  vulnerability: "Falta de autenticación multifactor en el panel de soporte",
+  vulnerability: vuln_sin_mfa,
   description: "Un correo de phishing dirigido al equipo de soporte podría comprometer credenciales y dar acceso " \
                "no autorizado al panel de gestión de incidencias de comercios.",
   risk_owner: validator,
@@ -205,7 +250,7 @@ r4 = upsert_risk(
   title: "Fuga de datos de clientes",
   organization: organization, asset: clientes_db, risk_category: :datos,
   threat: "Acceso no autorizado a datos de pedidos",
-  vulnerability: "Logs de acceso sin revisión periódica",
+  vulnerability: vuln_logs_sin_revision,
   description: "Acceso no autorizado detectado en los logs de la base de datos de clientes; riesgo de exposición " \
                "de contactos, direcciones e historial de pedidos.",
   risk_owner: treatment_owner,
@@ -233,7 +278,7 @@ r5 = upsert_risk(
   title: "Fallo no detectado en copia de seguridad",
   organization: organization, asset: proveedor_pagos, risk_category: :continuidad,
   threat: "Corrupción silenciosa de copias de seguridad",
-  vulnerability: "Ausencia de pruebas de restauración periódicas",
+  vulnerability: vuln_sin_pruebas_restauracion,
   description: "Las copias de seguridad del proveedor de pagos podrían estar corruptas sin que nadie lo detecte " \
                "hasta el momento de una restauración real, comprometiendo la recuperación ante un incidente.",
   risk_owner: risk_manager,
@@ -251,6 +296,22 @@ RiskControl.find_or_create_by!(risk: r5, unified_control: UnifiedControl.find_by
   rc.status = :planned
   rc.effectiveness = :none
 end
+
+r6 = upsert_risk(
+  title: "Inyección SQL en el módulo de autenticación de la base de datos",
+  organization: organization, asset: clientes_db, risk_category: :datos,
+  threat: "Explotación de una vulnerabilidad conocida de inyección SQL para eludir la autenticación",
+  vulnerability: Vulnerability.find_by!(cve_id: "CVE-2001-1379"),
+  description: "El motor PostgreSQL que da soporte a la base de datos de clientes podría verse afectado por " \
+               "vulnerabilidades de inyección SQL conocidas en módulos de autenticación si no se mantiene " \
+               "actualizado y con los parches de seguridad al día (ver catálogo NVD).",
+  risk_owner: treatment_owner,
+  inherent_likelihood: 2, inherent_impact: 4,
+  inherent_rationale: "CVSS 7.5 (alto) según el NVD; probabilidad baja porque el acceso a la base de datos " \
+                      "está restringido a la red interna y no expuesto directamente a internet.",
+  status: :under_assessment,
+  created_by: risk_manager, updated_by: risk_manager
+)
 
 puts "== Listo =="
 puts "Usuarios de demo (contraseña para todos: faro1234):"

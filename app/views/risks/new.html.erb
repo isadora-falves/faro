@@ -33,8 +33,13 @@
       <%= f.text_field :threat %>
     </div>
     <div class="field">
-      <%= f.label :vulnerability, "Vulnerabilidad" %>
-      <%= f.text_field :vulnerability %>
+      <%= f.label :vulnerability_id, "Vulnerabilidad" %>
+      <%= f.select :vulnerability_id,
+            option_groups_from_collection_for_select(
+              { "NVD" => Vulnerability.nvd.order(:cve_id), "Interno (no CVE)" => Vulnerability.internal.order(:title) },
+              :last, :first, :id, :select_label, @risk.vulnerability_id
+            ), include_blank: "Selecciona una vulnerabilidad..." %>
+      <p class="text-xs text-ink-soft mt-1">Catálogo alimentado por el NVD (nvd.nist.gov) y por vulnerabilidades internas de proceso.</p>
     </div>
     <div class="field">
       <%= f.label :description, "Descripción del riesgo" %>

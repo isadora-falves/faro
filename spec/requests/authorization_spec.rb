@@ -30,10 +30,11 @@ RSpec.describe "Autorización entre papéis", type: :request do
                  organization: organization)
   end
 
+  let(:vulnerability) { Vulnerability.create!(title: "v", description: "d", source: "Interno") }
   let(:risk_of_a) do
     Risk.create!(
       organization: organization, asset: asset, risk_category: :acceso,
-      title: "Riesgo de A", threat: "t", vulnerability: "v", description: "d",
+      title: "Riesgo de A", threat: "t", vulnerability: vulnerability, description: "d",
       risk_owner: treatment_owner_a, inherent_likelihood: 3, inherent_impact: 3,
       treatment_owner: treatment_owner_a
     )

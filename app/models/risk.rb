@@ -1,6 +1,7 @@
 class Risk < ApplicationRecord
   belongs_to :organization
   belongs_to :asset
+  belongs_to :vulnerability
   belongs_to :risk_owner, class_name: "User"
   belongs_to :treatment_owner, class_name: "User", optional: true
   belongs_to :acceptance_owner, class_name: "User", optional: true
@@ -24,7 +25,7 @@ class Risk < ApplicationRecord
   enum validation_status: { not_submitted: 0, pending: 1, approved: 2, rejected: 3 }
 
   validates :risk_code, presence: true, uniqueness: true
-  validates :title, :description, :threat, :vulnerability, presence: true
+  validates :title, :description, :threat, presence: true
   validates :inherent_likelihood, :inherent_impact,
             inclusion: { in: 1..5 }, presence: true
   validates :residual_likelihood, :residual_impact,
