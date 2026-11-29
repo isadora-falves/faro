@@ -31,6 +31,8 @@ class UsersController < ApplicationController
     authorize @user
     attrs = user_params
     attrs = attrs.except(:password, :password_confirmation) if attrs[:password].blank?
+    # Nadie puede desactivarse ni cambiar su propio rol
+    attrs = attrs.except(:role, :active) if @user == current_user
 
     if @user.update(attrs)
       redirect_to users_path, notice: "Usuario actualizado."
