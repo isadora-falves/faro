@@ -42,6 +42,10 @@ class Risk < ApplicationRecord
 
   has_paper_trail
 
+  # Riesgos de los que el usuario no es responsable (segregación de funciones)
+  scope :not_involving, lambda { |user|
+    where.not(id: Risk.where(risk_owner_id: user.id).or(Risk.where(treatment_owner_id: user.id)).select(:id))
+  }
   scope :overdue_treatments, lambda {
     where("treatment_deadline < ?", Date.current)
       .where.not(status: %w[closed validated accepted])
@@ -66,7 +70,7 @@ class Risk < ApplicationRecord
     items = []
 
     if user.validator? || user.admin?
-      where(validation_status: :pending).find_each do |risk|
+      where(validation_status: :pending).not_involving(user).find_each do |risk|
         items << { risk: risk, message: "pendiente de tu validación" }
       end
     end

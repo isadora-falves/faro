@@ -22,7 +22,7 @@ class RiskPolicy < ApplicationPolicy
   def update?
     return true if management?
     return true if user.treatment_owner? && record.treatment_owner_id == user.id
-    return true if user.validator? && record.pending?
+    return true if user.validator? && record.pending? && independent?
 
     false
   end
@@ -34,7 +34,13 @@ class RiskPolicy < ApplicationPolicy
   # Ação específica: aprovar/rejeitar a validação de um tratamento.
   # Só o papel validator (ou admin, como exceção de superusuário) pode.
   def validate?
-    user.admin? || (user.validator? && record.pending?)
+    (user.admin? || (user.validator? && record.pending?)) && independent?
+  end
+
+  # Segregación de funciones: quien podría validar este riesgo pendiente,
+  # pero no debe por ser su responsable (del riesgo o del tratamiento).
+  def blocked_by_segregation?
+    (user.admin? || user.validator?) && record.pending? && !independent?
   end
 
   # Enviar a validación: gestión o el responsable de tratamiento del riesgo,
@@ -44,9 +50,10 @@ class RiskPolicy < ApplicationPolicy
       (record.not_submitted? || record.rejected?)
   end
 
-  # Valores de status que este usuario puede asignar a este riesgo.
+  # Valores de status que este usuario puede asignar a mano a este riesgo.
+  # «Validado» nunca: solo lo pone la decisión de validación, con su firma.
   def assignable_statuses
-    return Risk.statuses.keys if management?
+    return Risk.statuses.keys - %w[validated] if management?
     return [] unless user.treatment_owner? && owns_treatment?
 
     TREATMENT_STATUSES.include?(record.status) ? TREATMENT_STATUSES : []
@@ -57,12 +64,13 @@ class RiskPolicy < ApplicationPolicy
   # "Validación" é exclusiva de validator (admin tem acesso como exceção de
   # superusuário; risk_manager NÃO edita validação, só o resto do formulário).
   def permitted_attributes
-    return full_attributes if user.admin?
+    return full_attributes if user.admin? && independent?
+    return full_attributes - validation_attributes if user.admin?
     return full_attributes - validation_attributes if user.risk_manager?
 
     if user.treatment_owner? && record.treatment_owner_id == user.id
       %i[risk_treatment_strategy treatment_actions treatment_deadline acceptance_owner_id status]
-    elsif user.validator? && record.pending?
+    elsif user.validator? && record.pending? && independent?
       validation_attributes + %i[residual_likelihood residual_impact residual_rationale]
     else
       []
@@ -97,6 +105,10 @@ class RiskPolicy < ApplicationPolicy
 
   def owns_treatment?
     record.treatment_owner_id == user.id
+  end
+
+  def independent?
+    !owns_risk? && !owns_treatment?
   end
 
   def can_see_as_validator?

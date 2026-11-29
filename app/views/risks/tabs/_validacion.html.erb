@@ -26,8 +26,12 @@
   <% end %>
 <% else %>
   <div class="flex items-center gap-2 bg-warn-bg text-warn border border-warn rounded-lg px-4 py-3 text-sm mb-4">
-    Su rol actual no puede aprobar este paso — solo <strong>Validador</strong> (o Admin) puede editar la validación.
-    La misma <code class="bg-surface px-1.5 py-0.5 rounded">RiskPolicy</code> bloquea esta acción también en el servidor.
+    <% if @policy.blocked_by_segregation? %>
+      No puede validar este riesgo porque es su responsable (segregación de funciones): debe validarlo otra persona.
+    <% else %>
+      Su rol actual no puede aprobar este paso — solo <strong>Validador</strong> (o Admin) puede editar la validación.
+      La misma <code class="bg-surface px-1.5 py-0.5 rounded">RiskPolicy</code> bloquea esta acción también en el servidor.
+    <% end %>
   </div>
   <div class="grid grid-cols-2 gap-5 text-sm">
     <div><div class="text-xs text-ink-soft">Estado de validación</div><div><%= risk_validation_label(@risk.validation_status) %></div></div>

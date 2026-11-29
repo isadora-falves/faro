@@ -34,10 +34,11 @@ class DashboardController < ApplicationController
   end
 
   def load_validacion
-    @pending_count = Risk.where(validation_status: :pending).count
+    pending = Risk.where(validation_status: :pending).not_involving(current_user)
+    @pending_count = pending.count
     @validated_month_count = Risk.where(validation_status: :approved)
                                   .where(validated_at: Time.current.beginning_of_month..).count
-    @pending_validations = Risk.where(validation_status: :pending).order(:updated_at)
+    @pending_validations = pending.order(:updated_at)
     @recent_validations = Risk.where(validation_status: :approved)
                                .order(validated_at: :desc).limit(5)
   end

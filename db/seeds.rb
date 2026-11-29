@@ -182,7 +182,7 @@ r1 = upsert_risk(
   vulnerability: vuln_sin_redundancia,
   description: "Una caída prolongada del proveedor cloud impide procesar pagos de los 4.000 comercios, con " \
                "impacto directo en ingresos y en las obligaciones de continuidad operativa exigidas por DORA.",
-  risk_owner: validator,
+  risk_owner: risk_manager, # no la validadora: segregación de funciones
   inherent_likelihood: 4, inherent_impact: 5,
   inherent_rationale: "Basado en el historial de incidentes del proveedor (2 caídas de más de 4 horas en los " \
                       "últimos 12 meses) y en la dependencia total de ArcaPedidos para procesar pagos.",
@@ -193,7 +193,7 @@ r1 = upsert_risk(
   treatment_deadline: 12.days.from_now.to_date,
   target_residual_likelihood: 2, target_residual_impact: 3,
   validation_status: :pending,
-  created_by: validator, updated_by: treatment_owner
+  created_by: risk_manager, updated_by: treatment_owner
 )
 RiskControl.find_or_create_by!(risk: r1, unified_control: UnifiedControl.find_by!(code: "C-07")) do |rc|
   rc.status = :planned

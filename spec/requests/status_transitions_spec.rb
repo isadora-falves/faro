@@ -42,8 +42,35 @@ RSpec.describe "Cambios de estado del riesgo", type: :request do
     end
   end
 
-  it "el gestor de riesgos sigue pudiendo cerrar un riesgo" do
-    expect(change_status(manager, "closed").status).to eq("closed")
+  %w[closed accepted treatment_planned].each do |status|
+    it "el gestor de riesgos sigue pudiendo poner #{status}" do
+      expect(change_status(manager, status).status).to eq(status)
+    end
+  end
+
+  describe "«Validado» solo llega por la decisión de validación" do
+    %i[risk_manager admin].each do |role|
+      it "#{role} no puede poner validated a mano" do
+        user = role == :risk_manager ? manager : make(role)
+        expect(change_status(user, "validated")).to have_attributes(status: "in_treatment", validated_by: nil)
+        expect(flash[:alert]).to eq("No puedes cambiar el riesgo a ese estado.")
+      end
+
+      it "#{role} no ve «Validado» en el selector" do
+        sign_in role == :risk_manager ? manager : make(role)
+        get risk_path(risk)
+        expect(response.body).to include('value="closed"', 'value="accepted"')
+        expect(response.body).not_to include('value="validated"')
+      end
+    end
+
+    it "un riesgo ya validado muestra su estado y se puede cerrar" do
+      risk.update!(status: :validated)
+      sign_in manager
+      get risk_path(risk)
+      expect(response.body).to match(/<option selected="selected" value="validated">/)
+      expect(change_status(manager, "closed").status).to eq("closed")
+    end
   end
 
   it "el selector solo ofrece al responsable los estados de trabajo" do
