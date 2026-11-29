@@ -55,6 +55,17 @@ module RisksHelper
   ITEM_TYPE_LABELS = { "Risk" => "Riesgo", "RiskControl" => "Control de riesgo", "Asset" => "Activo" }.freeze
   def audited_item_type_label(type) = ITEM_TYPE_LABELS.fetch(type.to_s, type.to_s)
 
+  MATRIX_CELL_CLASSES = {
+    "low" => "bg-good-bg border-good", "medium" => "bg-warn-bg border-warn opacity-70",
+    "high" => "bg-warn-bg border-warn", "critical" => "bg-crit-bg border-crit"
+  }.freeze
+
+  # Color de la celda según los límites de nivel configurados para la organización
+  def matrix_cell_class(likelihood, impact)
+    @matrix_calculator ||= RiskCalculator.new(Risk.new(organization: current_user.organization))
+    MATRIX_CELL_CLASSES.fetch(@matrix_calculator.level_for(likelihood, impact).to_s, "bg-bg border-border")
+  end
+
   def options_for_enum(hash)
     hash.map { |key, label| [label, key] }
   end

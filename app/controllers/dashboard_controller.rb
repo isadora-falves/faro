@@ -19,7 +19,8 @@ class DashboardController < ApplicationController
     @overdue_count = Risk.overdue_treatments.count
     @dora_coverage = coverage_for("DORA")
     @iso_coverage = coverage_for("ISO27001")
-    @matrix = build_matrix
+    @matrix_kind = params[:matriz] == "residual" ? "residual" : "inherent"
+    @matrix = build_matrix(@matrix_kind)
     @radar = build_radar
     @upcoming = Risk.overdue_treatments.or(Risk.upcoming_treatments)
                      .order(:treatment_deadline).limit(6)
@@ -58,8 +59,9 @@ class DashboardController < ApplicationController
     ((covered.to_f / total) * 100).round
   end
 
-  def build_matrix
-    counts = Risk.group(:inherent_likelihood, :inherent_impact).count
+  # kind: "inherent" o "residual" (solo cuentan los riesgos con residual evaluado)
+  def build_matrix(kind)
+    counts = Risk.group(:"#{kind}_likelihood", :"#{kind}_impact").count
     (1..5).to_a.reverse.map do |likelihood|
       (1..5).map do |impact|
         { likelihood: likelihood, impact: impact, count: counts[[likelihood, impact]] || 0 }

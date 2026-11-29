@@ -71,7 +71,9 @@ class RiskCalculator
   private
 
   def thresholds
-    param = RiskMethodologyParam.find_by(organization_id: @risk.organization_id, name: "default")
-    param&.thresholds || RiskMethodologyParam::DEFAULT_THRESHOLDS
+    @thresholds ||= begin
+      param = RiskMethodologyParam.find_by(organization_id: @risk.organization_id, name: "default")
+      param&.thresholds || RiskMethodologyParam::DEFAULT_THRESHOLDS
+    end
   end
 end

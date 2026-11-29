@@ -57,7 +57,8 @@ class Risk < ApplicationRecord
 
   def self.ransackable_attributes(_auth_object = nil)
     %w[risk_code title status validation_status risk_category inherent_risk_level
-       residual_risk_level treatment_deadline created_at inherent_likelihood inherent_impact]
+       residual_risk_level treatment_deadline created_at inherent_likelihood inherent_impact
+       residual_likelihood residual_impact]
   end
 
   def self.ransackable_associations(_auth_object = nil)
