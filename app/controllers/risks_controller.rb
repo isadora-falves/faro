@@ -11,7 +11,9 @@ class RisksController < ApplicationController
     authorize @risk
     @tab = params[:tab].presence || "activo"
     @policy = policy(@risk)
-    @suggested_residual = RiskCalculator.new(@risk).suggested_residual
+    calculator = RiskCalculator.new(@risk)
+    @suggested_residual = calculator.suggested_residual
+    @suggested_level = calculator.level_for(*@suggested_residual.values_at(:likelihood, :impact))
     @history = @risk.versions.reorder(created_at: :desc)
 
     respond_to do |format|

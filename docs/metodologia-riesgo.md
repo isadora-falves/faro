@@ -59,6 +59,12 @@ Implementado como columna generada por PostgreSQL (`t.virtual ... stored: true`
 en la migración de `risks`), nunca recalculada a mano — evita inconsistencias
 entre lo guardado y lo mostrado.
 
+**El riesgo inherente se valora sin considerar ningún control**, tampoco los
+que ya existían antes del análisis. Esos controles se registran en la pestaña
+de controles con estado `existing` y se reflejan en el residual: así un mismo
+control no se cuenta dos veces (una al rebajar el inherente y otra al
+calcular el residual).
+
 ## 4. Niveles de criticidad
 
 | Nivel | Rango de score |
@@ -96,19 +102,23 @@ El punto que el profesor advirtió explícitamente: *"no será suficiente asigna
 valores de probabilidad e impacto de forma arbitraria"*. La regla implementada
 en `RiskCalculator#suggested_residual`:
 
-1. Solo cuentan los controles asociados con `status: implemented` — uno
-   `planned` todavía no reduce nada. Esto es intencional: es la razón por la
+1. Solo cuentan los controles asociados que ya operan: `status: existing`
+   (ya estaban antes del análisis) o `implemented` (aplicados como
+   tratamiento). Uno `planned` todavía no reduce nada. Esto es intencional: es la razón por la
    que el **paso 9 de la demo** (reevaluar tras el tratamiento) cambia el
    resultado una vez que el control pasa de planificado a implementado.
-2. Se usa la **mayor** efectividad entre los controles implementados de cada
+2. Se usa la **mayor** efectividad entre los controles existentes o implementados de cada
    tipo (no arbitraria en el sentido de ser la más favorable y, por tanto, la
    más defendible ante una auditoría exigente).
-3. Controles **preventivos/detectivos** reducen la **probabilidad**: efectividad
-   alta → −2 niveles, media → −1 nivel, baja/ninguna → 0 (piso en 1).
+3. Controles **preventivos, detectivos y directivos** reducen la
+   **probabilidad**: efectividad alta → −2 niveles, media → −1 nivel,
+   baja/ninguna → 0 (piso en 1). Los **directivos** (políticas, contratos,
+   requisitos exigidos a proveedores) actúan antes del incidente, orientando
+   cómo se trabaja, y por eso se tratan como los preventivos.
 4. Controles **correctivos/de recuperación** (backup, continuidad) reducen el
    **impacto**, con la misma regla de niveles.
 
-Esta separación (preventivo/detectivo vs. correctivo/recuperación) es lectura
+Esta separación (preventivo/detectivo/directivo vs. correctivo/recuperación) es lectura
 estándar de ISO 27005 y NIST SP 800-30: un control que previene o detecta
 reduce la probabilidad de que el incidente ocurra; un control que permite
 recuperarse reduce las consecuencias cuando ya ocurrió.
@@ -123,6 +133,12 @@ Campo adicional sugerido por el propio enunciado: `target_residual_likelihood`/
 `target_residual_impact`, definidos al planificar el tratamiento (antes de
 ejecutarlo), para comparar después con el residual real medido — distingue
 "lo que planeamos lograr" de "lo que efectivamente logramos".
+
+El objetivo debe ser **alcanzable por la regla**: coincide con el residual que
+sugeriría el cálculo si los controles planificados se implementaran con la
+efectividad esperada que tienen registrada. Si se quiere un objetivo mejor, hay
+que añadir o reforzar controles, no fijar un valor más bajo. La explicación del
+objetivo se recoge en las acciones de tratamiento (`treatment_actions`).
 
 ## 7. Criterios de validación, revisión y seguimiento
 

@@ -7,7 +7,12 @@ class RiskControl < ApplicationRecord
 
   validates :unified_control_id, uniqueness: { scope: :risk_id }
 
+  # Controles que ya operan: los existentes antes del análisis y los implementados
+  # como tratamiento. Los planificados todavía no reducen el riesgo.
+  IN_PLACE_STATUSES = %w[existing implemented].freeze
+
   scope :implemented, -> { where(status: statuses[:implemented]) }
+  scope :in_place, -> { where(status: IN_PLACE_STATUSES) }
 
   has_paper_trail
 end

@@ -52,7 +52,7 @@ class DashboardController < ApplicationController
 
     covered = FrameworkRequirement.where(framework: framework)
                                   .joins(control_requirement_links: { unified_control: :risk_controls })
-                                  .where(risk_controls: { status: RiskControl.statuses[:implemented] })
+                                  .where(risk_controls: { status: RiskControl.statuses.values_at(*RiskControl::IN_PLACE_STATUSES) })
                                   .distinct.count
 
     ((covered.to_f / total) * 100).round

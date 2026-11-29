@@ -171,6 +171,12 @@ vuln_sin_pruebas_restauracion = seed_internal_vuln(
 
 puts "== Riesgos de demostración =="
 
+# Crea o actualiza: volver a ejecutar db:seed deja los controles como están aquí
+def seed_control(risk, code, status:, effectiveness:)
+  rc = RiskControl.find_or_initialize_by(risk: risk, unified_control: UnifiedControl.find_by!(code: code))
+  rc.update!(status: status, effectiveness: effectiveness)
+end
+
 def upsert_risk(title:, **attrs)
   risk = Risk.find_or_initialize_by(title: title)
   risk.assign_attributes(attrs)
@@ -191,25 +197,23 @@ r1 = upsert_risk(
                       "últimos 12 meses) y en la dependencia total de ArcaPedidos para procesar pagos.",
   status: :pending_validation,
   risk_treatment_strategy: :mitigate,
-  treatment_actions: "Contratar un segundo proveedor cloud (arquitectura multi-región) y automatizar el failover.",
+  treatment_actions: "Contratar un segundo proveedor cloud (arquitectura multi-región) y automatizar el failover. " \
+                     "Objetivo 3×3: con C-07 (proveedor alternativo, directivo, efectividad media esperada) " \
+                     "implementado, la probabilidad baja 1 nivel (4 → 3); C-12 ya reduce el impacto a 3.",
   treatment_owner: treatment_owner,
   treatment_deadline: 12.days.from_now.to_date,
-  target_residual_likelihood: 2, target_residual_impact: 3,
+  target_residual_likelihood: 3, target_residual_impact: 3,
   validation_status: :pending,
   created_by: risk_manager, updated_by: treatment_owner
 )
-RiskControl.find_or_create_by!(risk: r1, unified_control: UnifiedControl.find_by!(code: "C-07")) do |rc|
-  rc.status = :planned
-  rc.effectiveness = :medium
-end
-RiskControl.find_or_create_by!(risk: r1, unified_control: UnifiedControl.find_by!(code: "C-12")) do |rc|
-  rc.status = :implemented
-  rc.effectiveness = :high
-end
-r1.update!(residual_likelihood: 2, residual_impact: 4,
-           residual_rationale: "La reducción se basa en el control C-12 (plan de continuidad, efectividad alta) " \
-                                "ya implementado — el control C-07 (proveedor alternativo) todavía está " \
-                                "planificado, no implementado, por eso el impacto apenas se reduce.")
+seed_control(r1, "C-07", status: :planned, effectiveness: :medium)
+seed_control(r1, "C-12", status: :implemented, effectiveness: :high)
+r1.update!(residual_likelihood: 4, residual_impact: 3,
+           residual_rationale: "El control C-12 (plan de continuidad y recuperación, de recuperación, efectividad " \
+                                "alta) ya está implementado y reduce el impacto en 2 niveles (5 → 3): permite " \
+                                "restablecer el procesamiento de pagos y acotar la interrupción. La probabilidad " \
+                                "se mantiene en 4: la caída depende del proveedor y C-07 (proveedor alternativo) " \
+                                "sigue planificado.")
 
 r2 = upsert_risk(
   title: "Acceso residual de ex-empleado",
@@ -229,10 +233,7 @@ r2 = upsert_risk(
   validation_status: :not_submitted,
   created_by: treatment_owner, updated_by: treatment_owner
 )
-RiskControl.find_or_create_by!(risk: r2, unified_control: UnifiedControl.find_by!(code: "C-01")) do |rc|
-  rc.status = :implemented
-  rc.effectiveness = :high
-end
+seed_control(r2, "C-01", status: :implemented, effectiveness: :high)
 
 r3 = upsert_risk(
   title: "Phishing dirigido a soporte",
@@ -264,21 +265,20 @@ r4 = upsert_risk(
   treatment_actions: "Revisión periódica automatizada de logs de acceso a la base de datos.",
   treatment_owner: treatment_owner,
   treatment_deadline: 15.days.ago.to_date,
-  residual_likelihood: 1, residual_impact: 2,
-  residual_rationale: "Con la revisión automatizada de logs implementada, la probabilidad de que pase " \
-                      "desapercibido baja significativamente.",
+  residual_likelihood: 1, residual_impact: 3,
+  residual_rationale: "El control C-01 (gestión de accesos, preventivo, efectividad media) ya está implementado, " \
+                      "con revisión automatizada de los accesos a la base de datos, y reduce la probabilidad en " \
+                      "1 nivel (2 → 1). El impacto se mantiene en 3: si el acceso indebido llega a producirse, " \
+                      "los datos expuestos son los mismos y ningún control correctivo lo limita.",
   validation_status: :approved,
   validation_evidence: "Informe de la revisión automatizada de logs de las últimas 4 semanas, sin accesos " \
                        "fuera de horario sin justificar.",
   validated_by: validator, validated_at: 2.days.ago,
-  # Residual Bajo (1x2): próxima revisión a los 12 meses (docs/metodologia-riesgo.md, §7)
+  # Residual Bajo (1x3): próxima revisión a los 12 meses (docs/metodologia-riesgo.md, §7)
   last_review_date: 2.days.ago.to_date, next_review_date: 2.days.ago.to_date + 12.months,
   created_by: treatment_owner, updated_by: validator
 )
-RiskControl.find_or_create_by!(risk: r4, unified_control: UnifiedControl.find_by!(code: "C-01")) do |rc|
-  rc.status = :implemented
-  rc.effectiveness = :medium
-end
+seed_control(r4, "C-01", status: :implemented, effectiveness: :medium)
 
 r5 = upsert_risk(
   title: "Fallo no detectado en copia de seguridad",
@@ -292,16 +292,16 @@ r5 = upsert_risk(
   inherent_rationale: "No existen pruebas de restauración documentadas en los últimos 6 meses.",
   status: :treatment_planned,
   risk_treatment_strategy: :mitigate,
-  treatment_actions: "Programar pruebas trimestrales de restauración de copias de seguridad con evidencia documentada.",
+  treatment_actions: "Programar pruebas trimestrales de restauración de copias de seguridad con evidencia documentada. " \
+                     "Objetivo 3×2: con C-12 (plan de continuidad y recuperación, de recuperación, efectividad alta " \
+                     "esperada) implementado, el impacto baja 2 niveles (4 → 2). La probabilidad de corrupción " \
+                     "se mantiene en 3, porque ningún control preventivo, detectivo o directivo la reduce.",
   treatment_owner: treatment_owner,
   treatment_deadline: 20.days.from_now.to_date,
-  target_residual_likelihood: 1, target_residual_impact: 3,
+  target_residual_likelihood: 3, target_residual_impact: 2,
   created_by: risk_manager, updated_by: risk_manager
 )
-RiskControl.find_or_create_by!(risk: r5, unified_control: UnifiedControl.find_by!(code: "C-12")) do |rc|
-  rc.status = :planned
-  rc.effectiveness = :none
-end
+seed_control(r5, "C-12", status: :planned, effectiveness: :high) # efectividad esperada
 
 r6 = upsert_risk(
   title: "Inyección SQL en el módulo de autenticación de la base de datos",
@@ -312,12 +312,15 @@ r6 = upsert_risk(
                "vulnerabilidades de inyección SQL conocidas en módulos de autenticación si no se mantiene " \
                "actualizado y con los parches de seguridad al día (ver catálogo NVD).",
   risk_owner: treatment_owner,
-  inherent_likelihood: 2, inherent_impact: 4,
-  inherent_rationale: "CVSS 7.5 (alto) según el NVD; probabilidad baja porque el acceso a la base de datos " \
-                      "está restringido a la red interna y no expuesto directamente a internet.",
+  inherent_likelihood: 3, inherent_impact: 4,
+  inherent_rationale: "CVSS 7.5 (alto) según el NVD, con técnica de explotación pública: sin considerar ningún " \
+                      "control, la explotación es posible (3). La restricción del acceso a la red interna no se " \
+                      "cuenta aquí: figura como control existente C-01 y se refleja en el residual.",
   status: :under_assessment,
   created_by: risk_manager, updated_by: risk_manager
 )
+# Acceso a la base de datos restringido a la red interna, ya vigente antes del análisis
+seed_control(r6, "C-01", status: :existing, effectiveness: :medium)
 
 puts "== Listo =="
 puts "Usuarios de demo (contraseña para todos: faro1234):"
