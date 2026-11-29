@@ -24,6 +24,9 @@ class Risk < ApplicationRecord
   }
   enum validation_status: { not_submitted: 0, pending: 1, approved: 2, rejected: 3 }
 
+  # Periodicidad de revisión según el nivel residual (docs/metodologia-riesgo.md, §7)
+  REVIEW_INTERVALS = { "critical" => 1.month, "high" => 3.months, "medium" => 6.months, "low" => 12.months }.freeze
+
   validates :risk_code, presence: true, uniqueness: true
   validates :title, :description, :threat, presence: true
   validates :inherent_likelihood, :inherent_impact,
@@ -32,6 +35,7 @@ class Risk < ApplicationRecord
             inclusion: { in: 1..5 }, allow_nil: true
   validates :target_residual_likelihood, :target_residual_impact,
             inclusion: { in: 1..5 }, allow_nil: true
+  validate :evidence_required_for_decision
 
   before_validation :generate_risk_code, on: :create
   before_save :calculate_risk_levels
@@ -80,7 +84,39 @@ class Risk < ApplicationRecord
     items.uniq { |i| [i[:risk].id, i[:message]] }
   end
 
+  # La firma la pone siempre el servidor: quién decide, cuándo, el estado que
+  # corresponde y las fechas de revisión. Sin decisión no queda firma.
+  def apply_validation_decision(user)
+    if validation_decided?
+      self.validated_by = user
+      self.validated_at = Time.current
+      self.status = approved? ? :validated : :in_treatment
+      schedule_review(validated_at.to_date)
+    else
+      self.validated_by = nil
+      self.validated_at = nil
+    end
+  end
+
   private
+
+  def validation_decided?
+    approved? || rejected?
+  end
+
+  # Usa el nivel residual; si aún no se ha evaluado, el inherente
+  def schedule_review(date)
+    RiskCalculator.new(self).apply
+    level = residual_risk_level || inherent_risk_level
+    self.last_review_date = date
+    self.next_review_date = date + REVIEW_INTERVALS.fetch(level)
+  end
+
+  def evidence_required_for_decision
+    return unless validation_status_changed? && validation_decided? && validation_evidence.blank?
+
+    errors.add(:base, "La evidencia de validación es obligatoria para aprobar o rechazar.")
+  end
 
   def generate_risk_code
     return if risk_code.present?

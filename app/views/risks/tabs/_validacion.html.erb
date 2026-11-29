@@ -7,32 +7,21 @@
 
 <% if can_edit %>
   <%= form_with model: @risk, url: risk_path(@risk, tab: "validacion"), method: :patch, local: true, class: "flex flex-col gap-5" do |f| %>
-    <div class="grid grid-cols-2 gap-5">
-      <div class="field">
-        <%= f.label :validation_status, "Estado de validación" %>
-        <%= f.select :validation_status, options_for_enum(RisksHelper::VALIDATION_LABELS) %>
-      </div>
-      <div class="field">
-        <%= f.label :validated_by_id, "Validado por" %>
-        <%= f.collection_select :validated_by_id, User.where(role: :validator).order(:name), :id, :name,
-              { selected: @risk.validated_by_id || current_user.id } %>
-      </div>
+    <div class="field max-w-xs">
+      <%= f.label :validation_status, "Estado de validación" %>
+      <%= f.select :validation_status, options_for_enum(RisksHelper::VALIDATION_LABELS) %>
     </div>
+    <p class="text-xs text-ink-soft">
+      <% if @risk.validated_by %>
+        Firmado por <strong><%= @risk.validated_by.name %></strong><% if @risk.validated_at %> el <%= @risk.validated_at.strftime("%d/%m/%Y %H:%M") %><% end %>.
+      <% else %>
+        Al aprobar o rechazar se registrarán automáticamente su nombre y la fecha.
+      <% end %>
+    </p>
     <div class="field">
-      <%= f.label :validation_evidence, "Evidencia de validación" %>
+      <%= f.label :validation_evidence, "Evidencia de validación (obligatoria al aprobar o rechazar)" %>
       <%= f.text_area :validation_evidence, rows: 2 %>
     </div>
-    <div class="grid grid-cols-2 gap-5">
-      <div class="field">
-        <%= f.label :last_review_date, "Última revisión" %>
-        <%= f.date_field :last_review_date, value: Date.current %>
-      </div>
-      <div class="field">
-        <%= f.label :next_review_date, "Próxima revisión" %>
-        <%= f.date_field :next_review_date %>
-      </div>
-    </div>
-    <%= f.hidden_field :validated_at, value: Time.current %>
     <div><%= f.submit "Guardar validación", class: "btn-primary" %></div>
   <% end %>
 <% else %>
@@ -49,6 +38,15 @@
     <div><%= @risk.validation_evidence.presence || "—" %></div>
   </div>
 <% end %>
+
+<div class="grid grid-cols-2 gap-5 text-sm mt-5">
+  <div><div class="text-xs text-ink-soft">Última revisión</div><div><%= @risk.last_review_date&.strftime("%d/%m/%Y") || "—" %></div></div>
+  <div><div class="text-xs text-ink-soft">Próxima revisión</div><div><%= @risk.next_review_date&.strftime("%d/%m/%Y") || "—" %></div></div>
+</div>
+<p class="text-xs text-ink-soft mt-1">
+  Se fijan al aprobar o rechazar: la próxima revisión depende del nivel residual
+  (Crítico 1 mes, Alto 3 meses, Medio 6 meses, Bajo 12 meses).
+</p>
 
 <% if @risk.validated? %>
   <div class="flex items-center gap-2 bg-good-bg text-good border border-good rounded-lg px-4 py-3 text-sm mt-5">

@@ -62,7 +62,10 @@ class RisksController < ApplicationController
       return
     end
 
-    if @risk.update(attrs)
+    @risk.assign_attributes(attrs)
+    @risk.apply_validation_decision(current_user) if @risk.validation_status_changed?
+
+    if @risk.save
       redirect_to risk_path(@risk, tab: params[:tab]), notice: "Cambios guardados."
     else
       redirect_to risk_path(@risk, tab: params[:tab]), alert: @risk.errors.full_messages.to_sentence
@@ -72,7 +75,8 @@ class RisksController < ApplicationController
   def submit_validation
     authorize @risk
 
-    if @risk.update(validation_status: :pending, status: :pending_validation, updated_by: current_user)
+    if @risk.update(validation_status: :pending, status: :pending_validation, updated_by: current_user,
+                    validated_by: nil, validated_at: nil)
       redirect_to risk_path(@risk, tab: "validacion"), notice: "Riesgo enviado a validación."
     else
       redirect_to risk_path(@risk, tab: "validacion"), alert: @risk.errors.full_messages.to_sentence

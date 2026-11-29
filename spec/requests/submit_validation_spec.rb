@@ -33,12 +33,12 @@ RSpec.describe "Enviar a validación", type: :request do
   end
 
   it "permite reenviar un riesgo rechazado" do
-    risk.update!(validation_status: :rejected)
+    risk.update!(validation_status: :rejected, validation_evidence: "e")
     expect(submit(owner).validation_status).to eq("pending")
   end
 
   it "no permite reenviar un riesgo ya aprobado" do
-    risk.update!(validation_status: :approved, status: :validated)
+    risk.update!(validation_status: :approved, status: :validated, validation_evidence: "e")
     expect(submit(owner)).to have_attributes(validation_status: "approved", status: "validated")
   end
 

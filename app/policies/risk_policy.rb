@@ -46,7 +46,7 @@ class RiskPolicy < ApplicationPolicy
 
   # Valores de status que este usuario puede asignar a este riesgo.
   def assignable_statuses
-    return Risk.statuses.keys if management? || (user.validator? && record.pending?)
+    return Risk.statuses.keys if management?
     return [] unless user.treatment_owner? && owns_treatment?
 
     TREATMENT_STATUSES.include?(record.status) ? TREATMENT_STATUSES : []
@@ -63,7 +63,7 @@ class RiskPolicy < ApplicationPolicy
     if user.treatment_owner? && record.treatment_owner_id == user.id
       %i[risk_treatment_strategy treatment_actions treatment_deadline acceptance_owner_id status]
     elsif user.validator? && record.pending?
-      validation_attributes + %i[residual_likelihood residual_impact residual_rationale status]
+      validation_attributes + %i[residual_likelihood residual_impact residual_rationale]
     else
       []
     end
@@ -115,6 +115,6 @@ class RiskPolicy < ApplicationPolicy
   end
 
   def validation_attributes
-    %i[validation_status validation_evidence validated_by_id validated_at]
+    %i[validation_status validation_evidence]
   end
 end

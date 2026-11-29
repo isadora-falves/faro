@@ -265,8 +265,11 @@ r4 = upsert_risk(
   residual_rationale: "Con la revisión automatizada de logs implementada, la probabilidad de que pase " \
                       "desapercibido baja significativamente.",
   validation_status: :approved,
+  validation_evidence: "Informe de la revisión automatizada de logs de las últimas 4 semanas, sin accesos " \
+                       "fuera de horario sin justificar.",
   validated_by: validator, validated_at: 2.days.ago,
-  last_review_date: 2.days.ago.to_date, next_review_date: 4.months.from_now.to_date,
+  # Residual Bajo (1x2): próxima revisión a los 12 meses (docs/metodologia-riesgo.md, §7)
+  last_review_date: 2.days.ago.to_date, next_review_date: 2.days.ago.to_date + 12.months,
   created_by: treatment_owner, updated_by: validator
 )
 RiskControl.find_or_create_by!(risk: r4, unified_control: UnifiedControl.find_by!(code: "C-01")) do |rc|

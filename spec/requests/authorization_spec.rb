@@ -88,7 +88,7 @@ RSpec.describe "Autorización entre papéis", type: :request do
     it "validator consegue aprovar um risco pendente de validação" do
       sign_in validator
       patch risk_path(risk_of_a, tab: "validacion"),
-            params: { risk: { validation_status: "approved", validated_by_id: validator.id } }
+            params: { risk: { validation_status: "approved", validation_evidence: "Evidencia" } }
       expect(risk_of_a.reload.validation_status).to eq("approved")
     end
   end
