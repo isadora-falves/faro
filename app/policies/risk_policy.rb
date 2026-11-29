@@ -12,7 +12,7 @@ class RiskPolicy < ApplicationPolicy
   end
 
   def show?
-    management? || owns_risk? || owns_treatment? || can_see_as_validator?
+    management? || user.viewer? || owns_risk? || owns_treatment? || can_see_as_validator?
   end
 
   def create?
