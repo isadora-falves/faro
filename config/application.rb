@@ -34,6 +34,12 @@ module Faro
     # in config/environments, which are processed later.
     #
     config.time_zone = "Madrid"
+
+    # PaperTrail guarda los cambios en YAML; sin permitir estas clases la lectura
+    # falla en silencio y la auditoría aparece sin detalle.
+    config.active_record.yaml_column_permitted_classes = [
+      Symbol, Date, Time, "ActiveSupport::TimeWithZone", "ActiveSupport::TimeZone"
+    ]
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.
