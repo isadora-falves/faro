@@ -1,5 +1,5 @@
 class RisksController < ApplicationController
-  before_action :set_risk, only: %i[show update destroy]
+  before_action :set_risk, only: %i[show update destroy submit_validation]
 
   def index
     @q = policy_scope(Risk).includes(:asset, :risk_owner, :treatment_owner).ransack(params[:q])
@@ -60,6 +60,16 @@ class RisksController < ApplicationController
       redirect_to risk_path(@risk, tab: params[:tab]), notice: "Cambios guardados."
     else
       redirect_to risk_path(@risk, tab: params[:tab]), alert: @risk.errors.full_messages.to_sentence
+    end
+  end
+
+  def submit_validation
+    authorize @risk
+
+    if @risk.update(validation_status: :pending, status: :pending_validation, updated_by: current_user)
+      redirect_to risk_path(@risk, tab: "validacion"), notice: "Riesgo enviado a validación."
+    else
+      redirect_to risk_path(@risk, tab: "validacion"), alert: @risk.errors.full_messages.to_sentence
     end
   end
 

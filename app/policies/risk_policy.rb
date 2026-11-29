@@ -33,6 +33,13 @@ class RiskPolicy < ApplicationPolicy
     user.admin? || (user.validator? && record.pending?)
   end
 
+  # Enviar a validación: gestión o el responsable de tratamiento del riesgo,
+  # solo si aún no se ha enviado o si fue rechazado.
+  def submit_validation?
+    (management? || (user.treatment_owner? && owns_treatment?)) &&
+      (record.not_submitted? || record.rejected?)
+  end
+
   # Quais campos cada papel pode alterar — usado pelo controller nos strong params.
   # Reflete a divisão de abas do formulário descrita no plano técnico: a aba
   # "Validación" é exclusiva de validator (admin tem acesso como exceção de

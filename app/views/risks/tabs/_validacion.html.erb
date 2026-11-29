@@ -1,4 +1,10 @@
 <% can_edit = @policy.permitted_attributes.include?(:validation_status) %>
+<% if @policy.submit_validation? %>
+  <div class="mb-5">
+    <%= button_to "Enviar a validación", submit_validation_risk_path(@risk), method: :patch, class: "btn-primary" %>
+  </div>
+<% end %>
+
 <% if can_edit %>
   <%= form_with model: @risk, url: risk_path(@risk, tab: "validacion"), method: :patch, local: true, class: "flex flex-col gap-5" do |f| %>
     <div class="grid grid-cols-2 gap-5">

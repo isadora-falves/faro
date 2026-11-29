@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   devise_for :users
 
   resources :risks do
+    patch :submit_validation, on: :member
     resource :controles, only: [:update], controller: "risk_controls"
   end
 
