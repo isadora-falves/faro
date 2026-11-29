@@ -1,5 +1,6 @@
 class AuditsController < ApplicationController
   def index
-    @versions = PaperTrail::Version.reorder(created_at: :desc).limit(100)
+    versions = policy_scope(PaperTrail::Version, policy_scope_class: AuditPolicy::Scope)
+    @versions = versions.reorder(created_at: :desc).limit(100)
   end
 end
