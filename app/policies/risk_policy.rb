@@ -3,6 +3,10 @@
 # quais registros cada papel consegue LER, e update?/validate? restringem
 # quais ações cada papel pode EXECUTAR, mesmo chamando o controller direto.
 class RiskPolicy < ApplicationPolicy
+  # Estados que el responsable de tratamiento puede manejar. Validar, cerrar o
+  # aceptar no le corresponde, y a validación se envía con su propia acción.
+  TREATMENT_STATUSES = %w[identified under_assessment treatment_planned in_treatment].freeze
+
   def index?
     true
   end
@@ -38,6 +42,14 @@ class RiskPolicy < ApplicationPolicy
   def submit_validation?
     (management? || (user.treatment_owner? && owns_treatment?)) &&
       (record.not_submitted? || record.rejected?)
+  end
+
+  # Valores de status que este usuario puede asignar a este riesgo.
+  def assignable_statuses
+    return Risk.statuses.keys if management? || (user.validator? && record.pending?)
+    return [] unless user.treatment_owner? && owns_treatment?
+
+    TREATMENT_STATUSES.include?(record.status) ? TREATMENT_STATUSES : []
   end
 
   # Quais campos cada papel pode alterar — usado pelo controller nos strong params.

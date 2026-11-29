@@ -56,6 +56,12 @@ class RisksController < ApplicationController
       return
     end
 
+    if attrs.key?(:status) && attrs[:status] != @risk.status &&
+       !policy(@risk).assignable_statuses.include?(attrs[:status])
+      redirect_to risk_path(@risk, tab: params[:tab]), alert: "No puedes cambiar el riesgo a ese estado."
+      return
+    end
+
     if @risk.update(attrs)
       redirect_to risk_path(@risk, tab: params[:tab]), notice: "Cambios guardados."
     else

@@ -11,8 +11,9 @@
 
     <%= form_with model: @risk, url: risk_path(@risk, tab: @tab), method: :patch, local: true, class: "flex items-center gap-2 mt-3" do |f| %>
       <span class="text-xs text-ink-soft">Estado:</span>
-      <%= f.select :status, options_for_enum(RisksHelper::STATUS_LABELS).map { |l, v| [l, v] },
-            { selected: @risk.status }, { disabled: !@policy.permitted_attributes.include?(:status),
+      <% assignable = @policy.assignable_statuses %>
+      <%= f.select :status, options_for_enum(RisksHelper::STATUS_LABELS.slice(*assignable, @risk.status)),
+            { selected: @risk.status }, { disabled: assignable.empty?,
             class: "border border-border rounded-md px-2 py-1 text-sm font-semibold bg-surface", onchange: "this.form.requestSubmit()" } %>
     <% end %>
   </div>
