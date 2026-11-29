@@ -8,7 +8,7 @@ en:
       send_paranoid_instructions: "If your email address exists in our database, you will receive an email with instructions for how to confirm your email address in a few minutes."
     failure:
       already_authenticated: "Ya has iniciado sesión."
-      inactive: "Tu cuenta todavía no está activada."
+      inactive: "Tu cuenta está desactivada. Contacta con el administrador."
       invalid: "Correo o contraseña inválidos."
       locked: "Tu cuenta está bloqueada."
       last_attempt: "Te queda un intento antes de que tu cuenta se bloquee."

@@ -18,6 +18,11 @@ class User < ApplicationRecord
 
   scope :active, -> { where(active: true) }
 
+  # Devise lo consulta al iniciar sesión y en cada petición autenticada
+  def active_for_authentication?
+    super && active?
+  end
+
   def self.ransackable_attributes(_auth_object = nil)
     %w[name role]
   end
