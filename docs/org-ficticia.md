@@ -50,7 +50,8 @@ nivel de especificidad regulatoria.
 | Marta Soler | Gestor de riesgos | Identifica y registra riesgos, define tratamientos a alto nivel |
 | Diego Ruiz | Responsable de tratamiento | Ejecuta las medidas de tratamiento asignadas |
 | Ana Torres | Validador | Aprueba/rechaza los tratamientos antes de cerrar un riesgo |
-| Equipo Dirección | Consulta | Solo lectura, visión ejecutiva (usuario inactivo de ejemplo) |
+| Comité de Riesgos | Consulta | Solo lectura, visión ejecutiva |
+| Equipo Dirección | Consulta | Usuario inactivo de ejemplo: no puede iniciar sesión |
 
 ## Necesidades de seguridad que Faro debe resolver
 

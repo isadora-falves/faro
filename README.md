@@ -25,7 +25,8 @@ demostración (contraseña `faro1234` para todos):
 | marta.soler@arcanube-demo.test | Gestor de riesgos |
 | diego.ruiz@arcanube-demo.test | Responsable de tratamiento |
 | ana.torres@arcanube-demo.test | Validador |
-| direccion@arcanube-demo.test | Consulta (inactivo) |
+| comite@arcanube-demo.test | Consulta |
+| direccion@arcanube-demo.test | Consulta (inactivo: no puede iniciar sesión) |
 
 Si el despliegue público estuviera "dormido" por inactividad (plan gratuito),
 el primer acceso puede tardar unos segundos en responder — por eso esta vía

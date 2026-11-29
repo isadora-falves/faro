@@ -36,8 +36,11 @@ treatment_owner = seed_user(email: "diego.ruiz@arcanube-demo.test", name: "Diego
                              team: "Ciberseguridad", organization: organization)
 validator = seed_user(email: "ana.torres@arcanube-demo.test", name: "Ana Torres", role: :validator,
                        team: "Ciberseguridad", organization: organization)
-viewer = seed_user(email: "direccion@arcanube-demo.test", name: "Equipo Dirección", role: :viewer,
-                    team: "Dirección", organization: organization, active: false)
+seed_user(email: "comite@arcanube-demo.test", name: "Comité de Riesgos", role: :viewer,
+          team: "Dirección", organization: organization)
+# Usuario inactivo de ejemplo: no puede iniciar sesión
+seed_user(email: "direccion@arcanube-demo.test", name: "Equipo Dirección", role: :viewer,
+          team: "Dirección", organization: organization, active: false)
 
 puts "== Catálogo normativo (frameworks, requisitos, crosswalk, controles) =="
 CSV.foreach(Rails.root.join("db/seed_data/frameworks.csv"), headers: true) do |row|
@@ -322,5 +325,6 @@ puts "  admin@arcanube-demo.test        (admin)"
 puts "  marta.soler@arcanube-demo.test  (risk_manager)"
 puts "  diego.ruiz@arcanube-demo.test   (treatment_owner)"
 puts "  ana.torres@arcanube-demo.test   (validator)"
-puts "  direccion@arcanube-demo.test    (viewer, inactivo)"
+puts "  comite@arcanube-demo.test       (viewer)"
+puts "  direccion@arcanube-demo.test    (viewer, inactivo: no puede iniciar sesión)"
 puts "Riesgos creados: #{Risk.count} · Controles: #{UnifiedControl.count} · Requisitos: #{FrameworkRequirement.count}"
