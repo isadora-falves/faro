@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_28_123559) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_30_104412) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -42,6 +42,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_123559) do
     t.text "coverage_note"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "coverage", default: 0, null: false
     t.index ["framework_requirement_id"], name: "index_control_requirement_links_on_framework_requirement_id"
     t.index ["unified_control_id", "framework_requirement_id"], name: "index_control_requirement_links_unique", unique: true
     t.index ["unified_control_id"], name: "index_control_requirement_links_on_unified_control_id"
@@ -70,6 +71,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_123559) do
     t.index ["code"], name: "index_frameworks_on_code", unique: true
   end
 
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "risk_id", null: false
+    t.integer "kind", null: false
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["risk_id"], name: "index_notifications_on_risk_id"
+    t.index ["user_id", "read_at"], name: "index_notifications_on_user_id_and_read_at"
+    t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
   create_table "organizations", force: :cascade do |t|
     t.string "name", null: false
     t.string "sector"
@@ -85,6 +98,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_123559) do
     t.text "gap_notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "direction", default: 0, null: false
     t.index ["requirement_a_id"], name: "index_requirement_crosswalks_on_requirement_a_id"
     t.index ["requirement_b_id"], name: "index_requirement_crosswalks_on_requirement_b_id"
   end
@@ -119,7 +133,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_123559) do
     t.bigint "asset_id", null: false
     t.string "risk_code", null: false
     t.integer "risk_category", null: false
-    t.text "threat", null: false
+    t.text "threat_scenario"
     t.string "title", null: false
     t.text "description", null: false
     t.bigint "risk_owner_id", null: false
@@ -153,7 +167,13 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_123559) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "vulnerability_id", null: false
+    t.bigint "threat_id", null: false
+    t.datetime "archived_at"
+    t.bigint "archived_by_id"
+    t.text "archive_reason"
     t.index ["acceptance_owner_id"], name: "index_risks_on_acceptance_owner_id"
+    t.index ["archived_at"], name: "index_risks_on_archived_at"
+    t.index ["archived_by_id"], name: "index_risks_on_archived_by_id"
     t.index ["asset_id"], name: "index_risks_on_asset_id"
     t.index ["created_by_id"], name: "index_risks_on_created_by_id"
     t.index ["organization_id"], name: "index_risks_on_organization_id"
@@ -161,10 +181,21 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_123559) do
     t.index ["risk_code"], name: "index_risks_on_risk_code", unique: true
     t.index ["risk_owner_id"], name: "index_risks_on_risk_owner_id"
     t.index ["status"], name: "index_risks_on_status"
+    t.index ["threat_id"], name: "index_risks_on_threat_id"
     t.index ["treatment_owner_id"], name: "index_risks_on_treatment_owner_id"
     t.index ["updated_by_id"], name: "index_risks_on_updated_by_id"
     t.index ["validated_by_id"], name: "index_risks_on_validated_by_id"
     t.index ["vulnerability_id"], name: "index_risks_on_vulnerability_id"
+  end
+
+  create_table "threats", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "origin", null: false
+    t.string "reference"
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_threats_on_name", unique: true
   end
 
   create_table "unified_controls", force: :cascade do |t|
@@ -191,9 +222,14 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_123559) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "organization_id"
+    t.integer "failed_attempts", default: 0, null: false
+    t.string "unlock_token"
+    t.datetime "locked_at"
+    t.datetime "password_changed_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["organization_id"], name: "index_users_on_organization_id"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
   end
 
   create_table "versions", force: :cascade do |t|
@@ -204,7 +240,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_123559) do
     t.string "event", null: false
     t.text "object"
     t.text "object_changes"
+    t.bigint "risk_id"
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
+    t.index ["risk_id"], name: "index_versions_on_risk_id"
   end
 
   create_table "vulnerabilities", force: :cascade do |t|
@@ -227,6 +265,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_123559) do
   add_foreign_key "control_requirement_links", "framework_requirements"
   add_foreign_key "control_requirement_links", "unified_controls"
   add_foreign_key "framework_requirements", "frameworks"
+  add_foreign_key "notifications", "risks", on_delete: :cascade
+  add_foreign_key "notifications", "users"
   add_foreign_key "requirement_crosswalks", "framework_requirements", column: "requirement_a_id"
   add_foreign_key "requirement_crosswalks", "framework_requirements", column: "requirement_b_id"
   add_foreign_key "risk_controls", "risks"
@@ -234,7 +274,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_123559) do
   add_foreign_key "risk_methodology_params", "organizations"
   add_foreign_key "risks", "assets"
   add_foreign_key "risks", "organizations"
+  add_foreign_key "risks", "threats"
   add_foreign_key "risks", "users", column: "acceptance_owner_id"
+  add_foreign_key "risks", "users", column: "archived_by_id"
   add_foreign_key "risks", "users", column: "created_by_id"
   add_foreign_key "risks", "users", column: "risk_owner_id"
   add_foreign_key "risks", "users", column: "treatment_owner_id"

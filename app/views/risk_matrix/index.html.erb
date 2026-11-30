@@ -1,40 +1,34 @@
 <% content_for :title, "Matriz de riesgo" %>
+<% with_residual, without_residual = @risks.partition { |r| r.residual_likelihood && r.residual_impact } %>
 <h1 class="text-2xl font-bold">Matriz de riesgo</h1>
-<p class="text-sm text-ink-soft mt-1 mb-6">Cada riesgo registrado se posiciona según su probabilidad y su impacto inherente.</p>
+<p class="text-sm text-ink-soft mt-1 mb-6">
+  Cada riesgo se posiciona según su probabilidad y su impacto: a la izquierda antes de los controles (inherente),
+  a la derecha con los controles aplicados (residual confirmado).
+</p>
 
-<div class="flex gap-8 flex-wrap items-start">
-  <div class="card">
-    <div class="grid grid-cols-5 gap-1 w-80">
-      <% (1..5).to_a.reverse.each do |likelihood| %>
-        <% (1..5).each do |impact| %>
-          <% score = likelihood * impact %>
-          <% klass = score >= 16 ? "bg-crit-bg border-crit" : score >= 10 ? "bg-warn-bg border-warn" : score >= 5 ? "bg-warn-bg border-warn opacity-70" : "bg-good-bg border-good" %>
-          <% cell_risks = @risks.select { |r| r.inherent_likelihood == likelihood && r.inherent_impact == impact } %>
-          <div class="aspect-square rounded border <%= klass %> flex flex-wrap items-center justify-center gap-0.5 p-0.5">
-            <% cell_risks.each do |r| %>
-              <%= link_to r.risk_code.delete_prefix("R-"), r,
-                    class: "text-[10px] font-bold bg-ink text-white rounded-full w-5 h-5 flex items-center justify-center",
-                    title: "#{r.risk_code} · #{r.title}" %>
-            <% end %>
-          </div>
-        <% end %>
-      <% end %>
-    </div>
-    <div class="flex justify-between text-xs text-ink-soft w-80 mt-2">
-      <span>Impacto bajo</span><span>Impacto alto →</span>
-    </div>
+<div class="flex gap-6 flex-wrap items-start mb-6">
+  <div class="card flex-1 min-w-[16rem] max-w-[24rem]">
+    <h2 class="text-sm font-semibold mb-3">Inherente</h2>
+    <%= render "risk_matrix/grid", kind: "inherent", risks: @risks %>
   </div>
+  <div class="card flex-1 min-w-[16rem] max-w-[24rem]">
+    <h2 class="text-sm font-semibold mb-3">Residual</h2>
+    <%= render "risk_matrix/grid", kind: "residual", risks: with_residual, missing: without_residual.size %>
+  </div>
+</div>
 
-  <div class="card flex-1 min-w-[320px]">
-    <h2 class="text-sm font-semibold mb-3">Riesgos en la matriz</h2>
-    <% @risks.sort_by { |r| -r.inherent_risk_score.to_i }.each do |risk| %>
-      <div class="flex items-center gap-3 py-2 text-sm">
-        <span class="<%= risk_level_badge_class(risk.inherent_risk_level) %>"><%= risk.risk_code %></span>
-        <%= link_to risk.title, risk %>
-      </div>
-    <% end %>
-    <% if @risks.empty? %>
-      <p class="text-sm text-ink-soft">No hay riesgos evaluados todavía.</p>
-    <% end %>
-  </div>
+<div class="card" data-risk-list>
+  <h2 class="text-sm font-semibold mb-3">Riesgos en la matriz</h2>
+  <% @risks.sort_by { |r| -r.inherent_risk_score.to_i }.each do |risk| %>
+    <div class="flex items-center gap-3 py-2 text-sm flex-wrap">
+      <span class="<%= risk_level_badge_class(risk.inherent_risk_level) %>"><%= risk.risk_code %></span>
+      <%= link_to risk.title, risk %>
+      <span class="text-xs text-ink-soft">
+        <%= risk_level_label(risk.inherent_risk_level) %> → <%= risk.residual_risk_level ? risk_level_label(risk.residual_risk_level) : "—" %>
+      </span>
+    </div>
+  <% end %>
+  <% if @risks.empty? %>
+    <p class="text-sm text-ink-soft">No hay riesgos evaluados todavía.</p>
+  <% end %>
 </div>

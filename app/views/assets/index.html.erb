@@ -1,0 +1,63 @@
+<% content_for :title, "Activos" %>
+<div class="flex items-center justify-between gap-4 flex-wrap mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">Activos</h1>
+    <p class="text-sm text-ink-soft mt-1">Activos de la organización y catálogo de tipos. Solo Gestor de riesgos y Admin.</p>
+  </div>
+  <%= link_to "+ Nuevo activo", new_activo_path, class: "btn-primary" %>
+</div>
+
+<div class="card !p-0 overflow-x-auto mb-8">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-ink-soft text-xs border-b border-border">
+        <th class="py-3 px-4 text-left">Nombre</th>
+        <th class="py-3 px-4 text-left">Tipo</th>
+        <th class="py-3 px-4 text-left">Criticidad</th>
+        <th class="py-3 px-4 text-left">Propietario</th>
+        <th class="py-3 px-4 text-right">Riesgos</th>
+        <th class="py-3 px-4"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @assets.each do |asset| %>
+        <tr class="border-b border-border last:border-0">
+          <td class="py-3 px-4"><%= asset.name %></td>
+          <td class="py-3 px-4 text-ink-soft"><%= asset.asset_type.name %></td>
+          <td class="py-3 px-4"><%= criticality_label(asset.criticality) %></td>
+          <td class="py-3 px-4"><%= asset.owner&.name || "—" %></td>
+          <td class="py-3 px-4 text-right tabular-nums"><%= @risk_counts.fetch(asset.id, 0) %></td>
+          <td class="py-3 px-4 text-right"><%= link_to "Editar", edit_activo_path(asset), class: "text-accent text-sm" %></td>
+        </tr>
+      <% end %>
+      <% if @assets.empty? %>
+        <tr><td colspan="6" class="py-6 px-4 text-center text-ink-soft">Todavía no hay activos.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="tipos" class="text-lg font-bold mb-3">Tipos de activo</h2>
+<div class="card max-w-2xl">
+  <% @asset_types.each do |type| %>
+    <% in_use = @type_counts.fetch(type.id, 0) %>
+    <div class="flex items-center gap-3 flex-wrap py-2 border-b border-border last:border-0">
+      <%= form_with model: type, url: asset_type_path(type), method: :patch, local: true, class: "flex items-center gap-2 flex-1 min-w-[12rem]" do |f| %>
+        <%= f.text_field :name, class: "flex-1 min-w-0 border border-border rounded-lg px-3 py-1.5 text-sm bg-surface",
+              aria: { label: "Nombre del tipo" } %>
+        <%= f.submit "Renombrar", class: "btn-secondary !py-1.5" %>
+      <% end %>
+      <span class="text-xs text-ink-soft"><%= pluralize(in_use, "activo", plural: "activos") %></span>
+      <% if in_use.zero? %>
+        <%= button_to "Eliminar", asset_type_path(type), method: :delete,
+              class: "text-crit text-sm bg-transparent border-0 cursor-pointer" %>
+      <% end %>
+    </div>
+  <% end %>
+  <%= form_with model: AssetType.new, url: asset_types_path, local: true, class: "flex items-center gap-2 flex-wrap mt-4" do |f| %>
+    <%= f.text_field :name, placeholder: "Nuevo tipo de activo", required: true,
+          class: "flex-1 min-w-[12rem] border border-border rounded-lg px-3 py-1.5 text-sm bg-surface",
+          aria: { label: "Nuevo tipo de activo" } %>
+    <%= f.submit "Añadir tipo", class: "btn-primary !py-1.5" %>
+  <% end %>
+</div>

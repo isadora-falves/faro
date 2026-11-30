@@ -4,13 +4,14 @@
 # a sugestão só preenche o formulário; o valor salvo é sempre o que o usuário confirma.
 #
 # Regra de redução (documentada em docs/metodologia-riesgo.md e na memória técnica):
-# usa-se a MAIOR efetividade entre os controles associados com status "implemented"
-# (controles "planned" ainda não reduzem nada — reforça por que reavaliar após o
-# tratamento muda o resultado). Controles preventivos/detectivos reduzem a
-# PROBABILIDADE; controles corretivos/de recuperação reduzem o IMPACTO.
+# usa-se a MAIOR efetividade entre os controles associados que já operam, com status
+# "existing" ou "implemented" (controles "planned" ainda não reduzem nada — reforça
+# por que reavaliar após o tratamento muda o resultado). Controles preventivos, detectivos
+# e diretivos reduzem a PROBABILIDADE; corretivos e de recuperação reduzem o IMPACTO.
 class RiskCalculator
   EFFECTIVENESS_REDUCTION = { "high" => 2, "medium" => 1, "low" => 0, "none" => 0 }.freeze
-  PREVENTIVE_DETECTIVE = %w[preventive detective].freeze
+  # Os diretivos (políticas, contratos, requisitos a fornecedores) atuam antes do incidente
+  LIKELIHOOD_REDUCERS = %w[preventive detective directive].freeze
   CORRECTIVE_RECOVERY = %w[corrective recovery].freeze
 
   def initialize(risk)
@@ -30,20 +31,20 @@ class RiskCalculator
   # Sugestão para pré-preencher "Probabilidad residual" / "Impacto residual" na
   # aba Evaluación residual do formulário. O usuário sempre pode sobrescrever.
   def suggested_residual
-    implemented = @risk.risk_controls.status_implemented.includes(:unified_control)
+    in_place = @risk.risk_controls.in_place.includes(:unified_control)
 
-    if implemented.empty?
+    if in_place.empty?
       return { likelihood: @risk.inherent_likelihood, impact: @risk.inherent_impact }
     end
 
     reduction_likelihood = 0
     reduction_impact = 0
 
-    implemented.each do |risk_control|
+    in_place.each do |risk_control|
       reduction = EFFECTIVENESS_REDUCTION.fetch(risk_control.effectiveness, 0)
       control_type = risk_control.unified_control.control_type
 
-      if PREVENTIVE_DETECTIVE.include?(control_type)
+      if LIKELIHOOD_REDUCERS.include?(control_type)
         reduction_likelihood = [reduction_likelihood, reduction].max
       elsif CORRECTIVE_RECOVERY.include?(control_type)
         reduction_impact = [reduction_impact, reduction].max
@@ -56,8 +57,6 @@ class RiskCalculator
     }
   end
 
-  private
-
   def level_for(likelihood, impact)
     return nil unless likelihood && impact
 
@@ -69,8 +68,12 @@ class RiskCalculator
     nil
   end
 
+  private
+
   def thresholds
-    param = RiskMethodologyParam.find_by(organization_id: @risk.organization_id, name: "default")
-    param&.thresholds || RiskMethodologyParam::DEFAULT_THRESHOLDS
+    @thresholds ||= begin
+      param = RiskMethodologyParam.find_by(organization_id: @risk.organization_id, name: "default")
+      param&.thresholds || RiskMethodologyParam::DEFAULT_THRESHOLDS
+    end
   end
 end

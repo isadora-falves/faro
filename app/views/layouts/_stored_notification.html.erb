@@ -1,0 +1,10 @@
+<%# Notificación guardada: al pulsarla se marca como vista y se abre el riesgo %>
+<div data-notification-id="<%= notification.id %>" data-read="<%= notification.read? %>">
+  <%= button_to read_notification_path(notification), method: :patch,
+        class: "w-full text-left px-2 py-2 rounded-lg text-sm bg-transparent border-0 cursor-pointer hover:bg-bg #{notification.read? ? 'text-ink-soft' : 'text-ink'}" do %>
+    <% unless notification.read? %><span class="inline-block w-1.5 h-1.5 rounded-full bg-accent mr-1 align-middle"></span><% end %>
+    <strong class="<%= notification.read? ? '' : 'text-accent-ink' %>"><%= notification.risk.risk_code %></strong>
+    — <%= notification.message %>
+    <% if notification.read? %><span class="text-xs ml-1">· Vista</span><% end %>
+  <% end %>
+</div>

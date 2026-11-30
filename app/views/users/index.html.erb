@@ -28,7 +28,7 @@
           <td class="py-3 px-4">
             <% risks = Risk.where(risk_owner: user).or(Risk.where(treatment_owner: user)).or(Risk.where(validated_by: user)).distinct %>
             <% if risks.any? %>
-              <% risks.each { |r| %><%= link_to r.risk_code, r, class: "badge bg-bg text-ink mr-1" %><% } %>
+              <% risks.each { |r| %><%= link_to "#{r.risk_code}#{' (archivado)' if r.archived?}", r, class: "badge bg-bg text-ink mr-1" %><% } %>
             <% else %>
               <span class="text-ink-soft">— (sin riesgos asignados)</span>
             <% end %>

@@ -30,6 +30,19 @@ module RisksHelper
     "existing" => "Existente", "planned" => "Planificado", "implemented" => "Implementado"
   }.freeze
   EQUIVALENCE_LABELS = { "inexistente" => "Inexistente", "partial" => "Parcial", "total" => "Total" }.freeze
+  DIRECTION_LABELS = {
+    "equivalent" => "Equivalentes", "a_stricter" => "ISO exige más", "b_stricter" => "DORA exige más",
+    "different_scope" => "Alcance distinto"
+  }.freeze
+  RELATIONSHIP_CLASSES = {
+    duplicate: "bg-good-bg text-good", complementary: "bg-accent-soft text-accent-ink", specific: "bg-crit-bg text-crit"
+  }.freeze
+
+  def direction_label(direction) = DIRECTION_LABELS.fetch(direction.to_s, direction.to_s)
+
+  def relationship_badge(relationship)
+    tag.span(NormativeCatalog::RELATIONSHIP_LABELS.fetch(relationship), class: "badge #{RELATIONSHIP_CLASSES.fetch(relationship)}")
+  end
   CRITICALITY_LABELS = { "low" => "Baja", "medium" => "Media", "high" => "Alta" }.freeze
   ROLE_LABELS = {
     "admin" => "Admin", "risk_manager" => "Gestor de riesgos",
@@ -54,6 +67,17 @@ module RisksHelper
 
   ITEM_TYPE_LABELS = { "Risk" => "Riesgo", "RiskControl" => "Control de riesgo", "Asset" => "Activo" }.freeze
   def audited_item_type_label(type) = ITEM_TYPE_LABELS.fetch(type.to_s, type.to_s)
+
+  MATRIX_CELL_CLASSES = {
+    "low" => "bg-good-bg border-good", "medium" => "bg-warn-bg border-warn opacity-70",
+    "high" => "bg-warn-bg border-warn", "critical" => "bg-crit-bg border-crit"
+  }.freeze
+
+  # Color de la celda según los límites de nivel configurados para la organización
+  def matrix_cell_class(likelihood, impact)
+    @matrix_calculator ||= RiskCalculator.new(Risk.new(organization: current_user.organization))
+    MATRIX_CELL_CLASSES.fetch(@matrix_calculator.level_for(likelihood, impact).to_s, "bg-bg border-border")
+  end
 
   def options_for_enum(hash)
     hash.map { |key, label| [label, key] }

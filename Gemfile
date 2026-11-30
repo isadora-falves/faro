@@ -52,6 +52,9 @@ gem "paper_trail"
 gem "ransack"
 gem "pagy"
 gem "chartkick"
+
+# Exportación del registro de riesgos a Excel (.xlsx)
+gem "caxlsx", "4.4.2"
 gem "groupdate"
 gem "simple_form"
 gem "wicked_pdf"

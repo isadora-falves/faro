@@ -8,12 +8,12 @@ en:
       send_paranoid_instructions: "If your email address exists in our database, you will receive an email with instructions for how to confirm your email address in a few minutes."
     failure:
       already_authenticated: "Ya has iniciado sesión."
-      inactive: "Tu cuenta todavía no está activada."
+      inactive: "Tu cuenta está desactivada. Contacta con el administrador."
       invalid: "Correo o contraseña inválidos."
-      locked: "Tu cuenta está bloqueada."
+      locked: "Tu cuenta está bloqueada por demasiados intentos fallidos. Vuelve a intentarlo en 15 minutos."
       last_attempt: "Te queda un intento antes de que tu cuenta se bloquee."
       not_found_in_database: "Correo o contraseña inválidos."
-      timeout: "Tu sesión expiró. Por favor, inicia sesión de nuevo."
+      timeout: "Tu sesión ha caducado por inactividad. Inicia sesión de nuevo."
       unauthenticated: "Necesitas iniciar sesión para continuar."
       unconfirmed: "Debes confirmar tu correo antes de continuar."
     mailer:

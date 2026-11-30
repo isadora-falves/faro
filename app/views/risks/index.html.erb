@@ -1,9 +1,24 @@
 <% content_for :title, "Riesgos" %>
-<div class="flex items-center justify-between mb-6">
+<div class="flex items-center justify-between gap-3 flex-wrap mb-6">
   <h1 class="text-2xl font-bold">Riesgos</h1>
+  <%# Exporta los riesgos que ve el usuario, con los filtros aplicados %>
+  <div class="flex items-center gap-2 flex-wrap text-sm">
+    <span class="text-ink-soft">Exportar registro:</span>
+    <%= link_to "CSV", risks_path(request.query_parameters.symbolize_keys.merge(format: :csv)), class: "btn-secondary", data: { turbo: false } %>
+    <%= link_to "Excel", risks_path(request.query_parameters.symbolize_keys.merge(format: :xlsx)), class: "btn-secondary", data: { turbo: false } %>
+  </div>
 </div>
 
+<nav class="flex gap-1 mb-4 text-sm" aria-label="Riesgos activos o archivados">
+  <% filters = request.query_parameters.except("archivados", "page") %>
+  <%= link_to "Activos", risks_path(filters),
+        class: "px-3 py-1.5 rounded-md #{@archived_view ? 'text-ink-soft' : 'bg-accent-soft text-accent-ink font-semibold'}" %>
+  <%= link_to "Archivados (#{@archived_count})", risks_path(filters.merge(archivados: 1)),
+        class: "px-3 py-1.5 rounded-md #{@archived_view ? 'bg-accent-soft text-accent-ink font-semibold' : 'text-ink-soft'}" %>
+</nav>
+
 <%= search_form_for @q, url: risks_path, html: { class: "flex gap-3 flex-wrap mb-5 items-end" } do |f| %>
+  <%= hidden_field_tag :archivados, 1 if @archived_view %>
   <div class="field">
     <%= f.label :status_eq, "Estado" %>
     <%= f.select :status_eq, options_for_enum(RisksHelper::STATUS_LABELS), include_blank: "Todos" %>

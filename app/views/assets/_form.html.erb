@@ -1,0 +1,31 @@
+<%= form_with model: asset, url: url, local: true, class: "flex flex-col gap-5" do |f| %>
+  <% if asset.errors.any? %>
+    <div class="bg-crit-bg text-crit rounded-lg px-4 py-3 text-sm"><%= asset.errors.full_messages.to_sentence %></div>
+  <% end %>
+  <div class="field">
+    <%= f.label :name, "Nombre" %>
+    <%= f.text_field :name, required: true %>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+    <div class="field">
+      <%= f.label :asset_type_id, "Tipo de activo" %>
+      <%= f.collection_select :asset_type_id, AssetType.order(:name), :id, :name, {} %>
+    </div>
+    <div class="field">
+      <%= f.label :criticality, "Criticidad" %>
+      <%= f.select :criticality, options_for_enum(RisksHelper::CRITICALITY_LABELS) %>
+    </div>
+  </div>
+  <div class="field">
+    <%= f.label :owner_id, "Propietario del activo" %>
+    <%= f.collection_select :owner_id, User.active.order(:name), :id, :name, { include_blank: "— Sin asignar —" } %>
+  </div>
+  <div class="field">
+    <%= f.label :description, "Descripción (opcional)" %>
+    <%= f.text_area :description, rows: 2 %>
+  </div>
+  <div class="flex gap-3 flex-wrap">
+    <%= f.submit "Guardar activo", class: "btn-primary" %>
+    <%= link_to "Cancelar", activos_path, class: "btn-secondary" %>
+  </div>
+<% end %>

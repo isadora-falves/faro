@@ -1,0 +1,10 @@
+<%# Frase legible de una versión + sus datos técnicos plegados %>
+<div data-audit-sentence class="text-ink"><%= audit_sentence(description) %></div>
+<details data-audit-technical class="mt-1 text-xs text-ink-soft">
+  <summary class="cursor-pointer text-accent">Ver detalle técnico</summary>
+  <ul class="mt-1 font-mono break-all">
+    <% audit_technical_changes(description.version).each do |line| %>
+      <li><%= line %></li>
+    <% end %>
+  </ul>
+</details>

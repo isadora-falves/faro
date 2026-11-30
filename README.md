@@ -25,7 +25,17 @@ demostración (contraseña `faro1234` para todos):
 | marta.soler@arcanube-demo.test | Gestor de riesgos |
 | diego.ruiz@arcanube-demo.test | Responsable de tratamiento |
 | ana.torres@arcanube-demo.test | Validador |
-| direccion@arcanube-demo.test | Consulta (inactivo) |
+| comite@arcanube-demo.test | Consulta |
+| direccion@arcanube-demo.test | Consulta (inactivo: no puede iniciar sesión) |
+
+Política de contraseñas (detalle en `docs/metodologia-riesgo.md`, §8): mínimo
+8 caracteres; caducan a los 30 días del último cambio (configurable con
+`PASSWORD_EXPIRES_AFTER_DAYS`) y entonces hay que definir una nueva, distinta
+de la actual; tras 5 intentos fallidos la cuenta se bloquea 15 minutos; la
+sesión caduca a los 30 minutos sin actividad (configurable con
+`SESSION_TIMEOUT_MINUTES`). Las
+cuentas de demostración no caducan durante 30 días desde el último
+`bin/rails db:seed`.
 
 Si el despliegue público estuviera "dormido" por inactividad (plan gratuito),
 el primer acceso puede tardar unos segundos en responder — por eso esta vía
@@ -47,6 +57,17 @@ alimentado por dos fuentes:
 
 ## Exportación de datos
 
+- **Registro de riesgos** (lista de Riesgos → «Exportar registro»): CSV y Excel
+  (.xlsx) con las 29 columnas del apartado 2.1 del enunciado, en su orden y con
+  sus nombres (Risk ID … Next Review Date), seguidas de Risk Category,
+  Identification Date, Inherent Rationale, Residual Rationale, Risk Acceptance
+  Owner, Target Residual Score, Planned Controls y Threat Scenario. «Existing
+  Controls» y «Control Effectiveness» incluyen solo los controles actualmente
+  implantados (Existente o Implementado); los planificados van en «Planned
+  Controls». Exporta solo los riesgos que puede ver quien exporta, con los
+  filtros aplicados. El Excel tiene la cabecera fijada con filtro y las celdas
+  de nivel coloreadas; el CSV va en UTF-8 con BOM y separado por «;», para
+  abrirse bien en Excel en español.
 - `db/seed_data/*.csv`: catálogo normativo (frameworks, requisitos, crosswalk,
   catálogo unificado de controles) — reconstruible en cualquier momento con
   `rails db:seed`.
@@ -67,16 +88,22 @@ alimentado por dos fuentes:
 
 ## Advertencia sobre el contenido normativo
 
-Los textos en `db/seed_data/framework_requirements.csv` y `crosswalk.csv` están
-marcados como `[PLACEHOLDER — verificar]`: son resúmenes ilustrativos para que
-la aplicación funcione de extremo a extremo, **no han sido verificados contra
-el texto oficial** de la ISO/IEC 27001:2022 ni del DORA (EUR-Lex). El equipo
-debe revisar y corregir cada referencia antes de la entrega — es un requisito
-explícito del enunciado.
+El catálogo normativo (`db/seed_data/`) cubre **ISO/IEC 27001:2022 y DORA**,
+sin PCI DSS (la ArcaNube no procesa tarjetas: el proveedor de pagos tokeniza):
+70 requisitos (47 ISO y 23 DORA, este citado por apartado donde procede, p. ej.
+`Art.9.4.c`), 27 correspondencias ISO↔DORA con grado de equivalencia, dirección
+de la exigencia y justificación, y un catálogo unificado de 23 controles con
+81 enlaces de trazabilidad a los requisitos. Procede del análisis normativo de
+otra versión del reto, adaptado a la ArcaNube.
+
+Los resúmenes y justificaciones son **paráfrasis propias** marcadas como
+`[VERIFICAR — …]`: **no sustituyen al texto oficial** de la ISO/IEC 27001:2022
+ni del Reglamento (UE) 2022/2554 (EUR-Lex). El equipo debe contrastar cada
+referencia antes de la entrega — es un requisito explícito del enunciado.
 
 ## Stack
 
 Ruby on Rails 7.1 + PostgreSQL · Devise (autenticación) · Pundit (autorización
 por rol, con scopes que restringen de verdad el acceso) · PaperTrail
 (auditoría e historial) · Ransack (filtros) · Chart.js vía el bundle de
-Chartkick (radar y matriz) · WickedPDF (informe en PDF) · Tailwind CSS.
+Chartkick / Chart.js (gráfico por categoría del panel) · WickedPDF (informe en PDF) · Tailwind CSS.

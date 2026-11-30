@@ -29,8 +29,12 @@
       <%= f.collection_select :risk_owner_id, User.active.order(:name), :id, :name, include_blank: true %>
     </div>
     <div class="field">
-      <%= f.label :threat, "Amenaza" %>
-      <%= f.text_field :threat %>
+      <%= f.label :threat_id, "Amenaza" %>
+      <%= f.select :threat_id, grouped_options_for_select(Threat.grouped_for_select, f.object.threat_id), include_blank: true %>
+    </div>
+    <div class="field">
+      <%= f.label :threat_scenario, "Escenario de la amenaza (opcional)" %>
+      <%= f.text_field :threat_scenario, placeholder: "p. ej. Campaña de phishing dirigida a agentes de soporte" %>
     </div>
     <div class="field">
       <%= f.label :vulnerability_id, "Vulnerabilidad" %>
