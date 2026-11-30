@@ -33,7 +33,18 @@ en:
     attributes:
       user:
         password: "Contraseña"
+        role: "Rol"
+      risk:
+        risk_category: "Categoría"
+        risk_treatment_strategy: "Estrategia de tratamiento"
+        status: "Estado"
+        validation_status: "Estado de validación"
+      risk_control:
+        status: "Estado"
+        effectiveness: "Efectividad"
     errors:
+      messages:
+        inclusion: "no es un valor válido"
       models:
         user:
           attributes:

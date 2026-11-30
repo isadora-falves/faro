@@ -6,13 +6,13 @@ class User < ApplicationRecord
 
   belongs_to :organization, optional: true
 
-  enum role: {
+  enum :role, {
     admin: 0,
     risk_manager: 1,
     treatment_owner: 2,
     validator: 3,
     viewer: 4
-  }
+  }, validate: true
 
   validates :name, presence: true
   validate :password_differs_from_current, if: -> { persisted? && password.present? && encrypted_password_changed? }

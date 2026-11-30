@@ -12,17 +12,19 @@ class Risk < ApplicationRecord
   has_many :risk_controls, dependent: :destroy
   has_many :unified_controls, through: :risk_controls
 
-  enum risk_category: {
+  # Los enums que llegan de formularios validan el valor: uno desconocido da un
+  # error de validación en lugar de un ArgumentError (500)
+  enum :risk_category, {
     acceso: 0, proveedores: 1, continuidad: 2, datos: 3, resiliencia: 4
-  }
+  }, validate: true
   enum inherent_risk_level: { low: 0, medium: 1, high: 2, critical: 3 }, _prefix: :inherent
   enum residual_risk_level: { low: 0, medium: 1, high: 2, critical: 3 }, _prefix: :residual
-  enum risk_treatment_strategy: { accept: 0, mitigate: 1, avoid: 2, transfer: 3 }
-  enum status: {
+  enum :risk_treatment_strategy, { accept: 0, mitigate: 1, avoid: 2, transfer: 3 }, validate: { allow_nil: true }
+  enum :status, {
     identified: 0, under_assessment: 1, treatment_planned: 2, in_treatment: 3,
     pending_validation: 4, validated: 5, closed: 6, accepted: 7
-  }
-  enum validation_status: { not_submitted: 0, pending: 1, approved: 2, rejected: 3 }
+  }, validate: true
+  enum :validation_status, { not_submitted: 0, pending: 1, approved: 2, rejected: 3 }, validate: true
 
   # Periodicidad de revisión según el nivel residual (docs/metodologia-riesgo.md, §7)
   REVIEW_INTERVALS = { "critical" => 1.month, "high" => 3.months, "medium" => 6.months, "low" => 12.months }.freeze
