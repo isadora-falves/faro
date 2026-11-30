@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_29_235722) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_30_001931) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -68,6 +68,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_235722) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["code"], name: "index_frameworks_on_code", unique: true
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "risk_id", null: false
+    t.integer "kind", null: false
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["risk_id"], name: "index_notifications_on_risk_id"
+    t.index ["user_id", "read_at"], name: "index_notifications_on_user_id_and_read_at"
+    t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
   create_table "organizations", force: :cascade do |t|
@@ -232,6 +244,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_235722) do
   add_foreign_key "control_requirement_links", "framework_requirements"
   add_foreign_key "control_requirement_links", "unified_controls"
   add_foreign_key "framework_requirements", "frameworks"
+  add_foreign_key "notifications", "risks", on_delete: :cascade
+  add_foreign_key "notifications", "users"
   add_foreign_key "requirement_crosswalks", "framework_requirements", column: "requirement_a_id"
   add_foreign_key "requirement_crosswalks", "framework_requirements", column: "requirement_b_id"
   add_foreign_key "risk_controls", "risks"

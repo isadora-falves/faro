@@ -5,6 +5,7 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable, :lockable
 
   belongs_to :organization, optional: true
+  has_many :notifications, dependent: :delete_all
 
   enum :role, {
     admin: 0,

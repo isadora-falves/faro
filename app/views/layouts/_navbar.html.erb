@@ -1,4 +1,8 @@
 <% notifications = Risk.notifications_for(current_user) %>
+<%# Guardadas: solo las de riesgos que el usuario puede abrir hoy %>
+<% stored = current_user.notifications.includes(:risk).recent_first.limit(20).select { |n| policy(n.risk).show? } %>
+<% unread_stored, read_stored = stored.partition { |n| !n.read? } %>
+<% badge_count = notifications.size + unread_stored.size %>
 <nav class="max-w-6xl mx-auto mt-6 px-6 flex items-center gap-7 flex-wrap bg-surface border border-border rounded-xl shadow-sm px-5 py-3.5">
   <span class="flex items-center gap-2 font-bold text-lg font-display text-ink">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="shrink-0">
@@ -30,22 +34,34 @@
         <path d="M12 3a6 6 0 0 0-6 6v3.2c0 .5-.2 1-.5 1.4L4 15.5c-.6.8 0 2 1 2h14c1 0 1.6-1.2 1-2l-1.5-2A2 2 0 0 1 18 12.2V9a6 6 0 0 0-6-6Z" stroke="#5B6472" stroke-width="1.6" stroke-linejoin="round"></path>
         <path d="M9.5 19a2.5 2.5 0 0 0 5 0" stroke="#5B6472" stroke-width="1.6" stroke-linecap="round"></path>
       </svg>
-      <% if notifications.any? %>
-        <span class="absolute top-0.5 right-0.5 bg-crit text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 flex items-center justify-center px-1 leading-none">
-          <%= notifications.size %>
+      <% if badge_count.positive? %>
+        <span data-notification-badge class="absolute top-0.5 right-0.5 bg-crit text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 flex items-center justify-center px-1 leading-none">
+          <%= badge_count %>
         </span>
       <% end %>
     </button>
     <div data-dropdown-target="menu" class="hidden absolute right-0 top-10 w-80 bg-surface border border-border rounded-xl shadow-sm p-2 z-10 text-left">
-      <div class="text-xs font-semibold text-ink px-2 py-1.5">Notificaciones</div>
-      <% if notifications.empty? %>
+      <div class="flex items-center justify-between gap-2 px-2 py-1.5">
+        <span class="text-xs font-semibold text-ink">Notificaciones</span>
+        <% if unread_stored.any? %>
+          <%= button_to "Marcar todas como leídas", read_all_notifications_path, method: :patch,
+                class: "text-xs text-accent bg-transparent border-0 cursor-pointer p-0" %>
+        <% end %>
+      </div>
+      <% if notifications.empty? && stored.empty? %>
         <div class="text-xs text-ink-soft px-2 py-2">No tienes notificaciones.</div>
       <% else %>
+        <% unread_stored.first(8).each do |n| %>
+          <%= render "layouts/stored_notification", notification: n %>
+        <% end %>
         <% notifications.first(6).each do |item| %>
           <%= link_to risk_path(item[:risk]), class: "block px-2 py-2 rounded-lg text-sm text-ink hover:bg-bg" do %>
             <strong class="<%= item[:message].include?("vencido") ? 'text-crit' : 'text-warn' %>"><%= item[:risk].risk_code %></strong>
             — <%= item[:message] %>
           <% end %>
+        <% end %>
+        <% read_stored.first(5).each do |n| %>
+          <%= render "layouts/stored_notification", notification: n %>
         <% end %>
       <% end %>
     </div>

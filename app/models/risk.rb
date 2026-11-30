@@ -11,6 +11,7 @@ class Risk < ApplicationRecord
 
   has_many :risk_controls, dependent: :destroy
   has_many :unified_controls, through: :risk_controls
+  has_many :notifications, dependent: :delete_all
 
   # Los enums que llegan de formularios validan el valor: uno desconocido da un
   # error de validación en lugar de un ArgumentError (500)

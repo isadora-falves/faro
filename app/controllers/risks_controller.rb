@@ -40,6 +40,7 @@ class RisksController < ApplicationController
     authorize @risk
 
     if @risk.save
+      RiskNotifier.risk_created(@risk, by: current_user)
       redirect_to @risk, notice: "Riesgo creado. Continúa completando las demás pestañas."
     else
       render :new, status: :unprocessable_entity
@@ -68,6 +69,7 @@ class RisksController < ApplicationController
     @risk.apply_validation_decision(current_user) if @risk.validation_status_changed?
 
     if @risk.save
+      notify_new_owners
       redirect_to risk_path(@risk, tab: params[:tab]), notice: "Cambios guardados."
     else
       redirect_to risk_path(@risk, tab: params[:tab]), alert: @risk.errors.full_messages.to_sentence
@@ -92,6 +94,14 @@ class RisksController < ApplicationController
   end
 
   private
+
+  # Avisa a quien pasa a ser responsable del riesgo o del tratamiento
+  def notify_new_owners
+    RiskNotifier.risk_assigned(@risk, @risk.risk_owner, by: current_user) if @risk.saved_change_to_risk_owner_id?
+    return unless @risk.saved_change_to_treatment_owner_id?
+
+    RiskNotifier.risk_assigned(@risk, @risk.treatment_owner, by: current_user)
+  end
 
   def set_risk
     @risk = policy_scope(Risk).find(params[:id])
