@@ -198,6 +198,25 @@ contar desde ese momento en lugar de quedar caducadas de golpe. Los usuarios
 de demostración del seed fijan la fecha en el día en que se ejecuta
 `db:seed`, para que no caduquen durante una presentación.
 
+## Catálogo normativo: duplicidades, complementarios y específicos
+
+La página **Catálogo** clasifica cada requisito de ISO/IEC 27001 y de DORA
+según su relación con el otro marco (`NormativeCatalog`):
+
+- **Duplicidad**: tiene una correspondencia de equivalencia **total**; un mismo
+  control cumple ambos.
+- **Complementario**: tiene una correspondencia **parcial**, o comparte un
+  control del catálogo unificado con requisitos del otro marco; la ISO aporta
+  evidencia, pero uno de los dos exige más o algo distinto.
+- **Específico**: no tiene equivalente en el otro marco, o es el lado que exige
+  de más en una correspondencia **inexistente** (p. ej. las TLPT de DORA, art.
+  26, frente a la revisión independiente de ISO A.5.35).
+
+Cada correspondencia indica además la **dirección** de la exigencia:
+equivalentes, ISO exige más, DORA exige más o alcance distinto. Los controles
+se clasifican igual: duplicidad si cubren una pareja con equivalencia total,
+complementarios si cubren ambos marcos y específicos si cubren uno solo.
+
 ## Agregación por categoría en el panel
 
 El panel compara el riesgo **inherente** y el **residual** de cada categoría en

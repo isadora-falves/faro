@@ -30,6 +30,19 @@ module RisksHelper
     "existing" => "Existente", "planned" => "Planificado", "implemented" => "Implementado"
   }.freeze
   EQUIVALENCE_LABELS = { "inexistente" => "Inexistente", "partial" => "Parcial", "total" => "Total" }.freeze
+  DIRECTION_LABELS = {
+    "equivalent" => "Equivalentes", "a_stricter" => "ISO exige más", "b_stricter" => "DORA exige más",
+    "different_scope" => "Alcance distinto"
+  }.freeze
+  RELATIONSHIP_CLASSES = {
+    duplicate: "bg-good-bg text-good", complementary: "bg-accent-soft text-accent-ink", specific: "bg-crit-bg text-crit"
+  }.freeze
+
+  def direction_label(direction) = DIRECTION_LABELS.fetch(direction.to_s, direction.to_s)
+
+  def relationship_badge(relationship)
+    tag.span(NormativeCatalog::RELATIONSHIP_LABELS.fetch(relationship), class: "badge #{RELATIONSHIP_CLASSES.fetch(relationship)}")
+  end
   CRITICALITY_LABELS = { "low" => "Baja", "medium" => "Media", "high" => "Alta" }.freeze
   ROLE_LABELS = {
     "admin" => "Admin", "risk_manager" => "Gestor de riesgos",

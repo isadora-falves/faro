@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_30_005213) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_30_013631) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -42,6 +42,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_005213) do
     t.text "coverage_note"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "coverage", default: 0, null: false
     t.index ["framework_requirement_id"], name: "index_control_requirement_links_on_framework_requirement_id"
     t.index ["unified_control_id", "framework_requirement_id"], name: "index_control_requirement_links_unique", unique: true
     t.index ["unified_control_id"], name: "index_control_requirement_links_on_unified_control_id"
@@ -97,6 +98,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_005213) do
     t.text "gap_notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "direction", default: 0, null: false
     t.index ["requirement_a_id"], name: "index_requirement_crosswalks_on_requirement_a_id"
     t.index ["requirement_b_id"], name: "index_requirement_crosswalks_on_requirement_b_id"
   end

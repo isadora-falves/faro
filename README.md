@@ -86,12 +86,18 @@ alimentado por dos fuentes:
 
 ## Advertencia sobre el contenido normativo
 
-Los textos en `db/seed_data/framework_requirements.csv` y `crosswalk.csv` están
-marcados como `[PLACEHOLDER — verificar]`: son resúmenes ilustrativos para que
-la aplicación funcione de extremo a extremo, **no han sido verificados contra
-el texto oficial** de la ISO/IEC 27001:2022 ni del DORA (EUR-Lex). El equipo
-debe revisar y corregir cada referencia antes de la entrega — es un requisito
-explícito del enunciado.
+El catálogo normativo (`db/seed_data/`) cubre **ISO/IEC 27001:2022 y DORA**,
+sin PCI DSS (la ArcaNube no procesa tarjetas: el proveedor de pagos tokeniza):
+70 requisitos (47 ISO y 23 DORA, este citado por apartado donde procede, p. ej.
+`Art.9.4.c`), 27 correspondencias ISO↔DORA con grado de equivalencia, dirección
+de la exigencia y justificación, y un catálogo unificado de 23 controles con
+81 enlaces de trazabilidad a los requisitos. Procede del análisis normativo de
+otra versión del reto, adaptado a la ArcaNube.
+
+Los resúmenes y justificaciones son **paráfrasis propias** marcadas como
+`[VERIFICAR — …]`: **no sustituyen al texto oficial** de la ISO/IEC 27001:2022
+ni del Reglamento (UE) 2022/2554 (EUR-Lex). El equipo debe contrastar cada
+referencia antes de la entrega — es un requisito explícito del enunciado.
 
 ## Stack
 

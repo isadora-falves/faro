@@ -47,50 +47,60 @@ seed_user(email: "comite@arcanube-demo.test", name: "Comité de Riesgos", role: 
 seed_user(email: "direccion@arcanube-demo.test", name: "Equipo Dirección", role: :viewer,
           team: "Dirección", organization: organization, active: false)
 
-puts "== Catálogo normativo (frameworks, requisitos, crosswalk, controles) =="
-CSV.foreach(Rails.root.join("db/seed_data/frameworks.csv"), headers: true) do |row|
-  Framework.find_or_create_by!(code: row["code"]) do |f|
-    f.name = row["name"]
-    f.version = row["version"]
-    f.official_source_url = row["official_source_url"]
-  end
+puts "== Catálogo normativo: ISO/IEC 27001:2022 y DORA (referencias por verificar) =="
+# Sincroniza con db/seed_data: actualiza lo existente y retira lo que ya no está
+def normative_csv(name) = CSV.read(Rails.root.join("db/seed_data/#{name}.csv"), headers: true)
+
+def find_requirement(framework_code, code)
+  FrameworkRequirement.joins(:framework).find_by!(frameworks: { code: framework_code }, code: code)
 end
 
-CSV.foreach(Rails.root.join("db/seed_data/framework_requirements.csv"), headers: true) do |row|
-  framework = Framework.find_by!(code: row["framework_code"])
-  FrameworkRequirement.find_or_create_by!(framework: framework, code: row["code"]) do |r|
-    r.title = row["title"]
-    r.summary = row["summary"]
-    r.domain = row["domain"]
-  end
+normative_csv("frameworks").each do |row|
+  Framework.find_or_initialize_by(code: row["code"])
+           .update!(name: row["name"], version: row["version"], official_source_url: row["official_source_url"])
 end
 
-CSV.foreach(Rails.root.join("db/seed_data/crosswalk.csv"), headers: true) do |row|
-  req_a = FrameworkRequirement.joins(:framework)
-                              .find_by!(frameworks: { code: row["requirement_a_framework"] }, code: row["requirement_a_code"])
-  req_b = FrameworkRequirement.joins(:framework)
-                              .find_by!(frameworks: { code: row["requirement_b_framework"] }, code: row["requirement_b_code"])
-  RequirementCrosswalk.find_or_create_by!(requirement_a: req_a, requirement_b: req_b) do |c|
-    c.equivalence_degree = row["equivalence_degree"]
-    c.justification = row["justification"]
-    c.gap_notes = row["gap_notes"]
-  end
+requirement_ids = normative_csv("framework_requirements").map do |row|
+  requirement = FrameworkRequirement.find_or_initialize_by(framework: Framework.find_by!(code: row["framework_code"]),
+                                                           code: row["code"])
+  requirement.update!(title: row["title"], summary: row["summary"], domain: row["domain"])
+  requirement.id
+end
+# Requisitos retirados (p. ej. «DORA Art.9», sustituido por sus apartados), con sus enlaces
+FrameworkRequirement.where.not(id: requirement_ids).destroy_all
+
+RequirementCrosswalk.delete_all
+normative_csv("crosswalk").each do |row|
+  RequirementCrosswalk.create!(
+    requirement_a: find_requirement(row["requirement_a_framework"], row["requirement_a_code"]),
+    requirement_b: find_requirement(row["requirement_b_framework"], row["requirement_b_code"]),
+    equivalence_degree: row["equivalence_degree"], direction: row["direction"],
+    justification: row["justification"], gap_notes: row["gap_notes"]
+  )
 end
 
-CSV.foreach(Rails.root.join("db/seed_data/unified_controls.csv"), headers: true) do |row|
-  UnifiedControl.find_or_create_by!(code: row["code"]) do |c|
-    c.title = row["title"]
-    c.description = row["description"]
-    c.domain = row["domain"]
-    c.control_type = row["control_type"]
-  end
+control_codes = normative_csv("unified_controls").map do |row|
+  UnifiedControl.find_or_initialize_by(code: row["code"])
+                .update!(title: row["title"], description: row["description"], domain: row["domain"],
+                         control_type: row["control_type"])
+  row["code"]
+end
+UnifiedControl.where.not(code: control_codes).find_each do |control|
+  next if control.destroy
+
+  puts "  Aviso: el control #{control.code} ya no está en el catálogo pero lo usan riesgos; se conserva."
 end
 
-CSV.foreach(Rails.root.join("db/seed_data/control_requirement_links.csv"), headers: true) do |row|
-  control = UnifiedControl.find_by!(code: row["control_code"])
-  requirement = FrameworkRequirement.joins(:framework)
-                                     .find_by!(frameworks: { code: row["framework_code"] }, code: row["requirement_code"])
-  ControlRequirementLink.find_or_create_by!(unified_control: control, framework_requirement: requirement)
+links = normative_csv("control_requirement_links").group_by { |row| row["control_code"] }
+UnifiedControl.where(code: control_codes).find_each do |control|
+  rows = links.fetch(control.code, [])
+  requirement_ids = rows.map do |row|
+    requirement = find_requirement(row["framework_code"], row["requirement_code"])
+    ControlRequirementLink.find_or_initialize_by(unified_control: control, framework_requirement: requirement)
+                          .update!(coverage: row["coverage"], coverage_note: row["coverage_note"])
+    requirement.id
+  end
+  control.control_requirement_links.where.not(framework_requirement_id: requirement_ids).delete_all
 end
 
 puts "== Activos =="
@@ -210,7 +220,8 @@ r1 = upsert_risk(
   status: :pending_validation,
   risk_treatment_strategy: :mitigate,
   treatment_actions: "Contratar un segundo proveedor cloud (arquitectura multi-región) y automatizar el failover. " \
-                     "Objetivo 3×3: con C-07 (proveedor alternativo, directivo, efectividad media esperada) " \
+                     "Objetivo 3×3: con C-07 (riesgo de terceros TIC: segundo proveedor y estrategia de salida; directivo, " \
+                     "efectividad media esperada) " \
                      "implementado, la probabilidad baja 1 nivel (4 → 3); C-12 ya reduce el impacto a 3.",
   treatment_owner: treatment_owner,
   treatment_deadline: 12.days.from_now.to_date,
@@ -221,10 +232,10 @@ r1 = upsert_risk(
 seed_control(r1, "C-07", status: :planned, effectiveness: :medium)
 seed_control(r1, "C-12", status: :implemented, effectiveness: :high)
 r1.update!(residual_likelihood: 4, residual_impact: 3,
-           residual_rationale: "El control C-12 (plan de continuidad y recuperación, de recuperación, efectividad " \
+           residual_rationale: "El control C-12 (continuidad TIC, copias de seguridad y recuperación, de recuperación, efectividad " \
                                 "alta) ya está implementado y reduce el impacto en 2 niveles (5 → 3): permite " \
                                 "restablecer el procesamiento de pagos y acotar la interrupción. La probabilidad " \
-                                "se mantiene en 4: la caída depende del proveedor y C-07 (proveedor alternativo) " \
+                                "se mantiene en 4: la caída depende del proveedor y C-07 (segundo proveedor y estrategia de salida) " \
                                 "sigue planificado.")
 
 r2 = upsert_risk(
@@ -244,7 +255,7 @@ r2 = upsert_risk(
   treatment_owner: treatment_owner,
   treatment_deadline: 3.days.ago.to_date,
   residual_likelihood: 2, residual_impact: 4,
-  residual_rationale: "El control C-01 (gestión de accesos, preventivo, efectividad alta) ya está implementado: " \
+  residual_rationale: "El control C-01 (identidades y derechos de acceso, preventivo, efectividad alta) ya está implementado: " \
                       "las cuentas afectadas están bloqueadas y la revisión de altas y bajas reduce la probabilidad " \
                       "en 2 niveles (4 → 2). El impacto se mantiene en 4: un acceso indebido seguiría exponiendo " \
                       "datos personales de clientes.",
@@ -285,7 +296,7 @@ r4 = upsert_risk(
   treatment_owner: treatment_owner,
   treatment_deadline: 15.days.ago.to_date,
   residual_likelihood: 1, residual_impact: 3,
-  residual_rationale: "El control C-01 (gestión de accesos, preventivo, efectividad media) ya está implementado, " \
+  residual_rationale: "El control C-01 (identidades y derechos de acceso, preventivo, efectividad media) ya está implementado, " \
                       "con revisión automatizada de los accesos a la base de datos, y reduce la probabilidad en " \
                       "1 nivel (2 → 1). El impacto se mantiene en 3: si el acceso indebido llega a producirse, " \
                       "los datos expuestos son los mismos y ningún control correctivo lo limita.",
@@ -313,14 +324,14 @@ r5 = upsert_risk(
   status: :treatment_planned,
   risk_treatment_strategy: :mitigate,
   treatment_actions: "Programar pruebas trimestrales de restauración de copias de seguridad con evidencia documentada. " \
-                     "Objetivo 3×2: con C-12 (plan de continuidad y recuperación, de recuperación, efectividad alta " \
+                     "Objetivo 3×2: con C-12 (continuidad TIC, copias de seguridad y recuperación, de recuperación, efectividad alta " \
                      "esperada) implementado, el impacto baja 2 niveles (4 → 2). La probabilidad de corrupción " \
                      "se mantiene en 3, porque ningún control preventivo, detectivo o directivo la reduce.",
   treatment_owner: treatment_owner,
   treatment_deadline: 20.days.from_now.to_date,
   target_residual_likelihood: 3, target_residual_impact: 2,
   residual_likelihood: 3, residual_impact: 4,
-  residual_rationale: "Igual al inherente: el único control asociado, C-12 (plan de continuidad y recuperación), " \
+  residual_rationale: "Igual al inherente: el único control asociado, C-12 (continuidad TIC, copias de seguridad y recuperación), " \
                       "sigue planificado y todavía no reduce el riesgo. Se reevaluará tras la primera prueba de " \
                       "restauración.",
   created_by: risk_manager, updated_by: risk_manager
