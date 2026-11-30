@@ -174,6 +174,14 @@ objetivo se recoge en las acciones de tratamiento (`treatment_actions`).
   (al crearlo y al cambiar la probabilidad o el impacto, inherentes o
   residuales), con esa fecha como última revisión, y también al aprobar o
   rechazar la validación.
+- **Responsables**: el responsable del riesgo (cualquier perfil salvo
+  Consulta) gestiona su riesgo de la evaluación al tratamiento —pestañas 1 a 6,
+  incluido el responsable de tratamiento— y lo envía a validación; no puede
+  validarlo (segregación de funciones), ni marcarlo «Validado», «Cerrado» o
+  «Aceptado», ni cambiar su propio responsable. Mientras está **pendiente de
+  validación**, el riesgo queda en solo lectura para el responsable del riesgo y
+  el de tratamiento: para modificarlo, el validador debe rechazarlo. Gestor de
+  riesgos y Admin pueden seguir editándolo.
 - **Seguimiento**: los tratamientos con `treatment_deadline` vencido sin
   validación se calculan vía el scope `Risk.overdue_treatments` (no una
   columna booleana que quedaría desactualizada) y alimentan tanto el

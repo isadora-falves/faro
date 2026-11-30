@@ -64,6 +64,11 @@ class RisksController < ApplicationController
     authorize @risk
     @risk.updated_by = current_user
 
+    if policy(@risk).locked_by_validation?
+      redirect_to risk_path(@risk, tab: params[:tab]), alert: RiskPolicy::LOCKED_NOTICE
+      return
+    end
+
     permitted = policy(@risk).permitted_attributes
     attrs = params.require(:risk).permit(*permitted)
 

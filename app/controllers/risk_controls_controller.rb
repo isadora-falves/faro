@@ -3,6 +3,11 @@ class RiskControlsController < ApplicationController
     @risk = policy_scope(Risk).find(params[:risk_id])
     authorize @risk, :update?
 
+    if policy(@risk).locked_by_validation?
+      redirect_to risk_path(@risk, tab: "controles"), alert: RiskPolicy::LOCKED_NOTICE
+      return
+    end
+
     unless policy(@risk).permitted_attributes.include?(:asset_id)
       redirect_to risk_path(@risk, tab: "controles"), alert: "No tienes permiso para editar el catálogo de controles de este riesgo."
       return

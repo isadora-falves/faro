@@ -46,9 +46,14 @@ RSpec.describe "Enviar a validación", type: :request do
     expect(submit(make(:viewer)).validation_status).to eq("not_submitted")
   end
 
-  it "no permite enviar al validador" do
+  it "no permite enviar a un validador que no es responsable del riesgo" do
+    risk.update!(validation_status: :rejected, validation_evidence: "e") # visible para el validador
+    expect(submit(make(:validator)).validation_status).to eq("rejected")
+  end
+
+  it "permite enviar a un validador que es el responsable del riesgo" do
     risk.update!(risk_owner: make(:validator))
-    expect(submit(risk.risk_owner).validation_status).to eq("not_submitted")
+    expect(submit(risk.risk_owner).validation_status).to eq("pending")
   end
 
   it "otro responsable de tratamiento no encuentra el riesgo" do

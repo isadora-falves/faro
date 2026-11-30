@@ -7,6 +7,18 @@ class RiskPolicy < ApplicationPolicy
   # aceptar no le corresponde, y a validación se envía con su propia acción.
   TREATMENT_STATUSES = %w[identified under_assessment treatment_planned in_treatment].freeze
 
+  # Pestañas 1 a 6 que el responsable del riesgo puede editar (no su propio
+  # responsable, ni validación ni fechas de revisión)
+  OWNER_ATTRIBUTES = %i[
+    asset_id risk_category threat_id threat_scenario vulnerability_id title description
+    inherent_likelihood inherent_impact inherent_rationale residual_likelihood residual_impact residual_rationale
+    risk_treatment_strategy treatment_actions treatment_owner_id treatment_deadline acceptance_owner_id
+    target_residual_likelihood target_residual_impact status
+  ].freeze
+  TREATMENT_OWNER_ATTRIBUTES = %i[risk_treatment_strategy treatment_actions treatment_deadline acceptance_owner_id status].freeze
+
+  LOCKED_NOTICE = "En validación: para modificarlo, el validador debe rechazarlo".freeze
+
   def index?
     true
   end
@@ -21,10 +33,16 @@ class RiskPolicy < ApplicationPolicy
 
   def update?
     return true if management?
-    return true if user.treatment_owner? && record.treatment_owner_id == user.id
+    return true if owner_editor? || treatment_editor? # en validación, solo lectura (permitted_attributes)
     return true if user.validator? && record.pending? && independent?
 
     false
+  end
+
+  # El responsable del riesgo o del tratamiento ve el riesgo bloqueado mientras
+  # está en validación; gestión puede seguir editándolo
+  def locked_by_validation?
+    !management? && (owner_editor? || treatment_editor?) && in_validation?
   end
 
   def destroy?
@@ -46,15 +64,14 @@ class RiskPolicy < ApplicationPolicy
   # Enviar a validación: gestión o el responsable de tratamiento del riesgo,
   # solo si aún no se ha enviado o si fue rechazado.
   def submit_validation?
-    (management? || (user.treatment_owner? && owns_treatment?)) &&
-      (record.not_submitted? || record.rejected?)
+    (management? || owner_editor? || treatment_editor?) && (record.not_submitted? || record.rejected?)
   end
 
   # Valores de status que este usuario puede asignar a mano a este riesgo.
   # «Validado» nunca: solo lo pone la decisión de validación, con su firma.
   def assignable_statuses
     return Risk.statuses.keys - %w[validated] if management?
-    return [] unless user.treatment_owner? && owns_treatment?
+    return [] if locked_by_validation? || !(owner_editor? || treatment_editor?)
 
     TREATMENT_STATUSES.include?(record.status) ? TREATMENT_STATUSES : []
   end
@@ -68,13 +85,15 @@ class RiskPolicy < ApplicationPolicy
     return full_attributes - validation_attributes if user.admin?
     return full_attributes - validation_attributes if user.risk_manager?
 
-    if user.treatment_owner? && record.treatment_owner_id == user.id
-      %i[risk_treatment_strategy treatment_actions treatment_deadline acceptance_owner_id status]
-    elsif user.validator? && record.pending? && independent?
-      validation_attributes + %i[residual_likelihood residual_impact residual_rationale]
-    else
-      []
+    attributes = []
+    unless locked_by_validation?
+      attributes |= OWNER_ATTRIBUTES if owner_editor?
+      attributes |= TREATMENT_OWNER_ATTRIBUTES if treatment_editor?
     end
+    if user.validator? && record.pending? && independent?
+      attributes |= validation_attributes + %i[residual_likelihood residual_impact residual_rationale]
+    end
+    attributes
   end
 
   class Scope < ApplicationPolicy::Scope
@@ -106,6 +125,11 @@ class RiskPolicy < ApplicationPolicy
   def owns_treatment?
     record.treatment_owner_id == user.id
   end
+
+  # Responsable del riesgo con cualquier perfil salvo Consulta
+  def owner_editor? = owns_risk? && !user.viewer?
+  def treatment_editor? = user.treatment_owner? && owns_treatment?
+  def in_validation? = record.pending? || record.pending_validation?
 
   def independent?
     !owns_risk? && !owns_treatment?

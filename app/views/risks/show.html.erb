@@ -23,6 +23,12 @@
   <% end %>
 </div>
 
+<% if @policy.locked_by_validation? %>
+  <div class="flex items-center gap-2 bg-warn-bg text-warn border border-warn rounded-lg px-4 py-3 text-sm mb-5" role="status">
+    <%= RiskPolicy::LOCKED_NOTICE %>.
+  </div>
+<% end %>
+
 <div data-controller="tabs">
   <div class="flex gap-1 flex-wrap bg-surface border border-border rounded-xl shadow-sm p-1.5 mb-6">
     <% [
