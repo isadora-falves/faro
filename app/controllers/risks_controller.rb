@@ -5,6 +5,13 @@ class RisksController < ApplicationController
     @q = policy_scope(Risk).includes(:asset, :risk_owner, :treatment_owner).ransack(params[:q])
     @q.sorts = "created_at desc" if @q.sorts.empty?
     @risks = @q.result
+
+    respond_to do |format|
+      format.html
+      # Mismo alcance que la lista: permisos (policy_scope) y filtros aplicados
+      format.csv { send_export(:csv, "text/csv") }
+      format.xlsx { send_export(:xlsx, Mime[:xlsx].to_s) }
+    end
   end
 
   def show
@@ -107,6 +114,12 @@ class RisksController < ApplicationController
     return unless @risk.saved_change_to_treatment_owner_id?
 
     RiskNotifier.risk_assigned(@risk, @risk.treatment_owner, by: current_user)
+  end
+
+  def send_export(extension, type)
+    export = RiskRegisterExport.new(@risks)
+    data = extension == :csv ? export.to_csv : export.to_xlsx
+    send_data data, filename: export.filename(extension), type: type, disposition: "attachment"
   end
 
   def set_risk

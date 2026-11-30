@@ -55,6 +55,17 @@ alimentado por dos fuentes:
 
 ## Exportación de datos
 
+- **Registro de riesgos** (lista de Riesgos → «Exportar registro»): CSV y Excel
+  (.xlsx) con las 29 columnas del apartado 2.1 del enunciado, en su orden y con
+  sus nombres (Risk ID … Next Review Date), seguidas de Risk Category,
+  Identification Date, Inherent Rationale, Residual Rationale, Risk Acceptance
+  Owner, Target Residual Score, Planned Controls y Threat Scenario. «Existing
+  Controls» y «Control Effectiveness» incluyen solo los controles actualmente
+  implantados (Existente o Implementado); los planificados van en «Planned
+  Controls». Exporta solo los riesgos que puede ver quien exporta, con los
+  filtros aplicados. El Excel tiene la cabecera fijada con filtro y las celdas
+  de nivel coloreadas; el CSV va en UTF-8 con BOM y separado por «;», para
+  abrirse bien en Excel en español.
 - `db/seed_data/*.csv`: catálogo normativo (frameworks, requisitos, crosswalk,
   catálogo unificado de controles) — reconstruible en cualquier momento con
   `rails db:seed`.
