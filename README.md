@@ -87,4 +87,4 @@ explícito del enunciado.
 Ruby on Rails 7.1 + PostgreSQL · Devise (autenticación) · Pundit (autorización
 por rol, con scopes que restringen de verdad el acceso) · PaperTrail
 (auditoría e historial) · Ransack (filtros) · Chart.js vía el bundle de
-Chartkick (radar y matriz) · WickedPDF (informe en PDF) · Tailwind CSS.
+Chartkick / Chart.js (gráfico por categoría del panel) · WickedPDF (informe en PDF) · Tailwind CSS.

@@ -13,8 +13,8 @@ baja/media/alta) y un propietario (`Asset#owner`).
 
 Adicionalmente, cada riesgo se clasifica por **categoría** (`Risk#risk_category`:
 acceso, proveedores, continuidad, datos, resiliencia) — esta clasificación no
-la pide el enunciado explícitamente, pero es la que alimenta el radar del
-dashboard (ver más abajo) y agrupa los riesgos por el tipo de "trabajo" que
+la pide el enunciado explícitamente, pero es la que alimenta el gráfico por
+categoría del panel (ver más abajo) y agrupa los riesgos por el tipo de "trabajo" que
 representan para la organización.
 
 ### Catálogo de vulnerabilidades (NVD)
@@ -173,10 +173,24 @@ contar desde ese momento en lugar de quedar caducadas de golpe. Los usuarios
 de demostración del seed fijan la fecha en el día en que se ejecuta
 `db:seed`, para que no caduquen durante una presentación.
 
-## Agregación para el radar del dashboard
+## Agregación por categoría en el panel
 
-El radar (inerente vs. residual por categoría) agrega por **pior caso**
-(`Risk.group(:risk_category).maximum(:inherent_risk_score)`), no por media: un
-único riesgo crítico aislado en una categoría ya "enciende" esa punta del
-radar, en vez de diluirse entre riesgos bajos de la misma categoría — comunica
-mejor el techo de exposición real a la dirección.
+El panel compara el riesgo **inherente** y el **residual** de cada categoría en
+un gráfico de barras agrupadas (una barra para cada uno, lado a lado), con el
+número de riesgos de la categoría bajo su nombre. Las mismas cifras están en
+una tabla («Ver como tabla»).
+
+- **Peor caso, no media**: cada barra es la puntuación máxima de la categoría
+  (`MAX(inherent_risk_score)`). Un único riesgo crítico aislado ya se ve, en
+  vez de diluirse entre riesgos bajos de la misma categoría; comunica mejor el
+  techo de exposición real a la dirección.
+- **Riesgos sin residual confirmado**: en la barra residual cuentan con su
+  valor inherente (`MAX(COALESCE(residual_risk_score, inherent_risk_score))`),
+  nunca como 0. Contarlos como 0 haría parecer que el riesgo desapareció
+  cuando en realidad todavía no se ha tratado. Debajo del gráfico se indica
+  cuántos riesgos están en esa situación.
+- **Categorías sin riesgos**: no se dibujan (una barra a 0 se leería como
+  «riesgo nulo»); se listan aparte como «Sin riesgos».
+
+Sustituye al radar anterior, que mostraba como 0 tanto los riesgos sin
+residual como las categorías vacías.

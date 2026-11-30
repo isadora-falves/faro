@@ -21,7 +21,7 @@ class DashboardController < ApplicationController
     @iso_coverage = coverage_for("ISO27001")
     @matrix_kind = params[:matriz] == "residual" ? "residual" : "inherent"
     @matrix = build_matrix(@matrix_kind)
-    @radar = build_radar
+    @category_chart = build_category_chart
     @upcoming = Risk.overdue_treatments.or(Risk.upcoming_treatments)
                      .order(:treatment_deadline).limit(6)
   end
@@ -69,18 +69,22 @@ class DashboardController < ApplicationController
     end
   end
 
-  def build_radar
-    inherent = Risk.group(:risk_category).maximum(:inherent_risk_score)
-    residual = Risk.group(:risk_category).maximum(:residual_risk_score)
+  # Peor caso por categoría (ver docs/metodologia-riesgo.md). Un riesgo sin residual
+  # confirmado cuenta en el residual con su valor inherente, nunca como 0.
+  def build_category_chart
+    rows = Risk.group(:risk_category).pluck(
+      :risk_category, Arel.sql("COUNT(*)"), Arel.sql("MAX(inherent_risk_score)"),
+      Arel.sql("MAX(COALESCE(residual_risk_score, inherent_risk_score))"),
+      Arel.sql("COUNT(*) FILTER (WHERE residual_risk_score IS NULL)")
+    ).index_by(&:first)
 
-    inherent_series = {}
-    residual_series = {}
-    Risk.risk_categories.each_key do |category|
-      label = RisksHelper::CATEGORY_LABELS.fetch(category, category)
-      inherent_series[label] = inherent[category] || 0
-      residual_series[label] = residual[category] || 0
+    with_risks, without_risks = Risk.risk_categories.keys.partition { |category| rows.key?(category) }
+    categories = with_risks.map do |category|
+      _, count, inherent, residual, without_residual = rows[category]
+      { label: RisksHelper::CATEGORY_LABELS.fetch(category, category), count: count,
+        inherent: inherent, residual: residual, without_residual: without_residual }
     end
 
-    { "Inherente" => inherent_series, "Residual" => residual_series }
+    { categories: categories, empty: without_risks.map { |c| RisksHelper::CATEGORY_LABELS.fetch(c, c) } }
   end
 end

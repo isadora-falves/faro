@@ -45,29 +45,8 @@
     </div>
   </div>
 
-  <div class="card flex-1 min-w-[380px]">
-    <h2 class="text-sm font-semibold mb-1">Radar: inherente vs. residual</h2>
-    <p class="text-xs text-ink-soft mb-3">Puntuación máxima (peor caso) por categoría de riesgo.</p>
-    <canvas id="radar-chart" height="220"></canvas>
-    <script>
-      (function () {
-        var labels = <%= raw @radar["Inherente"].keys.to_json %>;
-        var inherente = <%= raw @radar["Inherente"].values.to_json %>;
-        var residual = <%= raw @radar["Residual"].values.to_json %>;
-        var ctx = document.getElementById("radar-chart");
-        new Chart(ctx, {
-          type: "radar",
-          data: {
-            labels: labels,
-            datasets: [
-              { label: "Inherente", data: inherente, borderColor: "#5B6472", backgroundColor: "rgba(91,100,114,0.1)" },
-              { label: "Residual", data: residual, borderColor: "#2F5FFF", backgroundColor: "rgba(47,95,255,0.18)" }
-            ]
-          },
-          options: { scales: { r: { min: 0, suggestedMax: 25 } } }
-        });
-      })();
-    </script>
+  <div class="card flex-1 min-w-[min(380px,100%)]" data-category-chart>
+    <%= render "dashboard/category_chart", chart: @category_chart %>
   </div>
 </div>
 
