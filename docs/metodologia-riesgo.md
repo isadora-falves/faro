@@ -191,6 +191,7 @@ lo que se aplican estos controles (Devise, `config/initializers/devise.rb` y
 | Caducidad | La contraseña caduca a los **30 días** de su último cambio (`password_changed_at`). Configurable con la variable de entorno `PASSWORD_EXPIRES_AFTER_DAYS`. |
 | Cambio obligatorio | Con la contraseña caducada, tras iniciar sesión solo se puede definir una nueva, **distinta de la actual**, o cerrar sesión. |
 | Bloqueo | Tras **5 intentos fallidos** la cuenta se bloquea; el cuarto fallo avisa de que queda un intento. Se desbloquea sola a los **15 minutos**. |
+| Inactividad | La sesión caduca a los **30 minutos** sin actividad (configurable con `SESSION_TIMEOUT_MINUTES`) y hay que volver a iniciar sesión. No hay opción «Recordarme», para que la caducidad valga siempre. |
 | Usuarios inactivos | No pueden iniciar sesión, y desactivar a alguien cierra su sesión abierta. |
 
 Al crear la columna `password_changed_at`, las cuentas existentes empiezan a

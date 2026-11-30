@@ -1,8 +1,9 @@
 class User < ApplicationRecord
   # Include default devise modules. Others available are:
-  # :confirmable, :timeoutable, :trackable and :omniauthable
+  # :confirmable, :rememberable, :trackable and :omniauthable
+  # Sin :rememberable: una sesión «recordada» no caducaría por inactividad
   devise :database_authenticatable,
-         :recoverable, :rememberable, :validatable, :lockable
+         :recoverable, :validatable, :lockable, :timeoutable
 
   belongs_to :organization, optional: true
   has_many :notifications, dependent: :delete_all

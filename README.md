@@ -31,7 +31,9 @@ demostración (contraseña `faro1234` para todos):
 Política de contraseñas (detalle en `docs/metodologia-riesgo.md`, §8): mínimo
 8 caracteres; caducan a los 30 días del último cambio (configurable con
 `PASSWORD_EXPIRES_AFTER_DAYS`) y entonces hay que definir una nueva, distinta
-de la actual; tras 5 intentos fallidos la cuenta se bloquea 15 minutos. Las
+de la actual; tras 5 intentos fallidos la cuenta se bloquea 15 minutos; la
+sesión caduca a los 30 minutos sin actividad (configurable con
+`SESSION_TIMEOUT_MINUTES`). Las
 cuentas de demostración no caducan durante 30 días desde el último
 `bin/rails db:seed`.
 
