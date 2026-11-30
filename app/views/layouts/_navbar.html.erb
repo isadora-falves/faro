@@ -16,6 +16,7 @@
   <% nav_items = [["Resumen", root_path], ["Riesgos", risks_path], ["Catálogo", catalogo_path],
                   ["Matriz", risk_matrix_path]] %>
   <% nav_items << ["Auditoría", audit_path] if policy(:audit).index? %>
+  <% nav_items << ["Activos", activos_path] if policy(Asset).index? %>
   <% nav_items << ["Usuarios", users_path] if policy(User).index? %>
   <% nav_items.each do |(label, path)| %>
     <%= link_to label, path,

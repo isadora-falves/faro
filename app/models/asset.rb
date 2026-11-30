@@ -4,7 +4,7 @@ class Asset < ApplicationRecord
   belongs_to :owner, class_name: "User", optional: true
   has_many :risks, dependent: :restrict_with_error
 
-  enum criticality: { low: 0, medium: 1, high: 2 }
+  enum :criticality, { low: 0, medium: 1, high: 2 }, validate: true
 
   validates :name, presence: true
 

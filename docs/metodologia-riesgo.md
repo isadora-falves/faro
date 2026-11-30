@@ -48,6 +48,10 @@ amenazas de texto libre, ese texto pasó a ser el escenario y cada riesgo se
 asoció a la amenaza del catálogo que le corresponde; los que no correspondían
 a ninguna quedaron en «Otra (revisar)».
 
+Los activos se clasifican con el catálogo de tipos de la página **Activos**
+(Gestor de riesgos y Admin), que incluye también «Equipamiento físico»,
+«Dominio/DNS» e «Identidades y cuentas».
+
 ## 2. Escalas de probabilidad e impacto
 
 Escala 1–5 para ambas dimensiones, consistente con el uso más extendido en

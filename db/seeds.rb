@@ -94,7 +94,8 @@ CSV.foreach(Rails.root.join("db/seed_data/control_requirement_links.csv"), heade
 end
 
 puts "== Activos =="
-asset_types = %w[Servicio\ cloud Base\ de\ datos Infraestructura\ de\ pagos Aplicación\ web Proveedor\ externo]
+asset_types = ["Servicio cloud", "Base de datos", "Infraestructura de pagos", "Aplicación web", "Proveedor externo",
+               "Equipamiento físico", "Dominio/DNS", "Identidades y cuentas"]
               .index_with { |name| AssetType.find_or_create_by!(name: name) }
 
 arca_pedidos = Asset.find_or_create_by!(name: "ArcaPedidos (servicio cloud)") do |a|

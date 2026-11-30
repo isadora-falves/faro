@@ -13,6 +13,10 @@ Rails.application.routes.draw do
 
   resources :users
 
+  # «activos» y no «assets»: /assets y asset_path son del pipeline de recursos estáticos
+  resources :assets, path: "activos", as: "activos", only: %i[index new create edit update]
+  resources :asset_types, path: "tipos-de-activo", only: %i[create update destroy]
+
   resources :notifications, only: [], path: "notificaciones" do
     patch :read, on: :member
     patch :read_all, on: :collection
