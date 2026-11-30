@@ -4,6 +4,9 @@
 # de riesgos. Ejecutar con: rails db:seed (puede correrse varias veces).
 require "csv"
 
+# En Auditoría e Historial estas acciones aparecen como «Carga inicial de datos»
+PaperTrail.request.whodunnit = AuditDescription::SEED_WHODUNNIT
+
 puts "== Organización =="
 organization = Organization.find_or_create_by!(name: "ArcaNube — fintech de pagos") do |o|
   o.sector = "Fintech / Medios de pago"

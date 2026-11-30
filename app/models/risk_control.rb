@@ -14,5 +14,5 @@ class RiskControl < ApplicationRecord
   scope :implemented, -> { where(status: statuses[:implemented]) }
   scope :in_place, -> { where(status: IN_PLACE_STATUSES) }
 
-  has_paper_trail
+  has_paper_trail meta: { risk_id: :risk_id }
 end

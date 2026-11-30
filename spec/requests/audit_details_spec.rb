@@ -33,6 +33,6 @@ RSpec.describe "Detalle de los cambios auditados", type: :request do
 
   it "la pestaña Historial muestra qué cambió" do
     get risk_path(risk, tab: "historial")
-    expect(response.body).to include("<strong>title:</strong> &quot;Antes&quot; → &quot;Después&quot;")
+    expect(response.body).to include("cambió el título de «Antes» a «Después»")
   end
 end

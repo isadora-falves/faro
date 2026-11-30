@@ -20,6 +20,11 @@ RSpec.describe "Usuarios de demostración (db/seeds.rb)" do
     expect(demo.select(&:password_expired?)).to be_empty
   end
 
+  it "las versiones que crea quedan como «Carga inicial de datos»" do
+    PaperTrail.request(enabled: true) { run_seeds }
+    expect(PaperTrail::Version.distinct.pluck(:whodunnit)).to eq([AuditDescription::SEED_WHODUNNIT])
+  end
+
   it "la contraseña de demostración sigue siendo faro1234" do
     run_seeds
     expect(User.find_by!(email: "admin@arcanube-demo.test").valid_password?("faro1234")).to be(true)

@@ -14,7 +14,13 @@ class RisksController < ApplicationController
     calculator = RiskCalculator.new(@risk)
     @suggested_residual = calculator.suggested_residual
     @suggested_level = calculator.level_for(*@suggested_residual.values_at(:likelihood, :impact))
-    @history = @risk.versions.reorder(created_at: :desc)
+    lookup = AuditDescription::Lookup.new
+    # Versiones del riesgo y de sus controles (también de los ya desasociados)
+    @history = PaperTrail::Version.where(item_type: "Risk", item_id: @risk.id)
+                                  .or(PaperTrail::Version.where(item_type: "RiskControl", risk_id: @risk.id))
+                                  .reorder(created_at: :desc, id: :desc)
+                                  .map { |version| AuditDescription.new(version, lookup) }
+                                  .reject(&:technical_only?)
 
     respond_to do |format|
       format.html

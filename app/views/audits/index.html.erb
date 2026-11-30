@@ -14,10 +14,11 @@
       </tr>
     </thead>
     <tbody>
-      <% @versions.each do |version| %>
-        <tr class="border-b border-border last:border-0">
+      <% @entries.each do |entry| %>
+        <% version = entry.version %>
+        <tr class="border-b border-border last:border-0 align-top" data-audit-entry>
           <td class="py-3 px-4 whitespace-nowrap"><%= version.created_at.strftime("%d/%m/%Y %H:%M") %></td>
-          <td class="py-3 px-4"><%= User.find_by(id: version.whodunnit)&.name || "Sistema" %></td>
+          <td class="py-3 px-4"><%= entry.actor %></td>
           <td class="py-3 px-4"><%= paper_trail_event_label(version.event) %></td>
           <td class="py-3 px-4">
             <%= audited_item_type_label(version.item_type) %>
@@ -25,16 +26,10 @@
               <%= link_to risk.risk_code, risk %>
             <% end %>
           </td>
-          <td class="py-3 px-4 text-ink-soft">
-            <% if version.object_changes.present? %>
-              <% version.changeset.except("updated_at").each do |field, (from, to)| %>
-                <div><%= field %>: <%= from.inspect %> → <%= to.inspect %></div>
-              <% end %>
-            <% end %>
-          </td>
+          <td class="py-3 px-4"><%= render "audits/detail", description: entry %></td>
         </tr>
       <% end %>
-      <% if @versions.empty? %>
+      <% if @entries.empty? %>
         <tr><td colspan="5" class="py-6 px-4 text-center text-ink-soft">Todavía no hay historial.</td></tr>
       <% end %>
     </tbody>

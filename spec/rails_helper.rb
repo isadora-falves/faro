@@ -70,4 +70,7 @@ RSpec.configure do |config|
 
   config.include FactoryBot::Syntax::Methods
   config.include Devise::Test::IntegrationHelpers, type: :request
+
+  # db/seeds.rb fija el autor de PaperTrail para todo el proceso; que no pase a otros tests
+  config.after { PaperTrail.request.whodunnit = nil }
 end
