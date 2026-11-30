@@ -19,7 +19,7 @@ RSpec.describe "Notificaciones de riesgos", type: :request do
   def create_risk_as(user)
     sign_in user
     post risks_path, params: { risk: {
-      title: "Nuevo", asset_id: asset.id, risk_category: "acceso", risk_owner_id: owner.id, threat: "t",
+      title: "Nuevo", asset_id: asset.id, risk_category: "acceso", risk_owner_id: owner.id, threat_id: test_threat.id,
       vulnerability_id: vulnerability.id, description: "d", inherent_likelihood: 3, inherent_impact: 3
     } }
     Risk.find_by!(title: "Nuevo")

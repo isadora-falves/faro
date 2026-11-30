@@ -117,7 +117,7 @@ class RiskPolicy < ApplicationPolicy
 
   def full_attributes
     %i[
-      asset_id risk_category threat vulnerability_id title description risk_owner_id
+      asset_id risk_category threat_id threat_scenario vulnerability_id title description risk_owner_id
       inherent_likelihood inherent_impact inherent_rationale
       residual_likelihood residual_impact residual_rationale
       risk_treatment_strategy treatment_actions treatment_owner_id treatment_deadline

@@ -10,7 +10,7 @@ RSpec.describe "Pestaña Evaluación residual", type: :request do
                  organization: organization)
   end
   let(:risk) do
-    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "R", threat: "t",
+    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "R", threat: test_threat,
                  vulnerability: vulnerability, description: "d", risk_owner: manager,
                  inherent_likelihood: 4, inherent_impact: 5)
   end

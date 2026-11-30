@@ -14,7 +14,7 @@ RSpec.describe "Detalle legible en Auditoría e Historial", type: :request do
 
   let!(:risk) do
     PaperTrail.request(whodunnit: marta.id.to_s) do
-      Risk.create!(organization: organization, asset: asset, risk_category: :datos, title: "Fuga", threat: "t",
+      Risk.create!(organization: organization, asset: asset, risk_category: :datos, title: "Fuga", threat: test_threat,
                    vulnerability: vulnerability, description: "d", risk_owner: marta,
                    inherent_likelihood: 2, inherent_impact: 3).tap(&:touch)
     end
@@ -51,7 +51,7 @@ RSpec.describe "Detalle legible en Auditoría e Historial", type: :request do
   describe "el Historial incluye los controles del riesgo" do
     let(:control) { UnifiedControl.create!(code: "C-01", title: "c", description: "d", control_type: :preventive) }
     let(:other_risk) do
-      Risk.create!(organization: organization, asset: asset, risk_category: :datos, title: "Otro", threat: "t",
+      Risk.create!(organization: organization, asset: asset, risk_category: :datos, title: "Otro", threat: test_threat,
                    vulnerability: vulnerability, description: "d", risk_owner: marta,
                    inherent_likelihood: 2, inherent_impact: 2)
     end

@@ -47,4 +47,18 @@ RSpec.describe "Riesgos de demostración (db/seeds.rb)" do
         .to eq(reachable.values_at(:likelihood, :impact)), "#{risk.title}: #{risk.treatment_actions}"
     end
   end
+
+  it "cada riesgo tiene una amenaza del catálogo y conserva su escenario" do
+    expected = {
+      "Caída del proveedor cloud de pagos" => "Caída de proveedor TIC",
+      "Phishing dirigido a soporte" => "Phishing e ingeniería social",
+      "Fallo no detectado en copia de seguridad" => "Pérdida o corrupción de información"
+    }
+    expected.each do |title, threat|
+      risk = Risk.find_by!(title: title)
+      expect(risk.threat.name).to eq(threat)
+      expect(risk.threat_scenario).to be_present
+    end
+    expect(Risk.joins(:threat).where(threats: { name: "Otra (revisar)" })).to be_empty
+  end
 end

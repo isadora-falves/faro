@@ -12,7 +12,7 @@ RSpec.describe "Gráfico por categoría del panel", type: :request do
 
   def make_risk(category, inherent, residual = nil)
     Risk.create!(organization: organization, asset: asset, risk_category: category, title: "R#{rand(1e6)}",
-                 threat: "t", vulnerability: vulnerability, description: "d", risk_owner: manager,
+                 threat: test_threat, vulnerability: vulnerability, description: "d", risk_owner: manager,
                  inherent_likelihood: inherent[0], inherent_impact: inherent[1],
                  residual_likelihood: residual&.first, residual_impact: residual&.last)
   end

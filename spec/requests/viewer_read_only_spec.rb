@@ -13,7 +13,7 @@ RSpec.describe "Consulta: ficha del riesgo en solo lectura", type: :request do
   end
 
   let(:risk) do
-    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "Original", threat: "t",
+    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "Original", threat: test_threat,
                  vulnerability: vulnerability, description: "d", risk_owner: make(:risk_manager),
                  inherent_likelihood: 3, inherent_impact: 3)
   end

@@ -17,7 +17,7 @@ RSpec.describe "Segregación de funciones en la validación", type: :request do
 
   def pending_risk(risk_owner: manager, treatment_owner: nil)
     Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "R#{rand(1e6)}",
-                 threat: "t", vulnerability: vulnerability, description: "d", risk_owner: risk_owner,
+                 threat: test_threat, vulnerability: vulnerability, description: "d", risk_owner: risk_owner,
                  treatment_owner: treatment_owner, inherent_likelihood: 3, inherent_impact: 3,
                  status: :pending_validation, validation_status: :pending)
   end

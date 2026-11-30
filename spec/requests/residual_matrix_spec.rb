@@ -12,7 +12,7 @@ RSpec.describe "Matriz de riesgo residual", type: :request do
 
   def make_risk(title, residual: nil)
     likelihood, impact = residual
-    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: title, threat: "t",
+    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: title, threat: test_threat,
                  vulnerability: vulnerability, description: "d", risk_owner: manager,
                  inherent_likelihood: 4, inherent_impact: 5,
                  residual_likelihood: likelihood, residual_impact: impact)

@@ -10,7 +10,7 @@ RSpec.describe "Detalle de los cambios auditados", type: :request do
                  organization: organization)
   end
   let(:risk) do
-    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "Antes", threat: "t",
+    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "Antes", threat: test_threat,
                  vulnerability: vulnerability, description: "d", risk_owner: admin,
                  inherent_likelihood: 3, inherent_impact: 3)
   end

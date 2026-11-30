@@ -13,7 +13,7 @@ RSpec.describe "Acceso a la auditoría", type: :request do
 
   let(:owner) { make(:treatment_owner) }
   let!(:risk) do
-    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "R", threat: "t",
+    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "R", threat: test_threat,
                  vulnerability: vulnerability, description: "d", risk_owner: owner, treatment_owner: owner,
                  inherent_likelihood: 3, inherent_impact: 3, validation_status: :pending)
   end

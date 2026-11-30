@@ -2,6 +2,7 @@ class Risk < ApplicationRecord
   belongs_to :organization
   belongs_to :asset
   belongs_to :vulnerability
+  belongs_to :threat
   belongs_to :risk_owner, class_name: "User"
   belongs_to :treatment_owner, class_name: "User", optional: true
   belongs_to :acceptance_owner, class_name: "User", optional: true
@@ -31,7 +32,7 @@ class Risk < ApplicationRecord
   REVIEW_INTERVALS = { "critical" => 1.month, "high" => 3.months, "medium" => 6.months, "low" => 12.months }.freeze
 
   validates :risk_code, presence: true, uniqueness: true
-  validates :title, :description, :threat, presence: true
+  validates :title, :description, presence: true
   validates :inherent_likelihood, :inherent_impact,
             inclusion: { in: 1..5 }, presence: true
   validates :residual_likelihood, :residual_impact,

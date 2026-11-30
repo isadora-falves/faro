@@ -174,6 +174,9 @@ vuln_sin_pruebas_restauracion = seed_internal_vuln(
   "silenciosa solo se detectaría al intentar recuperar datos tras un incidente real.", :medium
 )
 
+puts "== Catálogo de amenazas (MAGERIT v3 / ISO 27005, por verificar) =="
+Threat.load_catalog!
+
 puts "== Riesgos de demostración =="
 
 # Crea o actualiza: volver a ejecutar db:seed deja los controles como están aquí
@@ -192,7 +195,8 @@ end
 r1 = upsert_risk(
   title: "Caída del proveedor cloud de pagos",
   organization: organization, asset: arca_pedidos, risk_category: :proveedores,
-  threat: "Interrupción prolongada del proveedor de infraestructura cloud",
+  threat: Threat.find_by!(name: "Caída de proveedor TIC"),
+  threat_scenario: "Interrupción prolongada del proveedor de infraestructura cloud",
   vulnerability: vuln_sin_redundancia,
   description: "Una caída prolongada del proveedor cloud impide procesar pagos de los 4.000 comercios, con " \
                "impacto directo en ingresos y en las obligaciones de continuidad operativa exigidas por DORA.",
@@ -223,7 +227,8 @@ r1.update!(residual_likelihood: 4, residual_impact: 3,
 r2 = upsert_risk(
   title: "Acceso residual de ex-empleado",
   organization: organization, asset: clientes_db, risk_category: :acceso,
-  threat: "Cuenta de ex-empleado con acceso no revocado",
+  threat: Threat.find_by!(name: "Acceso no autorizado"),
+  threat_scenario: "Cuenta de ex-empleado con acceso no revocado",
   vulnerability: vuln_baja_sin_revision,
   description: "Un ex-empleado del equipo de soporte mantiene acceso a la base de datos de clientes semanas " \
                "después de su salida, permitiendo una fuga o manipulación de datos personales.",
@@ -243,7 +248,8 @@ seed_control(r2, "C-01", status: :implemented, effectiveness: :high)
 r3 = upsert_risk(
   title: "Phishing dirigido a soporte",
   organization: organization, asset: soporte_app, risk_category: :acceso,
-  threat: "Campaña de phishing dirigida a agentes de soporte",
+  threat: Threat.find_by!(name: "Phishing e ingeniería social"),
+  threat_scenario: "Campaña de phishing dirigida a agentes de soporte",
   vulnerability: vuln_sin_mfa,
   description: "Un correo de phishing dirigido al equipo de soporte podría comprometer credenciales y dar acceso " \
                "no autorizado al panel de gestión de incidencias de comercios.",
@@ -258,7 +264,8 @@ r3 = upsert_risk(
 r4 = upsert_risk(
   title: "Fuga de datos de clientes",
   organization: organization, asset: clientes_db, risk_category: :datos,
-  threat: "Acceso no autorizado a datos de pedidos",
+  threat: Threat.find_by!(name: "Acceso no autorizado"),
+  threat_scenario: "Acceso no autorizado a datos de pedidos",
   vulnerability: vuln_logs_sin_revision,
   description: "Acceso no autorizado detectado en los logs de la base de datos de clientes; riesgo de exposición " \
                "de contactos, direcciones e historial de pedidos.",
@@ -288,7 +295,8 @@ seed_control(r4, "C-01", status: :implemented, effectiveness: :medium)
 r5 = upsert_risk(
   title: "Fallo no detectado en copia de seguridad",
   organization: organization, asset: proveedor_pagos, risk_category: :continuidad,
-  threat: "Corrupción silenciosa de copias de seguridad",
+  threat: Threat.find_by!(name: "Pérdida o corrupción de información"),
+  threat_scenario: "Corrupción silenciosa de copias de seguridad",
   vulnerability: vuln_sin_pruebas_restauracion,
   description: "Las copias de seguridad del proveedor de pagos podrían estar corruptas sin que nadie lo detecte " \
                "hasta el momento de una restauración real, comprometiendo la recuperación ante un incidente.",
@@ -311,7 +319,8 @@ seed_control(r5, "C-12", status: :planned, effectiveness: :high) # efectividad e
 r6 = upsert_risk(
   title: "Inyección SQL en el módulo de autenticación de la base de datos",
   organization: organization, asset: clientes_db, risk_category: :datos,
-  threat: "Explotación de una vulnerabilidad conocida de inyección SQL para eludir la autenticación",
+  threat: Threat.find_by!(name: "Explotación de vulnerabilidades de software"),
+  threat_scenario: "Explotación de una vulnerabilidad conocida de inyección SQL para eludir la autenticación",
   vulnerability: Vulnerability.find_by!(cve_id: "CVE-2001-1379"),
   description: "El motor PostgreSQL que da soporte a la base de datos de clientes podría verse afectado por " \
                "vulnerabilidades de inyección SQL conocidas en módulos de autenticación si no se mantiene " \

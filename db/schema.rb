@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_30_004132) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_30_005213) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -131,7 +131,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_004132) do
     t.bigint "asset_id", null: false
     t.string "risk_code", null: false
     t.integer "risk_category", null: false
-    t.text "threat", null: false
+    t.text "threat_scenario"
     t.string "title", null: false
     t.text "description", null: false
     t.bigint "risk_owner_id", null: false
@@ -165,6 +165,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_004132) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "vulnerability_id", null: false
+    t.bigint "threat_id", null: false
     t.index ["acceptance_owner_id"], name: "index_risks_on_acceptance_owner_id"
     t.index ["asset_id"], name: "index_risks_on_asset_id"
     t.index ["created_by_id"], name: "index_risks_on_created_by_id"
@@ -173,10 +174,21 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_004132) do
     t.index ["risk_code"], name: "index_risks_on_risk_code", unique: true
     t.index ["risk_owner_id"], name: "index_risks_on_risk_owner_id"
     t.index ["status"], name: "index_risks_on_status"
+    t.index ["threat_id"], name: "index_risks_on_threat_id"
     t.index ["treatment_owner_id"], name: "index_risks_on_treatment_owner_id"
     t.index ["updated_by_id"], name: "index_risks_on_updated_by_id"
     t.index ["validated_by_id"], name: "index_risks_on_validated_by_id"
     t.index ["vulnerability_id"], name: "index_risks_on_vulnerability_id"
+  end
+
+  create_table "threats", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "origin", null: false
+    t.string "reference"
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_threats_on_name", unique: true
   end
 
   create_table "unified_controls", force: :cascade do |t|
@@ -255,6 +267,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_004132) do
   add_foreign_key "risk_methodology_params", "organizations"
   add_foreign_key "risks", "assets"
   add_foreign_key "risks", "organizations"
+  add_foreign_key "risks", "threats"
   add_foreign_key "risks", "users", column: "acceptance_owner_id"
   add_foreign_key "risks", "users", column: "created_by_id"
   add_foreign_key "risks", "users", column: "risk_owner_id"

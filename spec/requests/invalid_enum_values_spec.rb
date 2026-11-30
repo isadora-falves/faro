@@ -14,7 +14,7 @@ RSpec.describe "Valores de enum inválidos", type: :request do
 
   let(:manager) { make(:risk_manager) }
   let(:risk) do
-    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "R", threat: "t",
+    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "R", threat: test_threat,
                  vulnerability: vulnerability, description: "d", risk_owner: manager,
                  inherent_likelihood: 3, inherent_impact: 3, risk_treatment_strategy: :mitigate)
   end

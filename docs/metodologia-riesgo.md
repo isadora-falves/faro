@@ -31,6 +31,23 @@ describa la misma vulnerabilidad con palabras distintas. El catálogo combina:
   revisión de accesos, pruebas de restauración) — igual de reales en un
   registro de riesgos, solo que no tienen un identificador público.
 
+### Catálogo de amenazas (MAGERIT v3 / ISO 27005)
+
+La amenaza de cada riesgo también se elige de un catálogo cerrado (`Threat`,
+cargado de `db/seed_data/threats.csv`), agrupado por origen como en MAGERIT:
+desastres naturales, de origen industrial, errores y fallos no intencionados y
+ataques intencionados. Incluye, entre otras, secuestro de dominio/DNS, robo de
+credenciales/cuentas, phishing e ingeniería social, ransomware, caída de
+proveedor TIC, error humano, acceso no autorizado y fuga de datos. Cada entrada
+lleva su referencia (p. ej. MAGERIT v3 [A.30]), **marcada para verificar**
+contra el texto oficial, como el resto del contenido normativo.
+
+El detalle concreto se recoge aparte en «Escenario de la amenaza» (opcional),
+p. ej. «Campaña de phishing dirigida a agentes de soporte». Al migrar las
+amenazas de texto libre, ese texto pasó a ser el escenario y cada riesgo se
+asoció a la amenaza del catálogo que le corresponde; los que no correspondían
+a ninguna quedaron en «Otra (revisar)».
+
 ## 2. Escalas de probabilidad e impacto
 
 Escala 1–5 para ambas dimensiones, consistente con el uso más extendido en

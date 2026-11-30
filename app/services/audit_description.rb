@@ -27,6 +27,7 @@ class AuditDescription
     def user(id) = find(User, id, &:name)
     def asset(id) = find(Asset, id, &:name)
     def vulnerability(id) = find(Vulnerability, id, &:select_label)
+    def threat(id) = find(Threat, id, &:name)
     def control(id) = find(UnifiedControl, id, &:code)
     def risk(id) = find(Risk, id, &:risk_code)
 
@@ -78,7 +79,8 @@ class AuditDescription
 
   FIELD_LABELS = {
     "title" => "el título", "asset_id" => "el activo", "risk_category" => "la categoría",
-    "risk_owner_id" => "el responsable del riesgo", "threat" => "la amenaza",
+    "risk_owner_id" => "el responsable del riesgo", "threat" => "la amenaza", "threat_id" => "la amenaza",
+    "threat_scenario" => "el escenario de la amenaza",
     "vulnerability_id" => "la vulnerabilidad", "description" => "la descripción",
     "inherent_rationale" => "la justificación del riesgo inherente",
     "residual_rationale" => "la justificación del riesgo residual", "status" => "el estado",
@@ -269,6 +271,7 @@ class AuditDescription
     return user(value) || "usuario ##{value}" if USER_FIELDS.include?(field)
     return "«#{@lookup.asset(value) || "##{value}"}»" if field == "asset_id"
     return "«#{@lookup.vulnerability(value) || "##{value}"}»" if field == "vulnerability_id"
+    return "«#{@lookup.threat(value) || "##{value}"}»" if field == "threat_id"
     return enum_label(field, value) if enum_labels.key?(field)
     return date(value) if value.is_a?(Date) || value.is_a?(Time)
     return "«#{value}»" if value.is_a?(String)

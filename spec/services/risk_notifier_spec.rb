@@ -20,7 +20,7 @@ RSpec.describe RiskNotifier do
   let(:owner) { make(:treatment_owner, "responsable") }
 
   def build_risk(risk_owner: owner, treatment_owner: nil)
-    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "R", threat: "t",
+    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "R", threat: test_threat,
                  vulnerability: vulnerability, description: "d", risk_owner: risk_owner,
                  treatment_owner: treatment_owner, inherent_likelihood: 3, inherent_impact: 3)
   end

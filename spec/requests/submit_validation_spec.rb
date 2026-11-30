@@ -13,7 +13,7 @@ RSpec.describe "Enviar a validación", type: :request do
   let(:manager) { make(:risk_manager) }
   let(:owner) { make(:treatment_owner) }
   let(:risk) do
-    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "R", threat: "t",
+    Risk.create!(organization: organization, asset: asset, risk_category: :acceso, title: "R", threat: test_threat,
                  vulnerability: vulnerability, description: "d", risk_owner: manager, treatment_owner: owner,
                  inherent_likelihood: 3, inherent_impact: 3)
   end

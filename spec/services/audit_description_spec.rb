@@ -24,7 +24,7 @@ RSpec.describe AuditDescription do
   let!(:risk) do
     as(marta) do
       Risk.create!(organization: organization, asset: asset, risk_category: :proveedores, title: "Bicho papão chegando",
-                   threat: "t", vulnerability: vulnerability, description: "d", risk_owner: diego,
+                   threat: test_threat, vulnerability: vulnerability, description: "d", risk_owner: diego,
                    inherent_likelihood: 3, inherent_impact: 4)
     end
   end
