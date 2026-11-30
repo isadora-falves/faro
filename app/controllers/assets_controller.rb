@@ -5,7 +5,7 @@ class AssetsController < ApplicationController
     authorize Asset
     @assets = Asset.where(organization: current_user.organization)
                    .includes(:asset_type, :owner).order(:name)
-    @risk_counts = Risk.where(asset: @assets).group(:asset_id).count
+    @risk_counts = Risk.unarchived.where(asset: @assets).group(:asset_id).count
     @asset_types = AssetType.order(:name)
     @type_counts = Asset.group(:asset_type_id).count
   end

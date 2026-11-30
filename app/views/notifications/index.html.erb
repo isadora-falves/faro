@@ -27,7 +27,7 @@
         <tr class="border-b border-border last:border-0 <%= 'font-semibold' unless notification.read? %>"
             data-notification-row="<%= notification.id %>">
           <td class="py-3 px-4 whitespace-nowrap"><%= notification.created_at.strftime("%d/%m/%Y %H:%M") %></td>
-          <td class="py-3 px-4"><%= notification.risk.risk_code %> · <%= notification.risk.title %></td>
+          <td class="py-3 px-4"><%= notification.risk.risk_code %> · <%= notification.risk.title %><%= " (archivado)" if notification.risk.archived? %></td>
           <td class="py-3 px-4"><%= notification.message %></td>
           <td class="py-3 px-4 font-normal <%= notification.read? ? 'text-ink-soft' : 'text-accent-ink' %>">
             <%= notification.read? ? "Vista" : "Nueva" %>

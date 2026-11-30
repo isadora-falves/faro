@@ -1,7 +1,8 @@
 <% notifications = Risk.notifications_for(current_user) %>
 <%# Guardadas: las 20 más recientes de riesgos que el usuario puede abrir hoy %>
-<% stored = visible_notifications.includes(:risk).recent_first.limit(20).to_a %>
-<% unread_count = visible_notifications.unread.count %>
+<% in_bell = visible_notifications.where(risk_id: Risk.unarchived.select(:id)) # sin riesgos archivados %>
+<% stored = in_bell.includes(:risk).recent_first.limit(20).to_a %>
+<% unread_count = in_bell.unread.count %>
 <% badge_count = notifications.size + unread_count %>
 <nav class="max-w-6xl mx-auto mt-6 px-6 flex items-center gap-7 flex-wrap bg-surface border border-border rounded-xl shadow-sm px-5 py-3.5">
   <span class="flex items-center gap-2 font-bold text-lg font-display text-ink">

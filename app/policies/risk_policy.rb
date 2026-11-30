@@ -18,6 +18,7 @@ class RiskPolicy < ApplicationPolicy
   TREATMENT_OWNER_ATTRIBUTES = %i[risk_treatment_strategy treatment_actions treatment_deadline acceptance_owner_id status].freeze
 
   LOCKED_NOTICE = "En validación: para modificarlo, el validador debe rechazarlo".freeze
+  ARCHIVED_NOTICE = "Riesgo archivado: desarchívalo para modificarlo.".freeze
 
   def index?
     true
@@ -32,6 +33,7 @@ class RiskPolicy < ApplicationPolicy
   end
 
   def update?
+    return false if record.archived? # solo lectura hasta desarchivarlo
     return true if management?
     return true if owner_editor? || treatment_editor? # en validación, solo lectura (permitted_attributes)
     return true if user.validator? && record.pending? && independent?
@@ -45,13 +47,15 @@ class RiskPolicy < ApplicationPolicy
     !management? && (owner_editor? || treatment_editor?) && in_validation?
   end
 
-  def destroy?
-    management?
-  end
+  # Los riesgos no se eliminan: se archivan (Gestor de riesgos y Admin)
+  def archive? = management? && !record.archived?
+  def unarchive? = management? && record.archived?
 
   # Ação específica: aprovar/rejeitar a validação de um tratamento.
   # Só o papel validator (ou admin, como exceção de superusuário) pode.
   def validate?
+    return false if record.archived?
+
     (user.admin? || (user.validator? && record.pending?)) && independent?
   end
 
@@ -64,12 +68,13 @@ class RiskPolicy < ApplicationPolicy
   # Enviar a validación: gestión o el responsable de tratamiento del riesgo,
   # solo si aún no se ha enviado o si fue rechazado.
   def submit_validation?
-    (management? || owner_editor? || treatment_editor?) && (record.not_submitted? || record.rejected?)
+    !record.archived? && (management? || owner_editor? || treatment_editor?) && (record.not_submitted? || record.rejected?)
   end
 
   # Valores de status que este usuario puede asignar a mano a este riesgo.
   # «Validado» nunca: solo lo pone la decisión de validación, con su firma.
   def assignable_statuses
+    return [] if record.archived?
     return Risk.statuses.keys - %w[validated] if management?
     return [] if locked_by_validation? || !(owner_editor? || treatment_editor?)
 
@@ -81,6 +86,7 @@ class RiskPolicy < ApplicationPolicy
   # "Validación" é exclusiva de validator (admin tem acesso como exceção de
   # superusuário; risk_manager NÃO edita validação, só o resto do formulário).
   def permitted_attributes
+    return [] if record.archived?
     return full_attributes if user.admin? && independent?
     return full_attributes - validation_attributes if user.admin?
     return full_attributes - validation_attributes if user.risk_manager?

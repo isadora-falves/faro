@@ -1,6 +1,10 @@
 class RiskControlsController < ApplicationController
   def update
     @risk = policy_scope(Risk).find(params[:risk_id])
+    if @risk.archived?
+      redirect_to risk_path(@risk, tab: "controles"), alert: RiskPolicy::ARCHIVED_NOTICE
+      return
+    end
     authorize @risk, :update?
 
     if policy(@risk).locked_by_validation?

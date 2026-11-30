@@ -9,6 +9,7 @@ class Risk < ApplicationRecord
   belongs_to :validated_by, class_name: "User", optional: true
   belongs_to :created_by, class_name: "User", optional: true
   belongs_to :updated_by, class_name: "User", optional: true
+  belongs_to :archived_by, class_name: "User", optional: true
 
   has_many :risk_controls, dependent: :destroy
   has_many :unified_controls, through: :risk_controls
@@ -43,12 +44,17 @@ class Risk < ApplicationRecord
   validates :target_residual_likelihood, :target_residual_impact,
             inclusion: { in: 1..5 }, allow_nil: true
   validate :evidence_required_for_decision
+  validates :archive_reason, presence: true, if: :archived?
 
   before_validation :generate_risk_code, on: :create
   before_save :calculate_risk_levels
   before_save :schedule_review_on_evaluation
 
   has_paper_trail
+
+  # Archivados: fuera de lista, panel, matriz y avisos, pero conservados
+  scope :unarchived, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil) }
 
   # Riesgos de los que el usuario no es responsable (segregación de funciones)
   scope :not_involving, lambda { |user|
@@ -79,13 +85,13 @@ class Risk < ApplicationRecord
     items = []
 
     if user.validator? || user.admin?
-      where(validation_status: :pending).not_involving(user).find_each do |risk|
+      unarchived.where(validation_status: :pending).not_involving(user).find_each do |risk|
         items << { risk: risk, message: "pendiente de tu validación" }
       end
     end
 
     if user.treatment_owner? || user.admin? || user.risk_manager?
-      scope = user.treatment_owner? ? where(treatment_owner_id: user.id) : all
+      scope = user.treatment_owner? ? unarchived.where(treatment_owner_id: user.id) : unarchived
       scope.overdue_treatments.find_each do |risk|
         items << { risk: risk, message: "tratamiento vencido" }
       end
@@ -109,6 +115,16 @@ class Risk < ApplicationRecord
       self.validated_by = nil
       self.validated_at = nil
     end
+  end
+
+  def archived? = archived_at.present?
+
+  def archive(user, reason)
+    update(archived_at: Time.current, archived_by: user, archive_reason: reason.to_s.strip.presence, updated_by: user)
+  end
+
+  def unarchive(user)
+    update(archived_at: nil, archived_by: nil, archive_reason: nil, updated_by: user)
   end
 
   # Recalcula última y próxima revisión con la evaluación actual (lo usa db:seed

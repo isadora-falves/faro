@@ -1,8 +1,13 @@
 class RisksController < ApplicationController
-  before_action :set_risk, only: %i[show update destroy submit_validation]
+  before_action :set_risk, only: %i[show update submit_validation archive unarchive]
 
   def index
-    @q = policy_scope(Risk).includes(:asset, :risk_owner, :treatment_owner).ransack(params[:q])
+    # «Archivados» muestra (y exporta) solo los archivados; si no, solo los activos
+    @archived_view = params[:archivados] == "1"
+    base = policy_scope(Risk)
+    @archived_count = base.archived.count
+    @q = (@archived_view ? base.archived : base.unarchived)
+         .includes(:asset, :risk_owner, :treatment_owner, :archived_by).ransack(params[:q])
     @q.sorts = "created_at desc" if @q.sorts.empty?
     @risks = @q.result
 
@@ -61,6 +66,11 @@ class RisksController < ApplicationController
   end
 
   def update
+    if @risk.archived?
+      redirect_to risk_path(@risk, tab: params[:tab]), alert: RiskPolicy::ARCHIVED_NOTICE
+      return
+    end
+
     authorize @risk
     @risk.updated_by = current_user
 
@@ -105,10 +115,19 @@ class RisksController < ApplicationController
     end
   end
 
-  def destroy
+  def archive
     authorize @risk
-    @risk.destroy
-    redirect_to risks_path, notice: "Riesgo eliminado."
+    if @risk.archive(current_user, params[:archive_reason])
+      redirect_to @risk, notice: "Riesgo archivado."
+    else
+      redirect_to @risk, alert: "Indica el motivo para archivar el riesgo."
+    end
+  end
+
+  def unarchive
+    authorize @risk
+    @risk.unarchive(current_user)
+    redirect_to @risk, notice: "Riesgo desarchivado."
   end
 
   private

@@ -2,7 +2,12 @@ Rails.application.routes.draw do
   devise_for :users
   resource :password_expiration, only: %i[edit update], path: "contrasena-caducada"
 
-  resources :risks do
+  # Sin destroy: los riesgos se archivan
+  resources :risks, except: :destroy do
+    member do
+      patch :archive
+      patch :unarchive
+    end
     patch :submit_validation, on: :member
     resource :controles, only: [:update], controller: "risk_controls"
   end

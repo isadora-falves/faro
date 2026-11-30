@@ -182,6 +182,13 @@ objetivo se recoge en las acciones de tratamiento (`treatment_actions`).
   validación**, el riesgo queda en solo lectura para el responsable del riesgo y
   el de tratamiento: para modificarlo, el validador debe rechazarlo. Gestor de
   riesgos y Admin pueden seguir editándolo.
+- **Archivo**: los riesgos **no se eliminan**. El Gestor de riesgos o el Admin
+  los archivan con un motivo obligatorio (se registra quién y cuándo) y pueden
+  desarchivarlos. Un riesgo archivado sale de la lista, el panel, la matriz y
+  las notificaciones, pero se conserva con sus controles, notificaciones e
+  historial: sigue accesible por enlace en solo lectura, se consulta con el
+  filtro «Archivados» (que también lo incluye en la exportación) y el archivo
+  queda en la Auditoría y el Historial.
 - **Seguimiento**: los tratamientos con `treatment_deadline` vencido sin
   validación se calculan vía el scope `Risk.overdue_treatments` (no una
   columna booleana que quedaría desactualizada) y alimentan tanto el

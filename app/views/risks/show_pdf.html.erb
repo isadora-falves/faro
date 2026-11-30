@@ -6,6 +6,9 @@
 </p>
 
 <h2>Descripción</h2>
+<% if @risk.archived? %>
+<p><strong>Archivado</strong> el <%= @risk.archived_at.strftime("%d/%m/%Y") %> por <%= @risk.archived_by&.name %>. Motivo: <%= @risk.archive_reason %></p>
+<% end %>
 <p><strong>Amenaza:</strong> <%= @risk.threat.name %><% if @risk.threat_scenario.present? %> — <%= @risk.threat_scenario %><% end %></p>
 <p><strong>Vulnerabilidad:</strong> <%= @risk.vulnerability.select_label %> — <%= @risk.vulnerability.description %></p>
 <p><%= @risk.description %></p>

@@ -63,6 +63,7 @@ class AuditDescription
   ].freeze
   VALIDATION_FIELDS = %w[validation_status validation_evidence validated_by_id validated_at].freeze
   INHERENT_FIELDS = %w[inherent_likelihood inherent_impact].freeze
+  ARCHIVE_FIELDS = %w[archived_at archived_by_id archive_reason].freeze
   RESIDUAL_FIELDS = %w[residual_likelihood residual_impact].freeze
 
   ENUM_LABELS = {
@@ -160,6 +161,8 @@ class AuditDescription
     absorbed += %w[last_review_date next_review_date] if evaluated
 
     phrases = []
+    phrases << archive_phrase if changed.include?("archived_at")
+    absorbed += ARCHIVE_FIELDS
     phrases << validation_phrase if changed.intersect?(VALIDATION_FIELDS)
     phrases << treatment_phrase if changed.intersect?(TREATMENT_FIELDS)
     phrases << inherent_phrase if changed.intersect?(INHERENT_FIELDS)
@@ -169,6 +172,14 @@ class AuditDescription
     end
     (changed - absorbed).each { |field| phrases << field_phrase(field) }
     phrases.compact
+  end
+
+  # «archivó el riesgo R-008: motivo «…»» / «desarchivó el riesgo R-008»
+  def archive_phrase
+    code = @after["risk_code"]
+    return ["desarchivó el riesgo #{code}"] if @after["archived_at"].nil?
+
+    ["archivó el riesgo #{code}: motivo ", long(@after["archive_reason"])]
   end
 
   def validation_step?

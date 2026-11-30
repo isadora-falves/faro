@@ -16,6 +16,7 @@ class RiskNotifier
   end
 
   def self.notify(user, risk, kind, by)
+    return if risk.archived?
     return if user == by || !user.active?
     return unless RiskPolicy.new(user, risk).show? # nadie recibe un enlace que no puede abrir
     return if Notification.unread.exists?(user: user, risk: risk, kind: kind)

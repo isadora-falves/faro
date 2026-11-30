@@ -9,7 +9,16 @@
   </div>
 </div>
 
+<nav class="flex gap-1 mb-4 text-sm" aria-label="Riesgos activos o archivados">
+  <% filters = request.query_parameters.except("archivados", "page") %>
+  <%= link_to "Activos", risks_path(filters),
+        class: "px-3 py-1.5 rounded-md #{@archived_view ? 'text-ink-soft' : 'bg-accent-soft text-accent-ink font-semibold'}" %>
+  <%= link_to "Archivados (#{@archived_count})", risks_path(filters.merge(archivados: 1)),
+        class: "px-3 py-1.5 rounded-md #{@archived_view ? 'bg-accent-soft text-accent-ink font-semibold' : 'text-ink-soft'}" %>
+</nav>
+
 <%= search_form_for @q, url: risks_path, html: { class: "flex gap-3 flex-wrap mb-5 items-end" } do |f| %>
+  <%= hidden_field_tag :archivados, 1 if @archived_view %>
   <div class="field">
     <%= f.label :status_eq, "Estado" %>
     <%= f.select :status_eq, options_for_enum(RisksHelper::STATUS_LABELS), include_blank: "Todos" %>

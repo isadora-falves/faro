@@ -23,10 +23,40 @@
   <% end %>
 </div>
 
+<% if @risk.archived? %>
+  <div class="flex items-center justify-between gap-3 flex-wrap bg-bg border border-border rounded-lg px-4 py-3 text-sm mb-5" data-archived-notice>
+    <div>
+      <strong>Archivado</strong> el <%= @risk.archived_at.strftime("%d/%m/%Y %H:%M") %> por <%= @risk.archived_by&.name || "—" %>.
+      Motivo: <%= @risk.archive_reason %>
+      <div class="text-xs text-ink-soft mt-0.5">Solo lectura: no aparece en la lista, el panel ni la matriz.</div>
+    </div>
+    <% if @policy.unarchive? %>
+      <%= button_to "Desarchivar", unarchive_risk_path(@risk), method: :patch, class: "btn-secondary" %>
+    <% end %>
+  </div>
+<% end %>
+
 <% if @policy.locked_by_validation? %>
   <div class="flex items-center gap-2 bg-warn-bg text-warn border border-warn rounded-lg px-4 py-3 text-sm mb-5" role="status">
     <%= RiskPolicy::LOCKED_NOTICE %>.
   </div>
+<% end %>
+
+<% if @policy.archive? %>
+  <details class="mb-5 text-sm">
+    <summary class="cursor-pointer text-ink-soft">Archivar este riesgo</summary>
+    <%= form_with url: archive_risk_path(@risk), method: :patch, local: true, class: "card mt-2 flex flex-col gap-3 max-w-xl" do %>
+      <p class="text-xs text-ink-soft">
+        El riesgo deja de aparecer en la lista, el panel, la matriz y las notificaciones, pero se conserva con todo su
+        historial y se puede desarchivar.
+      </p>
+      <div class="field">
+        <%= label_tag :archive_reason, "Motivo (obligatorio)" %>
+        <%= text_area_tag :archive_reason, nil, rows: 2, required: true %>
+      </div>
+      <div><%= submit_tag "Archivar riesgo", class: "btn-secondary" %></div>
+    <% end %>
+  </details>
 <% end %>
 
 <div data-controller="tabs">
