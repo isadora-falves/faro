@@ -1,0 +1,52 @@
+<% content_for :title, "Notificaciones" %>
+<div class="flex items-center justify-between gap-3 flex-wrap mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">Notificaciones</h1>
+    <p class="text-sm text-ink-soft mt-1">
+      Historial completo, más reciente primero: <%= pluralize(@pagy.count, "notificación", plural: "notificaciones") %>.
+    </p>
+  </div>
+  <% if visible_notifications.unread.exists? %>
+    <%= button_to "Marcar todas como leídas", read_all_notifications_path, method: :patch, class: "btn-secondary" %>
+  <% end %>
+</div>
+
+<div class="card !p-0 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-ink-soft text-xs border-b border-border">
+        <th class="py-3 px-4 text-left">Fecha</th>
+        <th class="py-3 px-4 text-left">Riesgo</th>
+        <th class="py-3 px-4 text-left">Aviso</th>
+        <th class="py-3 px-4 text-left">Estado</th>
+        <th class="py-3 px-4"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @notifications.each do |notification| %>
+        <tr class="border-b border-border last:border-0 <%= 'font-semibold' unless notification.read? %>"
+            data-notification-row="<%= notification.id %>">
+          <td class="py-3 px-4 whitespace-nowrap"><%= notification.created_at.strftime("%d/%m/%Y %H:%M") %></td>
+          <td class="py-3 px-4"><%= notification.risk.risk_code %> · <%= notification.risk.title %></td>
+          <td class="py-3 px-4"><%= notification.message %></td>
+          <td class="py-3 px-4 font-normal <%= notification.read? ? 'text-ink-soft' : 'text-accent-ink' %>">
+            <%= notification.read? ? "Vista" : "Nueva" %>
+          </td>
+          <td class="py-3 px-4 text-right">
+            <%= button_to "Abrir", read_notification_path(notification), method: :patch,
+                  class: "text-accent text-sm bg-transparent border-0 cursor-pointer" %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @notifications.empty? %>
+        <tr><td colspan="5" class="py-6 px-4 text-center text-ink-soft">No tienes notificaciones.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<% if @pagy.last > 1 %>
+  <div class="mt-4 text-sm [&_a]:px-2 [&_a]:py-1 [&_a[aria-current]]:font-semibold [&_a[href]]:text-accent">
+    <%== @pagy.series_nav %>
+  </div>
+<% end %>

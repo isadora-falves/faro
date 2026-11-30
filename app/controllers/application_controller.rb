@@ -7,7 +7,15 @@ class ApplicationController < ActionController::Base
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
+  helper_method :visible_notifications
+
   private
+
+  # Notificaciones guardadas del usuario de riesgos que hoy puede abrir
+  def visible_notifications
+    @visible_notifications ||= current_user.notifications
+                                           .where(risk_id: policy_scope(Risk).reorder(nil).select(:id))
+  end
 
   # Con la contraseña caducada solo se puede cambiarla (o cerrar sesión)
   def require_password_change
