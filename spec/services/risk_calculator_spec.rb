@@ -16,7 +16,7 @@ RSpec.describe RiskCalculator do
   let(:risk) do
     Risk.create!(
       organization: organization, asset: asset, risk_category: :acceso,
-      title: "Riesgo", threat: "t", vulnerability: vulnerability, description: "d",
+      title: "Riesgo", threat: test_threat, vulnerability: vulnerability, description: "d",
       risk_owner: owner, inherent_likelihood: 4, inherent_impact: 5
     )
   end
@@ -39,7 +39,7 @@ RSpec.describe RiskCalculator do
   end
 
   describe "#suggested_residual" do
-    it "sin controles implementados, no reduce nada" do
+    it "sin controles existentes ni implementados, no reduce nada" do
       result = described_class.new(risk).suggested_residual
       expect(result).to eq(likelihood: 4, impact: 5)
     end
@@ -50,6 +50,14 @@ RSpec.describe RiskCalculator do
 
       result = described_class.new(risk).suggested_residual
       expect(result).to eq(likelihood: 2, impact: 5) # 4 - 2, impacto sin cambios
+    end
+
+    it "un control directivo reduce la PROBABILIDAD, como uno preventivo" do
+      control = build_control(code: "C-XD", control_type: :directive)
+      RiskControl.create!(risk: risk, unified_control: control, status: :implemented, effectiveness: :medium)
+
+      result = described_class.new(risk).suggested_residual
+      expect(result).to eq(likelihood: 3, impact: 5)
     end
 
     it "un control correctivo/de recuperación de efectividad media reduce el IMPACTO en 1 nivel" do
@@ -66,6 +74,24 @@ RSpec.describe RiskCalculator do
 
       result = described_class.new(risk).suggested_residual
       expect(result).to eq(likelihood: 4, impact: 5)
+    end
+
+    it "un control EXISTENTE reduce igual que uno implementado" do
+      control = build_control(code: "C-X7", control_type: :preventive)
+      RiskControl.create!(risk: risk, unified_control: control, status: :existing, effectiveness: :high)
+
+      result = described_class.new(risk).suggested_residual
+      expect(result).to eq(likelihood: 2, impact: 5)
+    end
+
+    it "combina controles existentes e implementados y usa la mayor efectividad" do
+      existing = build_control(code: "C-X8", control_type: :detective)
+      implemented = build_control(code: "C-X9", control_type: :corrective)
+      RiskControl.create!(risk: risk, unified_control: existing, status: :existing, effectiveness: :medium)
+      RiskControl.create!(risk: risk, unified_control: implemented, status: :implemented, effectiveness: :high)
+
+      result = described_class.new(risk).suggested_residual
+      expect(result).to eq(likelihood: 3, impact: 3) # 4 - 1 (existente), 5 - 2 (implementado)
     end
 
     it "usa la MAYOR efectividad entre varios controles preventivos/detectivos implementados" do

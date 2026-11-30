@@ -15,10 +15,14 @@
       <%= f.email_field :email %>
     </div>
   </div>
+  <% own_account = user == current_user %>
   <div class="grid grid-cols-2 gap-5">
     <div class="field">
       <%= f.label :role, "Rol" %>
-      <%= f.select :role, User.roles.keys.map { |r| [role_label(r), r] } %>
+      <%= f.select :role, User.roles.keys.map { |r| [role_label(r), r] }, {}, disabled: own_account %>
+      <% if own_account %>
+        <p class="text-xs text-ink-soft mt-1">No puedes cambiar tu propio rol.</p>
+      <% end %>
     </div>
     <div class="field">
       <%= f.label :team, "Equipo" %>
@@ -29,12 +33,20 @@
     <div class="field">
       <%= f.label :password, user.new_record? ? "Contraseña" : "Nueva contraseña (opcional)" %>
       <%= f.password_field :password %>
+      <p class="text-xs text-ink-soft mt-1">Mínimo 8 caracteres.</p>
     </div>
     <div class="field">
       <%= f.label :password_confirmation, "Confirmar contraseña" %>
       <%= f.password_field :password_confirmation %>
     </div>
   </div>
+
+  <% if user.persisted? && !own_account %>
+    <label class="flex items-center gap-2 text-sm">
+      <%= f.check_box :active %>
+      Activo
+    </label>
+  <% end %>
 
   <div><%= f.submit "Guardar usuario", class: "btn-primary" %></div>
 <% end %>

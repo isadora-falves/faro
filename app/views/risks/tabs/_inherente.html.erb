@@ -1,8 +1,15 @@
-<% editable = @policy.permitted_attributes.include?(:threat) %>
+<% editable = @policy.permitted_attributes.include?(:threat_id) %>
 <%= form_with model: @risk, url: risk_path(@risk, tab: "inherente"), method: :patch, local: true, class: "flex flex-col gap-5" do |f| %>
   <div class="field">
-    <%= f.label :threat, "Amenaza" %>
-    <%= f.text_field :threat, disabled: !editable %>
+    <%= f.label :threat_id, "Amenaza" %>
+    <%= f.select :threat_id, grouped_options_for_select(Threat.grouped_for_select, @risk.threat_id), {}, disabled: !editable %>
+    <% if @risk.threat&.reference.present? %>
+      <p class="text-xs text-ink-soft mt-1">Referencia: <%= @risk.threat.reference %> (por verificar)</p>
+    <% end %>
+  </div>
+  <div class="field">
+    <%= f.label :threat_scenario, "Escenario de la amenaza (opcional)" %>
+    <%= f.text_field :threat_scenario, disabled: !editable %>
   </div>
   <div class="field">
     <%= f.label :vulnerability_id, "Vulnerabilidad" %>

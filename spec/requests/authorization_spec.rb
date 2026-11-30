@@ -34,7 +34,7 @@ RSpec.describe "Autorización entre papéis", type: :request do
   let(:risk_of_a) do
     Risk.create!(
       organization: organization, asset: asset, risk_category: :acceso,
-      title: "Riesgo de A", threat: "t", vulnerability: vulnerability, description: "d",
+      title: "Riesgo de A", threat: test_threat, vulnerability: vulnerability, description: "d",
       risk_owner: treatment_owner_a, inherent_likelihood: 3, inherent_impact: 3,
       treatment_owner: treatment_owner_a
     )
@@ -88,7 +88,7 @@ RSpec.describe "Autorización entre papéis", type: :request do
     it "validator consegue aprovar um risco pendente de validação" do
       sign_in validator
       patch risk_path(risk_of_a, tab: "validacion"),
-            params: { risk: { validation_status: "approved", validated_by_id: validator.id } }
+            params: { risk: { validation_status: "approved", validation_evidence: "Evidencia" } }
       expect(risk_of_a.reload.validation_status).to eq("approved")
     end
   end

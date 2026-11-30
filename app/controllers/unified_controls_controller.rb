@@ -1,13 +1,12 @@
 class UnifiedControlsController < ApplicationController
-  def index
-    @controls = UnifiedControl.includes(framework_requirements: :framework)
-                               .left_joins(:risk_controls)
-                               .select("unified_controls.*, COUNT(DISTINCT risk_controls.risk_id) AS risks_count")
-                               .group("unified_controls.id")
-                               .order(:code)
+  RELATIONSHIPS = %w[duplicate complementary specific].freeze
 
-    @crosswalks = RequirementCrosswalk.includes(
-      requirement_a: :framework, requirement_b: :framework
-    ).order(:id)
+  def index
+    @catalog = NormativeCatalog.new
+    @relationship = params[:relacion].presence_in(RELATIONSHIPS)&.to_sym
+    @crosswalks = @catalog.crosswalks
+                          .select { |c| @relationship.nil? || c.relationship == @relationship }
+                          .sort_by { |c| @catalog.natural_key(c.requirement_a.code) }
+    @risk_counts = RiskControl.where(risk_id: Risk.unarchived.select(:id)).group(:unified_control_id).distinct.count(:risk_id)
   end
 end

@@ -29,3 +29,32 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      user:
+        password: "Contraseña"
+        role: "Rol"
+      risk:
+        risk_category: "Categoría"
+        risk_treatment_strategy: "Estrategia de tratamiento"
+        status: "Estado"
+        validation_status: "Estado de validación"
+      asset:
+        name: "Nombre"
+        criticality: "Criticidad"
+        asset_type: "Tipo de activo"
+      asset_type:
+        name: "Nombre del tipo"
+      risk_control:
+        status: "Estado"
+        effectiveness: "Efectividad"
+    errors:
+      messages:
+        inclusion: "no es un valor válido"
+        blank: "no puede estar vacío"
+        taken: "ya existe"
+      models:
+        user:
+          attributes:
+            password:
+              too_short: "debe tener al menos %{count} caracteres"

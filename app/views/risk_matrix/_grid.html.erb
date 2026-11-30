@@ -1,0 +1,27 @@
+<%# Matriz 5×5: kind = "inherent" o "residual"; risks = riesgos con valores para ese kind %>
+<div data-matrix="<%= kind %>">
+  <div class="grid grid-cols-5 gap-1 w-full max-w-[20rem]">
+    <% (1..5).to_a.reverse.each do |likelihood| %>
+      <% (1..5).each do |impact| %>
+        <% klass = matrix_cell_class(likelihood, impact) %>
+        <% cell_risks = risks.select { |r| r.public_send("#{kind}_likelihood") == likelihood && r.public_send("#{kind}_impact") == impact } %>
+        <div class="aspect-square rounded border <%= klass %> flex flex-wrap items-center justify-center gap-0.5 p-0.5"
+             data-likelihood="<%= likelihood %>" data-impact="<%= impact %>">
+          <% cell_risks.each do |r| %>
+            <%= link_to r.risk_code.delete_prefix("R-"), r,
+                  class: "text-[10px] font-bold bg-ink text-white rounded-full w-5 h-5 flex items-center justify-center",
+                  title: "#{r.risk_code} · #{r.title}" %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+  <div class="flex justify-between text-xs text-ink-soft w-full max-w-[20rem] mt-2">
+    <span>Impacto bajo</span><span>Impacto alto →</span>
+  </div>
+  <% if local_assigns[:missing].to_i > 0 %>
+    <p class="text-xs text-ink-soft mt-2">
+      <%= pluralize(missing, "riesgo", plural: "riesgos") %> sin residual evaluado
+    </p>
+  <% end %>
+</div>

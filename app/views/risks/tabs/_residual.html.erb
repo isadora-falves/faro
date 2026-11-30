@@ -1,21 +1,38 @@
 <% editable = @policy.permitted_attributes.include?(:residual_likelihood) %>
-<div class="flex gap-4 flex-wrap mb-5">
-  <div class="flex-1 min-w-[200px] bg-bg border border-border rounded-lg px-4 py-3">
+<% suggested = @suggested_residual %>
+<% confirmed = @risk.residual_risk_score.present? %>
+<div class="flex gap-4 flex-wrap mb-2">
+  <div class="flex-1 min-w-[180px] bg-bg border border-border rounded-lg px-4 py-3">
     <div class="text-xs text-ink-soft">Antes (inherente)</div>
-    <div class="text-lg font-bold"><%= @risk.inherent_risk_score %> · <%= risk_level_label(@risk.inherent_risk_level) %></div>
+    <div class="text-lg font-bold">
+      <%= @risk.inherent_likelihood %> × <%= @risk.inherent_impact %> = <%= @risk.inherent_risk_score %> · <%= risk_level_label(@risk.inherent_risk_level) %>
+    </div>
   </div>
   <div class="self-center text-ink-soft text-lg">→</div>
-  <div class="flex-1 min-w-[200px] <%= risk_level_badge_class(@risk.residual_risk_level || @risk.inherent_risk_level) %> rounded-lg px-4 py-3">
-    <div class="text-xs opacity-80">Después (residual)</div>
+  <div class="flex-1 min-w-[180px] <%= confirmed ? risk_level_badge_class(@risk.residual_risk_level) : "bg-bg border border-border text-ink-soft" %> rounded-lg px-4 py-3">
+    <div class="text-xs opacity-80">Confirmado</div>
     <div class="text-lg font-bold">
-      <% if @risk.residual_risk_score %>
-        <%= @risk.residual_risk_score %> · <%= risk_level_label(@risk.residual_risk_level) %>
+      <% if confirmed %>
+        <%= @risk.residual_likelihood %> × <%= @risk.residual_impact %> = <%= @risk.residual_risk_score %> · <%= risk_level_label(@risk.residual_risk_level) %>
       <% else %>
-        Sugerido: <%= @suggested_residual[:likelihood] * @suggested_residual[:impact] %>
+        Sin confirmar
       <% end %>
     </div>
   </div>
+  <div class="flex-1 min-w-[180px] bg-surface border border-dashed border-border rounded-lg px-4 py-3">
+    <div class="text-xs text-ink-soft">Sugerido por los controles</div>
+    <div class="text-lg font-bold">
+      <%= suggested[:likelihood] %> × <%= suggested[:impact] %> = <%= suggested[:likelihood] * suggested[:impact] %> · <%= risk_level_label(@suggested_level) %>
+    </div>
+  </div>
 </div>
+<p class="text-xs text-ink-soft mb-5">
+  La sugerencia usa los controles existentes e implementados de la pestaña 4: los preventivos y detectivos
+  reducen la probabilidad; los correctivos y de recuperación, el impacto.
+  <% if confirmed && [@risk.residual_likelihood, @risk.residual_impact] != suggested.values_at(:likelihood, :impact) %>
+    <strong class="text-warn">El valor confirmado difiere de la sugerencia: la justificación debe explicar por qué.</strong>
+  <% end %>
+</p>
 
 <%= form_with model: @risk, url: risk_path(@risk, tab: "residual"), method: :patch, local: true, class: "flex flex-col gap-5" do |f| %>
   <div class="grid grid-cols-2 gap-5">

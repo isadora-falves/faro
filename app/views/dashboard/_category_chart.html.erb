@@ -1,0 +1,117 @@
+<%# Barras agrupadas por categoría: inherente y residual, peor caso de cada una %>
+<% categories = chart[:categories] %>
+<% without_residual = categories.sum { |c| c[:without_residual] } %>
+<h2 class="text-sm font-semibold mb-1">Inherente vs. residual por categoría</h2>
+<p class="text-xs text-ink-soft mb-3">Puntuación máxima (peor caso) de cada categoría, de 1 a 25.</p>
+
+<% if categories.empty? %>
+  <p class="text-sm text-ink-soft">No hay riesgos registrados todavía.</p>
+<% else %>
+  <div class="relative h-64">
+    <canvas id="category-chart" role="img"
+            aria-label="Puntuación máxima inherente y residual por categoría de riesgo. Detalle en la tabla."></canvas>
+  </div>
+  <script type="application/json" id="category-chart-data"><%= raw json_escape(chart.to_json) %></script>
+  <script>
+    (function () {
+      var data = JSON.parse(document.getElementById("category-chart-data").textContent);
+      var cats = data.categories;
+      var INK = "#14181F", INK_SOFT = "#5B6472", GRID = "#E2E5EB";
+
+      // Valor encima de cada barra, en color de texto (nunca el de la serie)
+      var valueLabels = {
+        id: "valueLabels",
+        afterDatasetsDraw: function (chart) {
+          var ctx = chart.ctx;
+          ctx.save();
+          ctx.font = "600 11px Inter, system-ui, sans-serif";
+          ctx.fillStyle = INK;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          chart.data.datasets.forEach(function (dataset, i) {
+            chart.getDatasetMeta(i).data.forEach(function (bar, j) {
+              ctx.fillText(dataset.data[j], bar.x, bar.y - 4);
+            });
+          });
+          ctx.restore();
+        }
+      };
+
+      var bar = { borderRadius: 4, borderSkipped: "start", maxBarThickness: 24, barPercentage: 0.85, categoryPercentage: 0.6 };
+      new Chart(document.getElementById("category-chart"), {
+        type: "bar",
+        data: {
+          labels: cats.map(function (c) { return [c.label, c.count + (c.count === 1 ? " riesgo" : " riesgos")]; }),
+          datasets: [
+            Object.assign({ label: "Inherente", data: cats.map(function (c) { return c.inherent; }), backgroundColor: INK_SOFT }, bar),
+            Object.assign({ label: "Residual", data: cats.map(function (c) { return c.residual; }), backgroundColor: "#2F5FFF" }, bar)
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 18 } },
+          interaction: { mode: "index", intersect: false },
+          scales: {
+            y: { min: 0, max: 25, ticks: { stepSize: 5, color: INK_SOFT }, grid: { color: GRID, lineWidth: 1 }, border: { display: false } },
+            x: { ticks: { color: INK }, grid: { display: false } }
+          },
+          plugins: {
+            legend: { position: "top", align: "start", labels: { color: INK, usePointStyle: true, pointStyle: "rectRounded", boxWidth: 10 } },
+            tooltip: {
+              callbacks: {
+                title: function (items) { return cats[items[0].dataIndex].label; },
+                afterLabel: function (item) {
+                  var n = cats[item.dataIndex].without_residual;
+                  if (item.datasetIndex !== 1 || n === 0) return "";
+                  return n + (n === 1 ? " riesgo sin residual: cuenta su inherente" : " riesgos sin residual: cuentan su inherente");
+                }
+              }
+            }
+          }
+        },
+        plugins: [valueLabels]
+      });
+    })();
+  </script>
+<% end %>
+
+<% if without_residual.positive? %>
+  <p class="text-xs text-ink-soft mt-3">
+    <%= without_residual %> <%= without_residual == 1 ? "riesgo sin residual confirmado se cuenta" : "riesgos sin residual confirmado se cuentan" %>
+    con su valor inherente.
+  </p>
+<% end %>
+<% if chart[:empty].any? %>
+  <p class="text-xs text-ink-soft mt-1">Sin riesgos: <%= chart[:empty].join(", ") %>.</p>
+<% end %>
+
+<% if categories.any? %>
+  <details class="mt-3 text-sm">
+    <summary class="text-xs text-accent cursor-pointer">Ver como tabla</summary>
+    <div class="overflow-x-auto mt-2">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-ink-soft text-xs border-b border-border">
+            <th class="py-2 text-left">Categoría</th>
+            <th class="py-2 text-right">Riesgos</th>
+            <th class="py-2 text-right">Inherente (máx.)</th>
+            <th class="py-2 text-right">Residual (máx.)</th>
+            <th class="py-2 text-right">Sin residual</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% categories.each do |c| %>
+            <tr class="border-b border-border last:border-0">
+              <td class="py-2"><%= c[:label] %></td>
+              <td class="py-2 text-right tabular-nums"><%= c[:count] %></td>
+              <td class="py-2 text-right tabular-nums"><%= c[:inherent] %></td>
+              <td class="py-2 text-right tabular-nums"><%= c[:residual] %></td>
+              <td class="py-2 text-right tabular-nums"><%= c[:without_residual] %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </details>
+<% end %>
