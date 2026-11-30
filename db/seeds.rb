@@ -21,7 +21,9 @@ end
 puts "== Usuarios de demostración =="
 def seed_user(email:, name:, role:, team:, organization:, active: true)
   user = User.find_or_initialize_by(email: email)
-  user.assign_attributes(name: name, role: role, team: team, organization: organization, active: active)
+  # Contraseña recién cambiada: no caduca durante la presentación
+  user.assign_attributes(name: name, role: role, team: team, organization: organization, active: active,
+                         password_changed_at: Time.current)
   user.password = "faro1234" if user.new_record?
   user.password_confirmation = "faro1234" if user.new_record?
   user.save!

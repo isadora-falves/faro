@@ -28,6 +28,13 @@ demostración (contraseña `faro1234` para todos):
 | comite@arcanube-demo.test | Consulta |
 | direccion@arcanube-demo.test | Consulta (inactivo: no puede iniciar sesión) |
 
+Política de contraseñas (detalle en `docs/metodologia-riesgo.md`, §8): mínimo
+8 caracteres; caducan a los 30 días del último cambio (configurable con
+`PASSWORD_EXPIRES_AFTER_DAYS`) y entonces hay que definir una nueva, distinta
+de la actual; tras 5 intentos fallidos la cuenta se bloquea 15 minutos. Las
+cuentas de demostración no caducan durante 30 días desde el último
+`bin/rails db:seed`.
+
 Si el despliegue público estuviera "dormido" por inactividad (plan gratuito),
 el primer acceso puede tardar unos segundos en responder — por eso esta vía
 local es la forma garantizada de probar la aplicación sin ajustes adicionales.

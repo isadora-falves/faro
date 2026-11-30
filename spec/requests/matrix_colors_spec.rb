@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Colores de la matriz según los límites de la organización", type: :request do
   let(:organization) { Organization.create!(name: "Org de prueba") }
   let(:manager) do
-    User.create!(email: "rm@test.local", password: "Faro-Demo-2026", name: "Gestora", role: :risk_manager,
+    User.create!(email: "rm@test.local", password: "faro1234", name: "Gestora", role: :risk_manager,
                  organization: organization)
   end
 

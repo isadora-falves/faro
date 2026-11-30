@@ -29,3 +29,13 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      user:
+        password: "Contraseña"
+    errors:
+      models:
+        user:
+          attributes:
+            password:
+              too_short: "debe tener al menos %{count} caracteres"

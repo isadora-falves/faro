@@ -1,5 +1,6 @@
 Rails.application.routes.draw do
   devise_for :users
+  resource :password_expiration, only: %i[edit update], path: "contrasena-caducada"
 
   resources :risks do
     patch :submit_validation, on: :member

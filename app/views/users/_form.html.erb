@@ -33,6 +33,7 @@
     <div class="field">
       <%= f.label :password, user.new_record? ? "Contraseña" : "Nueva contraseña (opcional)" %>
       <%= f.password_field :password %>
+      <p class="text-xs text-ink-soft mt-1">Mínimo 8 caracteres.</p>
     </div>
     <div class="field">
       <%= f.label :password_confirmation, "Confirmar contraseña" %>

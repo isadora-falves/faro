@@ -1,8 +1,8 @@
 class User < ApplicationRecord
   # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
+  # :confirmable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable,
-         :recoverable, :rememberable, :validatable
+         :recoverable, :rememberable, :validatable, :lockable
 
   belongs_to :organization, optional: true
 
@@ -15,8 +15,16 @@ class User < ApplicationRecord
   }
 
   validates :name, presence: true
+  validate :password_differs_from_current, if: -> { persisted? && password.present? && encrypted_password_changed? }
+
+  before_save :track_password_change, if: :will_save_change_to_encrypted_password?
 
   scope :active, -> { where(active: true) }
+
+  # La contraseña caduca pasado el plazo configurado desde el último cambio
+  def password_expired?
+    password_changed_at.nil? || password_changed_at <= Rails.configuration.x.password_expires_after.ago
+  end
 
   # Devise lo consulta al iniciar sesión y en cada petición autenticada
   def active_for_authentication?
@@ -37,5 +45,17 @@ class User < ApplicationRecord
     when "validator"
       "validacion"
     end
+  end
+
+  private
+
+  def track_password_change
+    self.password_changed_at = Time.current
+  end
+
+  def password_differs_from_current
+    return unless Devise::Encryptor.compare(self.class, encrypted_password_was, password)
+
+    errors.add(:base, "La nueva contraseña debe ser distinta de la actual.")
   end
 end

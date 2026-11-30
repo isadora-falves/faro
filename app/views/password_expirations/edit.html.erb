@@ -1,0 +1,29 @@
+<% content_for :title, "Cambiar contraseña" %>
+<div class="card max-w-md mx-auto">
+  <h1 class="text-xl font-bold mb-1">Tu contraseña ha caducado</h1>
+  <p class="text-sm text-ink-soft mb-5">
+    Han pasado más de <%= Rails.configuration.x.password_expires_after.in_days.to_i %> días desde el último cambio.
+    Define una contraseña nueva, distinta de la actual, para continuar.
+  </p>
+
+  <%= form_with model: @user, url: password_expiration_path, method: :patch, local: true, class: "flex flex-col gap-5" do |f| %>
+    <% if @user.errors.any? %>
+      <div class="bg-crit-bg text-crit rounded-lg px-4 py-3 text-sm">
+        <%= @user.errors.full_messages.to_sentence %>
+      </div>
+    <% end %>
+    <div class="field">
+      <%= f.label :password, "Nueva contraseña" %>
+      <%= f.password_field :password, autocomplete: "new-password", required: true %>
+      <p class="text-xs text-ink-soft mt-1">Mínimo 8 caracteres.</p>
+    </div>
+    <div class="field">
+      <%= f.label :password_confirmation, "Confirmar contraseña" %>
+      <%= f.password_field :password_confirmation, autocomplete: "new-password", required: true %>
+    </div>
+    <div class="flex items-center gap-3 flex-wrap">
+      <%= f.submit "Guardar contraseña", class: "btn-primary" %>
+    </div>
+  <% end %>
+  <%= button_to "Salir", destroy_user_session_path, method: :delete, class: "btn-secondary mt-3" %>
+</div>

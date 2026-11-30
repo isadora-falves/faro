@@ -35,6 +35,9 @@ module Faro
     #
     config.time_zone = "Madrid"
 
+    # Caducidad de la contraseña (días desde el último cambio). Por defecto 30.
+    config.x.password_expires_after = Integer(ENV.fetch("PASSWORD_EXPIRES_AFTER_DAYS", "30")).days
+
     # PaperTrail guarda los cambios en YAML; sin permitir estas clases la lectura
     # falla en silencio y la auditoría aparece sin detalle.
     config.active_record.yaml_column_permitted_classes = [

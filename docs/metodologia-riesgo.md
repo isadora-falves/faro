@@ -154,6 +154,25 @@ objetivo se recoge en las acciones de tratamiento (`treatment_actions`).
   columna booleana que quedaría desactualizada) y alimentan tanto el
   dashboard como las notificaciones in-app.
 
+## 8. Política de acceso y contraseñas
+
+El acceso a Faro protege la información del propio registro de riesgos, por
+lo que se aplican estos controles (Devise, `config/initializers/devise.rb` y
+`app/models/user.rb`):
+
+| Control | Regla |
+|---|---|
+| Longitud | Mínimo 8 caracteres, máximo 128. Se exige al fijar o cambiar la contraseña; las cuentas anteriores conservan la suya hasta el siguiente cambio. |
+| Caducidad | La contraseña caduca a los **30 días** de su último cambio (`password_changed_at`). Configurable con la variable de entorno `PASSWORD_EXPIRES_AFTER_DAYS`. |
+| Cambio obligatorio | Con la contraseña caducada, tras iniciar sesión solo se puede definir una nueva, **distinta de la actual**, o cerrar sesión. |
+| Bloqueo | Tras **5 intentos fallidos** la cuenta se bloquea; el cuarto fallo avisa de que queda un intento. Se desbloquea sola a los **15 minutos**. |
+| Usuarios inactivos | No pueden iniciar sesión, y desactivar a alguien cierra su sesión abierta. |
+
+Al crear la columna `password_changed_at`, las cuentas existentes empiezan a
+contar desde ese momento en lugar de quedar caducadas de golpe. Los usuarios
+de demostración del seed fijan la fecha en el día en que se ejecuta
+`db:seed`, para que no caduquen durante una presentación.
+
 ## Agregación para el radar del dashboard
 
 El radar (inerente vs. residual por categoría) agrega por **pior caso**
