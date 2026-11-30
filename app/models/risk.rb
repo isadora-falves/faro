@@ -29,6 +29,9 @@ class Risk < ApplicationRecord
   enum :validation_status, { not_submitted: 0, pending: 1, approved: 2, rejected: 3 }, validate: true
 
   # Periodicidad de revisión según el nivel residual (docs/metodologia-riesgo.md, §7)
+  # Cambiar cualquiera de estos campos es una nueva evaluación del riesgo
+  EVALUATION_FIELDS = %w[inherent_likelihood inherent_impact residual_likelihood residual_impact].freeze
+
   REVIEW_INTERVALS = { "critical" => 1.month, "high" => 3.months, "medium" => 6.months, "low" => 12.months }.freeze
 
   validates :risk_code, presence: true, uniqueness: true
@@ -43,6 +46,7 @@ class Risk < ApplicationRecord
 
   before_validation :generate_risk_code, on: :create
   before_save :calculate_risk_levels
+  before_save :schedule_review_on_evaluation
 
   has_paper_trail
 
@@ -107,6 +111,12 @@ class Risk < ApplicationRecord
     end
   end
 
+  # Recalcula última y próxima revisión con la evaluación actual (lo usa db:seed
+  # para que una base ya poblada también quede coherente)
+  def reschedule_review(date = Date.current)
+    schedule_review(date)
+  end
+
   private
 
   def validation_decided?
@@ -119,6 +129,15 @@ class Risk < ApplicationRecord
     level = residual_risk_level || inherent_risk_level
     self.last_review_date = date
     self.next_review_date = date + REVIEW_INTERVALS.fetch(level)
+  end
+
+  # Cada evaluación fija la revisión, salvo que la misma operación ya fije las
+  # fechas (la validación, o datos cargados con su fecha real)
+  def schedule_review_on_evaluation
+    return if will_save_change_to_last_review_date? || will_save_change_to_next_review_date?
+    return unless new_record? || EVALUATION_FIELDS.any? { |field| will_save_change_to_attribute?(field) }
+
+    schedule_review(Date.current)
   end
 
   def evidence_required_for_decision

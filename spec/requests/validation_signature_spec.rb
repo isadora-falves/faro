@@ -103,9 +103,10 @@ RSpec.describe "Firma de la validación", type: :request do
       expect(risk).to have_attributes(last_review_date: Date.current, next_review_date: Date.current + 1.month)
     end
 
-    it "guardar sin decidir no cambia las fechas" do
+    it "guardar sin decidir no cambia las fechas (las de la evaluación inicial)" do
+      dates = risk.slice(:last_review_date, :next_review_date)
       decide(validator, "pending")
-      expect(risk).to have_attributes(last_review_date: nil, next_review_date: nil)
+      expect(risk.reload.slice(:last_review_date, :next_review_date)).to eq(dates)
     end
 
     it "el formulario muestra las fechas sin dejar editarlas" do

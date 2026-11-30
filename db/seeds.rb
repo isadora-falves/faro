@@ -189,6 +189,8 @@ end
 def upsert_risk(title:, **attrs)
   risk = Risk.find_or_initialize_by(title: title)
   risk.assign_attributes(attrs)
+  # Sin fechas propias, la revisión sale de la evaluación (también al volver a sembrar)
+  risk.reschedule_review unless attrs.key?(:next_review_date)
   risk.save!
   risk
 end
@@ -241,6 +243,11 @@ r2 = upsert_risk(
   treatment_actions: "Bloquear las cuentas afectadas y automatizar la revocación de accesos al dar de baja a un empleado.",
   treatment_owner: treatment_owner,
   treatment_deadline: 3.days.ago.to_date,
+  residual_likelihood: 2, residual_impact: 4,
+  residual_rationale: "El control C-01 (gestión de accesos, preventivo, efectividad alta) ya está implementado: " \
+                      "las cuentas afectadas están bloqueadas y la revisión de altas y bajas reduce la probabilidad " \
+                      "en 2 niveles (4 → 2). El impacto se mantiene en 4: un acceso indebido seguiría exponiendo " \
+                      "datos personales de clientes.",
   validation_status: :not_submitted,
   created_by: treatment_owner, updated_by: treatment_owner
 )
@@ -258,7 +265,6 @@ r3 = upsert_risk(
   inherent_likelihood: 3, inherent_impact: 3,
   inherent_rationale: "Dos intentos de phishing detectados por el proveedor de correo en el último trimestre.",
   status: :identified,
-  last_review_date: Date.current, next_review_date: 2.days.from_now.to_date,
   created_by: validator, updated_by: validator
 )
 
@@ -313,6 +319,10 @@ r5 = upsert_risk(
   treatment_owner: treatment_owner,
   treatment_deadline: 20.days.from_now.to_date,
   target_residual_likelihood: 3, target_residual_impact: 2,
+  residual_likelihood: 3, residual_impact: 4,
+  residual_rationale: "Igual al inherente: el único control asociado, C-12 (plan de continuidad y recuperación), " \
+                      "sigue planificado y todavía no reduce el riesgo. Se reevaluará tras la primera prueba de " \
+                      "restauración.",
   created_by: risk_manager, updated_by: risk_manager
 )
 seed_control(r5, "C-12", status: :planned, effectiveness: :high) # efectividad esperada
@@ -332,6 +342,10 @@ r6 = upsert_risk(
                       "control, la explotación es posible (3). La restricción del acceso a la red interna no se " \
                       "cuenta aquí: figura como control existente C-01 y se refleja en el residual.",
   status: :under_assessment,
+  residual_likelihood: 2, residual_impact: 4,
+  residual_rationale: "El acceso a la base de datos ya está restringido a la red interna (control existente C-01, " \
+                      "preventivo, efectividad media), lo que reduce la probabilidad en 1 nivel (3 → 2). El impacto " \
+                      "se mantiene en 4: si la inyección prospera, expone toda la base de datos de clientes.",
   created_by: risk_manager, updated_by: risk_manager
 )
 # Acceso a la base de datos restringido a la red interna, ya vigente antes del análisis

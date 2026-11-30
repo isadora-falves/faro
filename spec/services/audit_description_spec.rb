@@ -72,7 +72,8 @@ RSpec.describe AuditDescription do
     as(marta) { risk.update!(inherent_likelihood: 4, residual_likelihood: 2, residual_impact: 3) }
     expect(last_sentence).to eq(
       "Marta Soler reevaluó el riesgo inherente de Alto (3×4 = 12) a Crítico (4×4 = 16); " \
-      "confirmó el riesgo residual: Medio (2×3 = 6)."
+      "confirmó el riesgo residual: Medio (2×3 = 6); " \
+      "fijó la próxima revisión para el #{(Date.current + 6.months).strftime('%d/%m/%Y')}."
     )
   end
 

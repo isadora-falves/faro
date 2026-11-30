@@ -168,8 +168,12 @@ objetivo se recoge en las acciones de tratamiento (`treatment_actions`).
   12 minutos de recuperación") **y** aprobación del rol `validator` — no basta
   con marcar "Aprobado" sin evidencia adjunta.
 - **Revisión**: la periodicidad de `next_review_date` se define según la banda
-  de criticidad **residual** actual: Crítico → mensual, Alto → trimestral,
-  Medio → semestral, Bajo → anual.
+  de criticidad **residual** actual (o la **inherente**, si todavía no hay
+  residual confirmado): Crítico → mensual, Alto → trimestral, Medio →
+  semestral, Bajo → anual. Se recalcula **cada vez que el riesgo se evalúa**
+  (al crearlo y al cambiar la probabilidad o el impacto, inherentes o
+  residuales), con esa fecha como última revisión, y también al aprobar o
+  rechazar la validación.
 - **Seguimiento**: los tratamientos con `treatment_deadline` vencido sin
   validación se calculan vía el scope `Risk.overdue_treatments` (no una
   columna booleana que quedaría desactualizada) y alimentan tanto el

@@ -155,12 +155,18 @@ class AuditDescription
     absorbed = VALIDATION_FIELDS + TREATMENT_FIELDS + INHERENT_FIELDS + RESIDUAL_FIELDS
     # Al enviar o decidir la validación, el servidor también cambia estado y fechas
     absorbed += %w[status last_review_date next_review_date] if validation_step?
+    # Al evaluar, el modelo recalcula la revisión: se dice junto a la evaluación
+    evaluated = changed.intersect?(INHERENT_FIELDS + RESIDUAL_FIELDS) && !validation_step?
+    absorbed += %w[last_review_date next_review_date] if evaluated
 
     phrases = []
     phrases << validation_phrase if changed.intersect?(VALIDATION_FIELDS)
     phrases << treatment_phrase if changed.intersect?(TREATMENT_FIELDS)
     phrases << inherent_phrase if changed.intersect?(INHERENT_FIELDS)
     phrases << residual_phrase if changed.intersect?(RESIDUAL_FIELDS)
+    if evaluated && @changes.key?("next_review_date") && @after["next_review_date"]
+      phrases << ["fijó la próxima revisión para el #{date(@after['next_review_date'])}"]
+    end
     (changed - absorbed).each { |field| phrases << field_phrase(field) }
     phrases.compact
   end
