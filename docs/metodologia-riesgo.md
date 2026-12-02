@@ -102,12 +102,16 @@ límites sin cambiar el código.
 
 ## 5. Criterios de aceptación del riesgo
 
+**Apetito de riesgo de ArcaNube: solo se trata obligatoriamente el riesgo Crítico.** Por debajo de ese
+nivel, el riesgo se considera dentro del apetito de la organización (aceptable), sin que eso excluya
+tratarlo igualmente si el `risk_owner` lo considera oportuno.
+
 | Nivel | Criterio |
 |---|---|
 | Bajo | Aceptable sin acción adicional. |
-| Medio | Aceptable con justificación documentada del `risk_owner` (`inherent_rationale`/`residual_rationale`). |
-| Alto | Exige un plan de tratamiento obligatorio con plazo (`treatment_deadline`). |
-| Crítico | Exige plan de tratamiento **y** validación formal del rol `validator` antes de poder cerrarse o aceptarse. |
+| Medio | Aceptable, con justificación documentada del `risk_owner` (`inherent_rationale`/`residual_rationale`) por si se revisa más adelante. |
+| Alto | Aceptable dentro del apetito de riesgo; se recomienda tratamiento pero no es obligatorio. |
+| Crítico | **Único nivel que exige tratamiento obligatorio**, con plazo (`treatment_deadline`) y validación formal del rol `validator` antes de poder cerrarse o aceptarse. |
 
 ## 6. Estrategias de tratamiento
 
@@ -147,6 +151,17 @@ recuperarse reduce las consecuencias cuando ya ocurrió.
 La sugerencia solo **pre-rellena** los campos de "Evaluación residual" — el
 valor que se guarda siempre es el que la persona confirma, nunca uno impuesto
 en silencio.
+
+En la pestaña se ven **tres valores a la vez**, para que la trazabilidad quede
+explícita: el **inherente** (el que se fijó al crear el riesgo, nunca cambia),
+el **sugerido** (recalculado en cada carga de la pestaña a partir de los
+controles existentes/implementados — nunca se guarda por sí solo) y el
+**confirmado** (vacío, "Sin confirmar", hasta que la persona guarda un valor —
+solo ese es el que cuenta para el nivel de riesgo real del sistema). La razón
+de separar sugerido de confirmado: el cálculo es una fórmula mecánica que no
+sabe si, por ejemplo, un control recién implementado todavía no fue probado en
+producción — por eso el enunciado exige que una persona dé la última palabra,
+nunca el algoritmo solo.
 
 ### Riesgo residual objetivo (campo adicional)
 
@@ -203,6 +218,7 @@ lo que se aplican estos controles (Devise, `config/initializers/devise.rb` y
 | Control | Regla |
 |---|---|
 | Longitud | Mínimo 8 caracteres, máximo 128. Se exige al fijar o cambiar la contraseña; las cuentas anteriores conservan la suya hasta el siguiente cambio. |
+| Complejidad | Debe incluir al menos una mayúscula, una minúscula y un carácter especial (`User`, validación de formato). Se exige en el mismo momento que la longitud: al crear la cuenta o al cambiar la contraseña. |
 | Caducidad | La contraseña caduca a los **30 días** de su último cambio (`password_changed_at`). Configurable con la variable de entorno `PASSWORD_EXPIRES_AFTER_DAYS`. |
 | Cambio obligatorio | Con la contraseña caducada, tras iniciar sesión solo se puede definir una nueva, **distinta de la actual**, o cerrar sesión. |
 | Bloqueo | Tras **5 intentos fallidos** la cuenta se bloquea; el cuarto fallo avisa de que queda un intento. Se desbloquea sola a los **15 minutos**. |
