@@ -25,8 +25,8 @@ RSpec.describe "Usuarios de demostración (db/seeds.rb)" do
     expect(PaperTrail::Version.distinct.pluck(:whodunnit)).to eq([AuditDescription::SEED_WHODUNNIT])
   end
 
-  it "la contraseña de demostración sigue siendo faro1234" do
+  it "la contraseña de demostración sigue siendo Faro#2026" do
     run_seeds
-    expect(User.find_by!(email: "admin@arcanube-demo.test").valid_password?("faro1234")).to be(true)
+    expect(User.find_by!(email: "admin@arcanube-demo.test").valid_password?("Faro#2026")).to be(true)
   end
 end

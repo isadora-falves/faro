@@ -5,7 +5,7 @@ RSpec.describe "Edición del propio usuario", type: :request do
   let(:admin) { make("admin@test.local", :admin) }
 
   def make(email, role, **attrs)
-    User.create!(email: email, password: "faro1234", name: email, role: role,
+    User.create!(email: email, password: "Faro#2026", name: email, role: role,
                  organization: organization, **attrs)
   end
 

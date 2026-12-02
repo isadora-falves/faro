@@ -4,12 +4,12 @@ RSpec.describe "Caducidad de la sesión por inactividad", type: :request do
   include ActiveSupport::Testing::TimeHelpers
 
   let(:user) do
-    User.create!(email: "u@test.local", password: "faro1234", name: "U", role: :viewer,
+    User.create!(email: "u@test.local", password: "Faro#2026", name: "U", role: :viewer,
                  organization: Organization.create!(name: "Org"))
   end
 
   before do
-    post user_session_path, params: { user: { email: user.email, password: "faro1234", remember_me: "1" } }
+    post user_session_path, params: { user: { email: user.email, password: "Faro#2026", remember_me: "1" } }
   end
 
   after { travel_back }

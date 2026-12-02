@@ -8,7 +8,7 @@ RSpec.describe Risk, "revisión periódica" do
   let(:organization) { Organization.create!(name: "Org de prueba") }
   let(:asset) { Asset.create!(organization: organization, asset_type: AssetType.create!(name: "T"), name: "A") }
   let(:owner) do
-    User.create!(email: "o@test.local", password: "faro1234", name: "O", role: :risk_manager, organization: organization)
+    User.create!(email: "o@test.local", password: "Faro#2026", name: "O", role: :risk_manager, organization: organization)
   end
   let(:today) { Date.new(2026, 11, 30) }
 

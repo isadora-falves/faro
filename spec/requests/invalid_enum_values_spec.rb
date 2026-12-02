@@ -8,7 +8,7 @@ RSpec.describe "Valores de enum inválidos", type: :request do
   let(:vulnerability) { Vulnerability.create!(title: "v", description: "d", source: "Interno") }
 
   def make(role)
-    User.create!(email: "#{role}@test.local", password: "faro1234", name: role.to_s, role: role,
+    User.create!(email: "#{role}@test.local", password: "Faro#2026", name: role.to_s, role: role,
                  organization: organization)
   end
 
@@ -61,7 +61,7 @@ RSpec.describe "Valores de enum inválidos", type: :request do
   it "usuarios: un rol inválido devuelve el formulario con el error" do
     sign_in make(:admin)
     post users_path, params: { user: { name: "N", email: "n@test.local", role: "superadmin",
-                                       password: "faro1234", password_confirmation: "faro1234" } }
+                                       password: "Faro#2026", password_confirmation: "Faro#2026" } }
 
     expect(response).to have_http_status(:unprocessable_entity)
     expect(response.body).to include("Rol no es un valor válido")

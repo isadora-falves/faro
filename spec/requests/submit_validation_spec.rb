@@ -7,7 +7,7 @@ RSpec.describe "Enviar a validación", type: :request do
   let(:vulnerability) { Vulnerability.create!(title: "v", description: "d", source: "Interno") }
 
   def make(role, email = "#{role}@test.local")
-    User.create!(email: email, password: "faro1234", name: email, role: role, organization: organization)
+    User.create!(email: email, password: "Faro#2026", name: email, role: role, organization: organization)
   end
 
   let(:manager) { make(:risk_manager) }

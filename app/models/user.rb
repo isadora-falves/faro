@@ -17,6 +17,10 @@ class User < ApplicationRecord
   }, validate: true
 
   validates :name, presence: true
+  validates :password, format: {
+    with: /\A(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).+\z/,
+    message: "debe incluir al menos una mayúscula, una minúscula y un carácter especial."
+  }, if: -> { password.present? }
   validate :password_differs_from_current, if: -> { persisted? && password.present? && encrypted_password_changed? }
 
   before_save :track_password_change, if: :will_save_change_to_encrypted_password?

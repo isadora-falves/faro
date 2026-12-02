@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Longitud mínima de la contraseña", type: :request do
   let(:organization) { Organization.create!(name: "Org") }
   let(:admin) do
-    User.create!(email: "admin@test.local", password: "faro1234", name: "Admin", role: :admin,
+    User.create!(email: "admin@test.local", password: "Faro#2026", name: "Admin", role: :admin,
                  organization: organization)
   end
   # Cuenta anterior a la política: contraseña de 6 caracteres
@@ -27,7 +27,7 @@ RSpec.describe "Longitud mínima de la contraseña", type: :request do
   end
 
   it "acepta una contraseña de 8 caracteres" do
-    create_user("A" * 8)
+    create_user("Aa#aaaaa")
     expect(User.find_by(email: "n@test.local")).to be_present
   end
 

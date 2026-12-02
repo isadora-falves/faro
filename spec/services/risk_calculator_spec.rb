@@ -8,7 +8,7 @@ RSpec.describe RiskCalculator do
   let(:asset_type) { AssetType.create!(name: "Tipo de prueba") }
   let(:asset) { Asset.create!(organization: organization, asset_type: asset_type, name: "Activo", criticality: :high) }
   let(:owner) do
-    User.create!(email: "owner@test.local", password: "faro1234", name: "Dueña", role: :risk_manager,
+    User.create!(email: "owner@test.local", password: "Faro#2026", name: "Dueña", role: :risk_manager,
                  organization: organization)
   end
 

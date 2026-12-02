@@ -6,7 +6,7 @@ RSpec.describe "Detalle de los cambios auditados", type: :request do
   let(:asset) { Asset.create!(organization: organization, asset_type: asset_type, name: "A", criticality: :high) }
   let(:vulnerability) { Vulnerability.create!(title: "v", description: "d", source: "Interno") }
   let(:admin) do
-    User.create!(email: "admin@test.local", password: "faro1234", name: "Admin", role: :admin,
+    User.create!(email: "admin@test.local", password: "Faro#2026", name: "Admin", role: :admin,
                  organization: organization)
   end
   let(:risk) do

@@ -17,7 +17,7 @@ bin/rails server
 ```
 
 Abrir `http://localhost:3000` e iniciar sesión con cualquiera de los usuarios de
-demostración (contraseña `faro1234` para todos):
+demostración (contraseña `Faro#2026` para todos):
 
 | Correo | Rol |
 |---|---|
@@ -29,7 +29,8 @@ demostración (contraseña `faro1234` para todos):
 | direccion@arcanube-demo.test | Consulta (inactivo: no puede iniciar sesión) |
 
 Política de contraseñas (detalle en `docs/metodologia-riesgo.md`, §8): mínimo
-8 caracteres; caducan a los 30 días del último cambio (configurable con
+8 caracteres con mayúscula, minúscula y carácter especial; caducan a los 30
+días del último cambio (configurable con
 `PASSWORD_EXPIRES_AFTER_DAYS`) y entonces hay que definir una nueva, distinta
 de la actual; tras 5 intentos fallidos la cuenta se bloquea 15 minutos; la
 sesión caduca a los 30 minutos sin actividad (configurable con

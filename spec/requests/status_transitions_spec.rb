@@ -7,7 +7,7 @@ RSpec.describe "Cambios de estado del riesgo", type: :request do
   let(:vulnerability) { Vulnerability.create!(title: "v", description: "d", source: "Interno") }
 
   def make(role)
-    User.create!(email: "#{role}@test.local", password: "faro1234", name: role.to_s, role: role,
+    User.create!(email: "#{role}@test.local", password: "Faro#2026", name: role.to_s, role: role,
                  organization: organization)
   end
 

@@ -3,12 +3,12 @@ require "rails_helper"
 RSpec.describe "Usuarios inactivos", type: :request do
   let(:organization) { Organization.create!(name: "Org de prueba") }
   let(:user) do
-    User.create!(email: "u@test.local", password: "faro1234", name: "U", role: :viewer,
+    User.create!(email: "u@test.local", password: "Faro#2026", name: "U", role: :viewer,
                  organization: organization)
   end
 
   def log_in
-    post user_session_path, params: { user: { email: user.email, password: "faro1234" } }
+    post user_session_path, params: { user: { email: user.email, password: "Faro#2026" } }
   end
 
   it "un usuario activo puede iniciar sesión" do

@@ -6,7 +6,7 @@ RSpec.describe "Página Activos", type: :request do
   let!(:dns) { AssetType.create!(name: "Dominio/DNS") }
 
   def make(role)
-    User.create!(email: "#{role}@test.local", password: "faro1234", name: role.to_s.humanize, role: role,
+    User.create!(email: "#{role}@test.local", password: "Faro#2026", name: role.to_s.humanize, role: role,
                  organization: organization)
   end
 

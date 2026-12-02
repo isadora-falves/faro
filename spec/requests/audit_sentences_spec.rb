@@ -6,7 +6,7 @@ RSpec.describe "Detalle legible en Auditoría e Historial", type: :request do
   let(:asset) { Asset.create!(organization: organization, asset_type: asset_type, name: "A", criticality: :high) }
   let(:vulnerability) { Vulnerability.create!(title: "v", description: "d", source: "Interno") }
   let(:marta) do
-    User.create!(email: "marta@test.local", password: "faro1234", name: "Marta Soler", role: :risk_manager,
+    User.create!(email: "marta@test.local", password: "Faro#2026", name: "Marta Soler", role: :risk_manager,
                  organization: organization)
   end
 

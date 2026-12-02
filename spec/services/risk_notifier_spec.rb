@@ -7,7 +7,7 @@ RSpec.describe RiskNotifier do
   let(:vulnerability) { Vulnerability.create!(title: "v", description: "d", source: "Interno") }
 
   def make(role, name, active: true)
-    User.create!(email: "#{name}@test.local", password: "faro1234", name: name, role: role,
+    User.create!(email: "#{name}@test.local", password: "Faro#2026", name: name, role: role,
                  organization: organization, active: active)
   end
 

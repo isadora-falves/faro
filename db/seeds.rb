@@ -12,23 +12,33 @@ organization = Organization.find_or_create_by!(name: "ArcaNube — fintech de pa
   o.sector = "Fintech / Medios de pago"
 end
 
-RiskMethodologyParam.find_or_create_by!(organization: organization, name: "default") do |p|
-  p.likelihood_scale = { "1" => "Rara", "2" => "Improbable", "3" => "Posible", "4" => "Probable", "5" => "Casi segura" }
-  p.impact_scale = { "1" => "Insignificante", "2" => "Menor", "3" => "Moderado", "4" => "Mayor", "5" => "Catastrófico" }
-  p.risk_level_thresholds = RiskMethodologyParam::DEFAULT_THRESHOLDS
-  p.acceptance_criteria = "Bajo: aceptable sin acción adicional. Medio: aceptable con justificación documentada del " \
-                          "risk_owner. Alto: exige plan de tratamiento obligatorio con plazo. Crítico: exige plan " \
-                          "y validación formal del rol validator antes de poder cerrarse o aceptarse."
-end
+methodology_param = RiskMethodologyParam.find_or_initialize_by(organization: organization, name: "default")
+methodology_param.assign_attributes(
+  likelihood_scale: { "1" => "Rara", "2" => "Improbable", "3" => "Posible", "4" => "Probable", "5" => "Casi segura" },
+  impact_scale: { "1" => "Insignificante", "2" => "Menor", "3" => "Moderado", "4" => "Mayor", "5" => "Catastrófico" },
+  risk_level_thresholds: RiskMethodologyParam::DEFAULT_THRESHOLDS,
+  # Apetito de riesgo de ArcaNube: solo el nivel Crítico exige tratamiento obligatorio.
+  acceptance_criteria: "Bajo, Medio y Alto: dentro del apetito de riesgo de la organización, aceptables " \
+                       "sin tratamiento obligatorio (el Medio y el Alto piden justificación documentada " \
+                       "del risk_owner). Crítico: único nivel que exige tratamiento obligatorio, con plazo " \
+                       "y validación formal del rol validator antes de poder cerrarse o aceptarse."
+)
+methodology_param.save!
 
 puts "== Usuarios de demostración =="
+DEMO_PASSWORD = "Faro#2026".freeze unless defined?(DEMO_PASSWORD)
+
 def seed_user(email:, name:, role:, team:, organization:, active: true)
   user = User.find_or_initialize_by(email: email)
   # Contraseña recién cambiada: no caduca durante la presentación
   user.assign_attributes(name: name, role: role, team: team, organization: organization, active: active,
                          password_changed_at: Time.current)
-  user.password = "faro1234" if user.new_record?
-  user.password_confirmation = "faro1234" if user.new_record?
+  # Solo se reasigna si hace falta: si ya es la contraseña de demo, reasignarla
+  # dispararía la validación «distinta de la actual» y rompería el seed.
+  unless user.persisted? && user.valid_password?(DEMO_PASSWORD)
+    user.password = DEMO_PASSWORD
+    user.password_confirmation = DEMO_PASSWORD
+  end
   user.save!
   user
 end
@@ -363,7 +373,7 @@ r6 = upsert_risk(
 seed_control(r6, "C-01", status: :existing, effectiveness: :medium)
 
 puts "== Listo =="
-puts "Usuarios de demo (contraseña para todos: faro1234):"
+puts "Usuarios de demo (contraseña para todos: Faro#2026):"
 puts "  admin@arcanube-demo.test        (admin)"
 puts "  marta.soler@arcanube-demo.test  (risk_manager)"
 puts "  diego.ruiz@arcanube-demo.test   (treatment_owner)"

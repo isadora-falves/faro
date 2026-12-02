@@ -9,7 +9,7 @@ RSpec.describe "Permisos del responsable del riesgo y bloqueo en validación", t
   let(:control) { UnifiedControl.create!(code: "C-01", title: "c", description: "d", control_type: :preventive) }
 
   def make(role, name = role.to_s)
-    User.create!(email: "#{name}@test.local", password: "faro1234", name: name, role: role, organization: organization)
+    User.create!(email: "#{name}@test.local", password: "Faro#2026", name: name, role: role, organization: organization)
   end
 
   let(:manager) { make(:risk_manager) }

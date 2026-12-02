@@ -108,7 +108,7 @@ RSpec.describe "Catálogo normativo ISO/IEC 27001 × DORA", type: :request do
 
   describe "página Catálogo" do
     before do
-      sign_in User.create!(email: "v@test.local", password: "faro1234", name: "V", role: :viewer)
+      sign_in User.create!(email: "v@test.local", password: "Faro#2026", name: "V", role: :viewer)
     end
 
     it "responde con números si la ISO certificada garantiza DORA" do

@@ -4,7 +4,7 @@ RSpec.describe "Bloqueo por intentos fallidos", type: :request do
   include ActiveSupport::Testing::TimeHelpers
 
   let(:user) do
-    User.create!(email: "u@test.local", password: "faro1234", name: "U", role: :viewer,
+    User.create!(email: "u@test.local", password: "Faro#2026", name: "U", role: :viewer,
                  organization: Organization.create!(name: "Org"))
   end
 
@@ -30,7 +30,7 @@ RSpec.describe "Bloqueo por intentos fallidos", type: :request do
     fail_times(5)
     expect(user.reload.access_locked?).to be(true)
 
-    log_in("faro1234")
+    log_in("Faro#2026")
     expect(flash[:alert]).to eq(I18n.t("devise.failure.locked"))
     expect(signed_in?).to be(false)
   end
@@ -39,19 +39,19 @@ RSpec.describe "Bloqueo por intentos fallidos", type: :request do
     fail_times(5)
 
     travel 14.minutes do
-      log_in("faro1234")
+      log_in("Faro#2026")
       expect(signed_in?).to be(false)
     end
 
     travel 15.minutes + 1.second do
-      log_in("faro1234")
+      log_in("Faro#2026")
       expect(signed_in?).to be(true)
     end
   end
 
   it "un inicio de sesión correcto reinicia el contador" do
     fail_times(4)
-    log_in("faro1234")
+    log_in("Faro#2026")
     delete destroy_user_session_path
     fail_times(4)
 

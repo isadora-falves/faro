@@ -21,7 +21,7 @@ RSpec.describe "Exportar registro de riesgos", type: :request do
   let(:threat) { Threat.create!(name: "Caída de proveedor TIC", origin: :industrial) }
 
   def make(role, name)
-    User.create!(email: "#{name.parameterize}@test.local", password: "faro1234", name: name, role: role,
+    User.create!(email: "#{name.parameterize}@test.local", password: "Faro#2026", name: name, role: role,
                  organization: organization)
   end
 

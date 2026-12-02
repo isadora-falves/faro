@@ -19,9 +19,31 @@ RSpec.describe User, type: :model do
 
   describe "validaciones" do
     it "exige nombre" do
-      user = User.new(email: "a@b.com", password: "faro1234", role: :viewer)
+      user = User.new(email: "a@b.com", password: "Faro#2026", role: :viewer)
       expect(user).not_to be_valid
       expect(user.errors[:name]).to be_present
+    end
+
+    describe "complejidad de la contraseña" do
+      def build_with(password)
+        User.new(email: "a@b.com", name: "A", password: password, role: :viewer)
+      end
+
+      it "rechaza una contraseña sin mayúsculas" do
+        expect(build_with("sin#mayus1")).not_to be_valid
+      end
+
+      it "rechaza una contraseña sin minúsculas" do
+        expect(build_with("SIN#MINUS1")).not_to be_valid
+      end
+
+      it "rechaza una contraseña sin carácter especial" do
+        expect(build_with("SinEspecial1")).not_to be_valid
+      end
+
+      it "acepta una contraseña con mayúscula, minúscula y carácter especial" do
+        expect(build_with("Clave#Valida1")).to be_valid
+      end
     end
   end
 end

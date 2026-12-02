@@ -8,7 +8,7 @@ RSpec.describe "Consulta: ficha del riesgo en solo lectura", type: :request do
   let(:control) { UnifiedControl.create!(code: "C1", title: "c", description: "d", control_type: :preventive) }
 
   def make(role)
-    User.create!(email: "#{role}@test.local", password: "faro1234", name: role.to_s, role: role,
+    User.create!(email: "#{role}@test.local", password: "Faro#2026", name: role.to_s, role: role,
                  organization: organization)
   end
 

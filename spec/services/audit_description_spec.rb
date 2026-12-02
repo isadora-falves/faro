@@ -9,7 +9,7 @@ RSpec.describe AuditDescription do
   let(:vulnerability) { Vulnerability.create!(title: "Sin redundancia", description: "d", source: "Interno") }
 
   def make(role, name)
-    User.create!(email: "#{name.parameterize}@test.local", password: "faro1234", name: name, role: role,
+    User.create!(email: "#{name.parameterize}@test.local", password: "Faro#2026", name: name, role: role,
                  organization: organization)
   end
 

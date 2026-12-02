@@ -4,11 +4,11 @@ RSpec.describe "Caducidad de la contraseña", type: :request do
   include ActiveSupport::Testing::TimeHelpers
 
   let!(:user) do
-    User.create!(email: "u@test.local", password: "faro1234", name: "U", role: :viewer,
+    User.create!(email: "u@test.local", password: "Faro#2026", name: "U", role: :viewer,
                  organization: Organization.create!(name: "Org"))
   end
 
-  def log_in(password = "faro1234")
+  def log_in(password = "Faro#2026")
     post user_session_path, params: { user: { email: user.email, password: password } }
   end
 
@@ -29,7 +29,7 @@ RSpec.describe "Caducidad de la contraseña", type: :request do
         user.update!(name: "Otro nombre")
         expect(user.reload.password_changed_at).to be < 9.days.ago
 
-        user.update!(password: "otra-clave", password_confirmation: "otra-clave")
+        user.update!(password: "Otra#Clave1", password_confirmation: "Otra#Clave1")
         expect(user.reload.password_changed_at).to be_within(1.minute).of(Time.current)
       end
     end
@@ -71,7 +71,7 @@ RSpec.describe "Caducidad de la contraseña", type: :request do
 
     it "no acepta la misma contraseña" do
       log_in
-      change_password("faro1234")
+      change_password("Faro#2026")
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include("La nueva contraseña debe ser distinta de la actual")
       expect(user.reload.password_expired?).to be(true)
@@ -81,20 +81,20 @@ RSpec.describe "Caducidad de la contraseña", type: :request do
       log_in
       change_password("corta12")
       expect(response).to have_http_status(:unprocessable_entity)
-      change_password("nueva-clave", "otra-cosa")
+      change_password("Nueva#Clave1", "otra-cosa")
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(user.reload.valid_password?("faro1234")).to be(true)
+      expect(user.reload.valid_password?("Faro#2026")).to be(true)
     end
 
     it "con una contraseña nueva sigue con la sesión abierta y ya puede usar el sistema" do
       log_in
-      change_password("nueva-clave")
+      change_password("Nueva#Clave1")
       expect(response).to redirect_to(root_path)
 
       get risks_path
       expect(response).to have_http_status(:ok)
       expect(user.reload).to have_attributes(password_expired?: false)
-      expect(user.valid_password?("nueva-clave")).to be(true)
+      expect(user.valid_password?("Nueva#Clave1")).to be(true)
     end
   end
 

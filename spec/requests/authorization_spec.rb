@@ -10,23 +10,23 @@ RSpec.describe "Autorización entre papéis", type: :request do
   end
 
   let(:risk_manager) do
-    User.create!(email: "rm@test.local", password: "faro1234", name: "Gestora", role: :risk_manager,
+    User.create!(email: "rm@test.local", password: "Faro#2026", name: "Gestora", role: :risk_manager,
                  organization: organization)
   end
   let(:treatment_owner_a) do
-    User.create!(email: "to_a@test.local", password: "faro1234", name: "Responsable A", role: :treatment_owner,
+    User.create!(email: "to_a@test.local", password: "Faro#2026", name: "Responsable A", role: :treatment_owner,
                  organization: organization)
   end
   let(:treatment_owner_b) do
-    User.create!(email: "to_b@test.local", password: "faro1234", name: "Responsable B", role: :treatment_owner,
+    User.create!(email: "to_b@test.local", password: "Faro#2026", name: "Responsable B", role: :treatment_owner,
                  organization: organization)
   end
   let(:validator) do
-    User.create!(email: "val@test.local", password: "faro1234", name: "Validadora", role: :validator,
+    User.create!(email: "val@test.local", password: "Faro#2026", name: "Validadora", role: :validator,
                  organization: organization)
   end
   let(:viewer) do
-    User.create!(email: "view@test.local", password: "faro1234", name: "Consulta", role: :viewer,
+    User.create!(email: "view@test.local", password: "Faro#2026", name: "Consulta", role: :viewer,
                  organization: organization)
   end
 

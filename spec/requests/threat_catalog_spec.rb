@@ -7,7 +7,7 @@ RSpec.describe "Catálogo de amenazas", type: :request do
   let!(:asset) { Asset.create!(organization: organization, asset_type: asset_type, name: "A", criticality: :high) }
   let!(:vulnerability) { Vulnerability.create!(title: "v", description: "d", source: "Interno") }
   let(:manager) do
-    User.create!(email: "rm@test.local", password: "faro1234", name: "Gestora", role: :risk_manager,
+    User.create!(email: "rm@test.local", password: "Faro#2026", name: "Gestora", role: :risk_manager,
                  organization: organization)
   end
 
