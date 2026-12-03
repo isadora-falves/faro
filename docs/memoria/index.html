@@ -206,7 +206,7 @@
 
   <section class="block">
     <h2 class="sec">3. Metodología de mapeo y evaluación del grado de equivalencia</h2>
-    <p class="draft-note">Borrador de partida — pendiente de revisión (Alex).</p>
+    <p class="draft-note">16 filas verificadas contra el texto oficial de ambas normas (ISO/IEC 27002:2022 y OJ L 333, 27.12.2022 de la DORA) — el resto sigue pendiente de contraste manual (Alex). Un caso (A.8.12, enmascaramiento/DLP) queda abierto a su criterio: la relación con la exigencia general de confidencialidad de la DORA es plausible, pero ningún artículo la exige de forma explícita.</p>
     <p>Cada correspondencia del crosswalk se clasifica en <strong>Total</strong> (alcance y exigencias sustancialmente equivalentes), <strong>Parcial</strong> (comparten finalidad pero difieren en alcance o contenido) o <strong>Inexistente</strong> (sin correspondencia significativa), con su justificación documentada y la <strong>dirección de la exigencia</strong> (equivalentes, ISO exige más, DORA exige más, o alcance distinto).</p>
     <p>A partir de ahí, cada requisito y cada control del catálogo unificado se clasifica como:</p>
     <ul>
@@ -214,7 +214,7 @@
       <li><strong>Complementario:</strong> correspondencia Parcial, o un control del catálogo cubre requisitos de ambos marcos a la vez.</li>
       <li><strong>Específico:</strong> sin equivalente en el otro marco, o exige de más en una correspondencia Inexistente (p.&nbsp;ej. las pruebas TLPT del Art.&nbsp;26 de DORA frente a la revisión independiente de la ISO A.5.35).</li>
     </ul>
-    <p>Las 29 correspondencias del crosswalk (también disponibles en <code>db/seed_data/crosswalk.csv</code> y en la página Catálogo de la aplicación):</p>
+    <p>Las 44 correspondencias del crosswalk (también disponibles en <code>db/seed_data/crosswalk.csv</code> y en la página Catálogo de la aplicación):</p>
     <table class="crosswalk-full">
       <thead><tr><th>ISO/IEC 27001</th><th>DORA</th><th>Grado</th><th>Por qué</th></tr></thead>
       <tbody>
@@ -227,7 +227,7 @@
       <tr><td>A.8.2</td><td>Art.9.4.c</td><td>Parcial</td><td>DORA sólo establece el principio de limitación de accesos; ISO detalla la gestión de privilegios.</td></tr>
       <tr><td>A.8.20</td><td>Art.9.4.b</td><td>Parcial</td><td>Finalidad común; DORA añade expresamente mecanismos para aislar automáticamente activos afectados en un ciberataque.</td></tr>
       <tr><td>A.8.9</td><td>Art.7</td><td>Parcial</td><td>DORA exige sistemas fiables, con capacidad suficiente y resilientes; la configuración segura es un medio, no una exigencia explícita del Reglamento.</td></tr>
-      <tr><td>A.8.24</td><td>Art.9.4.d</td><td><strong>Total</strong></td><td>Ambos exigen cifrado basado en la clasificación de datos y la apreciación de riesgos y protección de claves, con un nivel de abstracción equivalente.</td></tr>
+      <tr><td>A.8.24</td><td>Art.9.4.d</td><td>Parcial</td><td>A.8.24 cubre solo la mitad del Art.9.4.d: la protección de claves criptográficas. La mitad de autenticación robusta la cubre A.8.5, no A.8.24 (verificado contra el texto oficial de ambas normas).</td></tr>
       <tr><td>A.8.8</td><td>Art.9.4.f</td><td><strong>Total</strong></td><td>Ambos exigen políticas documentadas de gestión de parches y actualizaciones. Equivalentes a nivel del Reglamento.</td></tr>
       <tr><td>A.8.29</td><td>Art.25</td><td>Parcial</td><td>DORA incluye revisiones de código y pruebas de escenarios en las pruebas de resiliencia; ISO las sitúa en el ciclo de desarrollo.</td></tr>
       <tr><td>A.8.32</td><td>Art.9.4.e</td><td><strong>Total</strong></td><td>DORA exige gestión de cambios TIC documentada, basada en riesgo y controlada; ISO 8.32 cubre el mismo contenido.</td></tr>
@@ -247,14 +247,29 @@
       <tr><td>A.5.35</td><td>Art.26</td><td>Inexistente</td><td>ISO exige revisiones independientes de la seguridad, pero no pruebas de penetración guiadas por amenazas en producción (TLPT, marco TIBER-EU) cada tres años: requisito específico de DORA.</td></tr>
       <tr><td>A.8.24</td><td>Art.9.2</td><td>Parcial</td><td>La ISO regula el uso de la criptografía, uno de los medios para proteger los datos; DORA exige un objetivo más amplio: proteger disponibilidad, autenticidad, integridad y confidencialidad de los datos en reposo, en uso y en tránsito, y la disponibilidad de los sistemas. Cumplir A.8.24 contribuye, pero no basta.</td></tr>
       <tr><td>A.5.35</td><td>Art.24</td><td>Parcial</td><td>Ambos piden verificación independiente y periódica, pero la ISO revisa el sistema de gestión a intervalos planificados sin exigir pruebas técnicas; DORA exige un programa de pruebas de resiliencia basado en el riesgo, al menos anuales, de los sistemas que soportan funciones críticas o importantes.</td></tr>
+      <tr><td>A.5.1</td><td>Art.5</td><td>Parcial</td><td>Ambos exigen una política de seguridad aprobada por la alta dirección, pero el Art.5 exige además roles de gobierno TIC definidos, presupuesto, formación obligatoria del órgano de dirección y tolerancia al riesgo.</td></tr>
+      <tr><td>A.5.16</td><td>Art.9.4.c</td><td>Parcial</td><td>DORA exige límites al acceso físico y lógico; ISO detalla todo el ciclo de vida de la identidad (unicidad, identidades compartidas, baja oportuna), que excede lo exigido por DORA.</td></tr>
+      <tr><td>A.5.17</td><td>Art.9.4.d</td><td>Parcial</td><td>Cubre la gestión del ciclo de vida de contraseñas y credenciales, parte de la autenticación robusta que exige el Art.9.4.d; DORA no detalla estas reglas.</td></tr>
+      <tr><td>A.5.21</td><td>Art.28</td><td>Parcial</td><td>DORA exige registro formal de todos los contratos TIC, evaluación de riesgo previa y derechos de terminación obligatorios que A.5.21 no exige; ISO sí detalla trazabilidad y verificación anti-manipulación que DORA no especifica.</td></tr>
+      <tr><td>A.5.23</td><td>Art.30</td><td>Parcial</td><td>Ambos regulan el contenido del acuerdo con el proveedor cloud, pero el Art.30 impone elementos contractuales mínimos obligatorios por ley; A.5.23 es orientación, no exigencia normativa.</td></tr>
+      <tr><td>A.5.29</td><td>Art.11</td><td>Parcial</td><td>Ambos exigen mantener la seguridad durante una interrupción, pero el Art.11 exige además pruebas anuales obligatorias, función de gestión de crisis y auditoría independiente de los planes.</td></tr>
+      <tr><td>A.8.1</td><td>Art.9.2</td><td>Parcial</td><td>El Art.9.2 exige políticas de seguridad TIC que garanticen la CID de los datos; A.8.1 detalla controles específicos de endpoint (BYOD, cifrado, borrado remoto) muy por encima del principio general de DORA.</td></tr>
+      <tr><td>A.8.5</td><td>Art.9.4.d</td><td>Parcial</td><td>Homólogo directo de la autenticación robusta (MFA, inicio de sesión seguro, protección contra fuerza bruta) que exige el Art.9.4.d. No cubre la protección de claves, que corresponde a A.8.24.</td></tr>
+      <tr><td>A.8.7</td><td>Art.10</td><td>Parcial</td><td>El Art.10 exige detectar rápidamente actividad anómala y alertar; A.8.7 es la implementación técnica específica para malware, con un detalle muy superior al principio general de DORA.</td></tr>
+      <tr><td>A.8.14</td><td>Art.12</td><td>Parcial</td><td>El Art.12.4 exige explícitamente capacidades TIC redundantes (no microempresas); A.8.14 detalla la implementación (centros separados, balanceo de carga, pruebas de failover) muy por encima de lo exigido.</td></tr>
+      <tr><td>A.8.15</td><td>Art.10</td><td>Parcial</td><td>El Art.10 exige mecanismos de detección con alertas automáticas; el registro de eventos es la base técnica de esa detección, con mucho más detalle que el principio general de DORA.</td></tr>
+      <tr><td>A.8.22</td><td>Art.9.4.b</td><td>Parcial</td><td>El Art.9.4.b exige diseño de red basado en riesgo con aislamiento automático de activos afectados; A.8.22 detalla dominios de red, gateways y segregación inalámbrica muy por encima del principio general.</td></tr>
+      <tr><td>A.8.25</td><td>Art.25</td><td>Parcial</td><td>El Art.25 exige solo pruebas (evaluaciones de vulnerabilidad, revisión de código); A.8.25 exige además fases de requisitos, diseño y repositorios seguros que DORA no exige.</td></tr>
+      <tr><td>A.8.26</td><td>Art.25</td><td>Parcial</td><td>El Art.25 exige pruebas del software; A.8.26 exige identificar y aprobar requisitos de seguridad antes de desarrollar o adquirir la aplicación, fase que DORA no exige explícitamente.</td></tr>
+      <tr><td>A.8.28</td><td>Art.25</td><td>Parcial</td><td>El Art.25 solo menciona la revisión de código como un método de prueba entre varios; A.8.28 exige codificación segura como práctica continua de desarrollo, no solo verificación puntual.</td></tr>
       </tbody>
     </table>
     <div class="metric-row">
       <div class="metric-card"><div class="num">70</div><div class="lbl">REQUISITOS (47 ISO + 23 DORA)</div></div>
-      <div class="metric-card"><div class="num">29</div><div class="lbl">CORRESPONDENCIAS</div></div>
+      <div class="metric-card"><div class="num">44</div><div class="lbl">CORRESPONDENCIAS</div></div>
       <div class="metric-card"><div class="num">23 / 81</div><div class="lbl">CONTROLES / ENLACES</div></div>
     </div>
-    <p>El lado DORA se verificó artículo por artículo contra una fuente secundaria del texto oficial (23/23 correctos, 2 matices menores — ver §8); el lado ISO queda pendiente de contrastar contra el texto oficial (de pago), tarea manual que no admite atajos.</p>
+    <p>El lado DORA se verificó artículo por artículo contra una fuente secundaria del texto oficial (23/23 correctos, 2 matices menores — ver §8). El lado ISO se contrastó contra el texto oficial (ISO/IEC 27002:2022, ejemplar con licencia) para las 16 filas nuevas o corregidas de esta sección; el resto de las correspondencias originales sigue pendiente de ese mismo contraste manual.</p>
   </section>
 
   <section class="block">
@@ -423,11 +438,11 @@
   <section class="block">
     <h2 class="sec">8. Pruebas de funcionamiento, evidencias y resultados</h2>
     <div class="metric-row">
-      <div class="metric-card"><div class="num">298</div><div class="lbl">TESTS AUTOMÁTICOS, 0 FALLOS</div></div>
+      <div class="metric-card"><div class="num">304</div><div class="lbl">TESTS AUTOMÁTICOS, 0 FALLOS</div></div>
       <div class="metric-card"><div class="num">23 / 23</div><div class="lbl">ARTÍCULOS DORA VERIFICADOS</div></div>
       <div class="metric-card"><div class="num">5 / 5</div><div class="lbl">ROLES PROBADOS EN PRODUCCIÓN</div></div>
     </div>
-    <p>Suite de RSpec con 298 tests pasando, incluidos tests de request que prueban la restricción de acceso de forma efectiva: un responsable de tratamiento que intenta abrir un riesgo ajeno recibe un 404 real del servidor (ni siquiera revela que el riesgo existe), no una interfaz que simplemente oculta el botón.</p>
+    <p>Suite de RSpec con 304 tests pasando, incluidos tests de request que prueban la restricción de acceso de forma efectiva: un responsable de tratamiento que intenta abrir un riesgo ajeno recibe un 404 real del servidor (ni siquiera revela que el riesgo existe), no una interfaz que simplemente oculta el botón.</p>
     <p><strong>Verificación manual:</strong> inicio de sesión y recorrido completo con los 5 perfiles de demostración, confirmando que el panel cambia según el rol; descarga del informe en PDF; exportación a CSV y Excel.</p>
     <p><strong>Despliegue probado de extremo a extremo:</strong> tras detectar que el PDF fallaba en producción (librerías del sistema faltantes y un problema de permisos en la extracción del binario de wkhtmltopdf, §6), se reconstruyó la imagen Docker y se verificó la generación del PDF corriendo como el mismo usuario sin privilegios que usa producción.</p>
     <p><strong>Verificación normativa:</strong> el lado DORA del crosswalk se contrastó artículo por artículo contra una fuente secundaria del texto oficial (EUR-Lex bloqueó el acceso automático) — 23 de 23 artículos correctos, con 2 matices menores de redacción. El lado ISO sigue pendiente de contrastar contra el texto oficial, al ser contenido de pago.</p>
@@ -480,9 +495,9 @@
     <h3 class="subsec">a) Específicos de ISO/IEC 27001 (sin equivalente en DORA)</h3>
     <table>
       <tr><th>Código</th><th>Título</th><th>Qué exige</th></tr>
-      <tr><td>A.5.34</td><td>Privacidad y protección de datos personales</td><td>Identificar y cumplir los requisitos de privacidad y protección de datos personales.</td></tr>
-      <tr><td>A.8.11</td><td>Enmascaramiento de datos</td><td>Enmascarar datos según la política de control de acceso y requisitos de negocio y legales.</td></tr>
-      <tr><td>A.8.12</td><td>Prevención de la fuga de datos</td><td>Aplicar medidas de prevención de fuga de datos a sistemas, redes y dispositivos con información sensible.</td></tr>
+      <tr><td>A.5.34</td><td>Privacidad y protección de datos personales</td><td>Identificar y cumplir los requisitos de privacidad y protección de datos personales. Verificado: ninguno de los artículos DORA revisados (5, 9-12, 25, 26, 28, 30) regula privacidad/PII — es competencia del RGPD, no de DORA.</td></tr>
+      <tr><td>A.8.11</td><td>Enmascaramiento de datos</td><td>Enmascarar datos según la política de control de acceso y requisitos de negocio y legales. Verificado: ningún artículo DORA exige enmascaramiento o anonimización como técnica.</td></tr>
+      <tr><td>A.8.12</td><td>Prevención de la fuga de datos</td><td>Aplicar medidas de prevención de fuga de datos a sistemas, redes y dispositivos con información sensible. <strong>Pendiente de confirmar</strong>: la relación con la exigencia general de confidencialidad de la DORA (Art.9.2) es plausible, pero ningún artículo exige DLP de forma explícita — abierto al criterio de Alex.</td></tr>
     </table>
 
     <h3 class="subsec">b) Específicos de DORA (sin equivalente en ISO/IEC 27001)</h3>

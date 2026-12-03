@@ -22,7 +22,7 @@ RSpec.describe "Catálogo normativo ISO/IEC 27001 × DORA", type: :request do
     it "carga solo ISO 27001 y DORA, con los números del análisis" do
       expect(Framework.pluck(:code)).to contain_exactly("ISO27001", "DORA")
       expect(FrameworkRequirement.joins(:framework).group("frameworks.code").count).to eq("ISO27001" => 47, "DORA" => 23)
-      expect([RequirementCrosswalk.count, UnifiedControl.count, ControlRequirementLink.count]).to eq([29, 23, 81])
+      expect([RequirementCrosswalk.count, UnifiedControl.count, ControlRequirementLink.count]).to eq([44, 23, 81])
     end
 
     it "cita DORA por apartado y retira el «Art.9» genérico" do
@@ -30,9 +30,9 @@ RSpec.describe "Catálogo normativo ISO/IEC 27001 × DORA", type: :request do
       expect(FrameworkRequirement.exists?(code: "Art.9")).to be(false)
     end
 
-    it "marca todos los textos para verificar y no arrastra contenido de PCI DSS ni de KronoPay" do
+    it "marca todos los textos como verificados o pendientes de verificar, y no arrastra contenido de PCI DSS ni de KronoPay" do
       expect(FrameworkRequirement.pluck(:summary)).to all(start_with("[VERIFICAR"))
-      expect(RequirementCrosswalk.pluck(:justification)).to all(start_with("[VERIFICAR"))
+      expect(RequirementCrosswalk.pluck(:justification)).to all(start_with("[VERIFICAR").or(start_with("[Verificado")))
       expect(UnifiedControl.pluck(:description)).to all(start_with("[VERIFICAR"))
       texts = Dir[Rails.root.join("db/seed_data/*.csv")].map { |f| File.read(f) }.join
       expect(texts).not_to match(/\b(PCI|KronoPay|CDE|PAN|ASV|HSM)\b|Banco de España/)
@@ -76,8 +76,13 @@ RSpec.describe "Catálogo normativo ISO/IEC 27001 × DORA", type: :request do
     it "A.8.24 ↔ Art.9.2 y A.5.35 ↔ Art.24 son parciales: DORA exige más" do
       expect(crosswalk("A.8.24", "Art.9.2")).to have_attributes(equivalence_degree: "partial", direction: "b_stricter")
       expect(crosswalk("A.5.35", "Art.24")).to have_attributes(equivalence_degree: "partial", direction: "b_stricter")
-      expect(RequirementCrosswalk.partial.count).to eq(24)
-      expect(RequirementCrosswalk.b_stricter.count).to eq(16)
+      expect(RequirementCrosswalk.partial.count).to eq(40)
+      expect(RequirementCrosswalk.b_stricter.count).to eq(21)
+    end
+
+    it "A.8.24 ↔ Art.9.4.d deja de ser total: solo cubre la mitad de protección de claves" do
+      expect(crosswalk("A.8.24", "Art.9.4.d")).to have_attributes(equivalence_degree: "partial", direction: "b_stricter")
+      expect(crosswalk("A.8.5", "Art.9.4.d")).to have_attributes(equivalence_degree: "partial", direction: "a_stricter")
     end
 
     it "A.5.35 ↔ Art.26 (TLPT) es inexistente" do
@@ -87,8 +92,8 @@ RSpec.describe "Catálogo normativo ISO/IEC 27001 × DORA", type: :request do
 
   describe "clasificación" do
     it "cuenta duplicidades, complementarios y específicos por marco" do
-      expect(catalog.counts("ISO27001")).to eq(duplicate: 4, complementary: 40, specific: 3)
-      expect(catalog.counts("DORA")).to eq(duplicate: 4, complementary: 18, specific: 1)
+      expect(catalog.counts("ISO27001")).to eq(duplicate: 3, complementary: 41, specific: 3)
+      expect(catalog.counts("DORA")).to eq(duplicate: 3, complementary: 19, specific: 1)
       expect(catalog.specific_requirements("ISO27001").map(&:code)).to eq(%w[A.5.34 A.8.11 A.8.12])
       expect(catalog.specific_requirements("DORA").map(&:code)).to eq(%w[Art.26])
     end
@@ -100,8 +105,8 @@ RSpec.describe "Catálogo normativo ISO/IEC 27001 × DORA", type: :request do
 
     it "clasifica los controles" do
       relationships = catalog.controls.to_h { |c| [c.code, catalog.control_relationship(c)] }
-      expect(relationships.values.tally).to eq(duplicate: 4, complementary: 18, specific: 1)
-      expect(relationships.select { |_, r| r == :duplicate }.keys).to contain_exactly("C-10", "C-13", "C-16", "C-18")
+      expect(relationships.values.tally).to eq(duplicate: 3, complementary: 19, specific: 1)
+      expect(relationships.select { |_, r| r == :duplicate }.keys).to contain_exactly("C-13", "C-16", "C-18")
       expect(relationships["C-11"]).to eq(:specific)
     end
   end
@@ -115,8 +120,8 @@ RSpec.describe "Catálogo normativo ISO/IEC 27001 × DORA", type: :request do
       get catalogo_path
       summary = Nokogiri::HTML(response.body).at_css("[data-catalog-summary]").text.squish
       expect(summary).to include("¿La ISO 27001 certificada garantiza cumplir con DORA?",
-                                 "De los 23 requisitos DORA mapeados, 4 tienen un equivalente total",
-                                 "18 solo uno parcial", "1 no tiene equivalente (específico: Art.26")
+                                 "De los 23 requisitos DORA mapeados, 3 tienen un equivalente total",
+                                 "19 solo uno parcial", "1 no tiene equivalente (específico: Art.26")
     end
 
     it "filtra el crosswalk por relación" do
@@ -126,7 +131,7 @@ RSpec.describe "Catálogo normativo ISO/IEC 27001 × DORA", type: :request do
       expect(rows.first.text.squish).to include("A.5.35", "Art.26", "Inexistente", "DORA exige más", "Específico")
 
       get catalogo_path(relacion: "duplicate")
-      expect(Nokogiri::HTML(response.body).css("[data-crosswalk] tbody tr").size).to eq(4)
+      expect(Nokogiri::HTML(response.body).css("[data-crosswalk] tbody tr").size).to eq(3)
     end
 
     it "muestra los requisitos específicos y la relación y cobertura de cada control" do
@@ -150,7 +155,7 @@ RSpec.describe "Catálogo normativo ISO/IEC 27001 × DORA", type: :request do
       expect(FrameworkRequirement.exists?(obsolete.id)).to be(false)
       expect(UnifiedControl.exists?(unused.id)).to be(false)
       expect(UnifiedControl.exists?(used.id)).to be(true)
-      expect(RequirementCrosswalk.count).to eq(29)
+      expect(RequirementCrosswalk.count).to eq(44)
     end
   end
 end
