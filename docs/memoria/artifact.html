@@ -157,7 +157,7 @@
   </div>
   <div class="cover-infobox">
     <div class="label">INTEGRANTES</div>
-    <div class="val">Isadora Fonseca Alves · Damodar Alexander Chettani Benites · Raí [apellido]</div>
+    <div class="val">Isadora Fonseca Alves · Damodar Alexander Chettani Benites · Raí Vasconcelos Araújo</div>
     <div class="label">FECHA DE ENTREGA</div>
     <div class="val">[completar — viernes o miércoles, según vote el equipo]</div>
   </div>
@@ -191,40 +191,55 @@
   <div class="masthead-eyebrow">MÁSTER EN CIBERSEGURIDAD · GRC CHALLENGE</div>
   <h1>Memoria técnica · Faro</h1>
   <div class="byline">
-    <b>Autoras/es:</b> Isadora Fonseca Alves · Damodar Alexander Chettani Benites · Raí [apellido] &nbsp;·&nbsp;
-    <b>Entrega:</b> [fecha] &nbsp;·&nbsp;
+    <b>Autoras/es:</b> Isadora Fonseca Alves · Damodar Alexander Chettani Benites · Raí Vasconcelos Araújo &nbsp;·&nbsp;
+    <b>Entrega:</b> [completar — viernes o miércoles, según vote el equipo hoy a las 16h] &nbsp;·&nbsp;
     <b>Repositorio:</b> <code>github.com/isadora-falves/faro</code>
   </div>
   <hr class="masthead-rule">
 
   <section class="block">
     <h2 class="sec">1. Contexto, características y necesidades de seguridad</h2>
-    <p><strong>ArcaNube</strong> es una fintech de pagos ficticia con sede en Valencia. Opera <strong>ArcaPedidos</strong>, un servicio cloud de pedidos B2B que conecta a 4.000 comercios con sus operadores logísticos; los pagos se procesan a través de un proveedor externo de tokenización de tarjetas (ArcaNube no almacena datos de tarjeta, por lo que PCI&nbsp;DSS queda fuera de alcance).</p>
-    <p>ArcaNube ya cuenta con la certificación <strong>ISO/IEC 27001:2022</strong>. Está cerrando dos contratos que cambian su perfil regulatorio: una <strong>entidad financiera</strong> (confirma la aplicabilidad directa de <strong>DORA</strong>) y un <strong>ayuntamiento</strong> (activaría el ENS, fuera del alcance de este trabajo).</p>
-    <p><strong>Activos principales:</strong> ArcaPedidos (servicio cloud, crítico), base de datos de clientes (crítico), proveedor de pagos/tokenización (crítico, proveedor TIC bajo DORA Art.&nbsp;28) y panel de soporte interno (medio).</p>
-    <p><strong>Equipo de ciberseguridad</strong> (usuarios de demostración de Faro): Admin, Gestor de riesgos, Responsable de tratamiento, Validador y Consulta — los cinco perfiles que el registro de riesgos debe diferenciar.</p>
-    <p><strong>Necesidades de seguridad:</strong> saber en todo momento qué riesgos son críticos y qué tratamientos están vencidos sin depender de hojas de cálculo dispersas; justificar ante la dirección que la certificación ISO no basta por sí sola para DORA; garantizar que cada persona accede solo a lo que le corresponde; dejar evidencia auditable de cada cambio.</p>
+    <p><strong>ArcaNube</strong> es una fintech de pagos ficticia con sede en Valencia. Su servicio principal, <strong>ArcaPedidos</strong>, es una plataforma cloud B2B que conecta a más de 4.000 comercios con sus operadores logísticos para la gestión integral de pedidos y operaciones asociadas. El procesamiento de pagos se realiza mediante un proveedor externo especializado en tokenización de tarjetas, por lo que la organización no almacena, procesa ni transmite directamente datos de tarjeta y el cumplimiento de PCI&nbsp;DSS queda fuera del alcance de este trabajo.</p>
+    <p>La organización dispone de un sistema de gestión de seguridad de la información certificado conforme a <strong>ISO/IEC 27001:2022</strong>. Por su propia naturaleza de fintech de pagos, ArcaNube ya se encuentra dentro del ámbito de aplicación de <strong>DORA</strong> — no por un contrato puntual, sino por la actividad regulada que presta. No obstante, la firma de nuevos contratos con una entidad financiera y con una administración pública introduce requisitos adicionales que modifican significativamente el contexto operativo de la organización y hacen más urgente evaluar su grado real de preparación. En particular, la relación con una entidad financiera exige demostrar el grado de alineamiento con DORA y determinar qué capacidades adicionales son necesarias para satisfacer los requisitos de resiliencia operativa digital exigidos en el sector financiero. Por su parte, la contratación con una administración pública podría requerir la adopción futura del Esquema Nacional de Seguridad (ENS), aunque este aspecto queda fuera del alcance del presente proyecto.</p>
+    <p>Desde la perspectiva de gestión de riesgos, los activos más relevantes de la organización son:</p>
+    <ul>
+      <li><strong>ArcaPedidos</strong>, considerado un servicio crítico por constituir el núcleo de negocio y estar directamente vinculado a la disponibilidad del servicio ofrecido a clientes.</li>
+      <li><strong>La base de datos de clientes</strong>, clasificada como crítica por contener información comercial y operativa esencial para la prestación del servicio.</li>
+      <li><strong>El proveedor externo de pagos y tokenización</strong>, considerado un proveedor TIC crítico debido a la dependencia operativa existente y a la importancia que la gestión del riesgo de terceros adquiere en DORA.</li>
+      <li><strong>El panel interno de soporte</strong>, clasificado con criticidad media al dar soporte a las operaciones internas de la organización.</li>
+    </ul>
+    <p>La gestión de la seguridad se apoya en distintos perfiles funcionales que representan las responsabilidades clave dentro del ciclo de vida del riesgo: Administrador, Gestor de Riesgos, Responsable de Tratamiento, Validador y Consulta. Estos perfiles son utilizados por la plataforma Faro para implementar la segregación de funciones y garantizar que cada usuario únicamente puede ejecutar las acciones acordes con sus responsabilidades.</p>
+    <p>A partir de este contexto se identifican cuatro necesidades principales de seguridad y cumplimiento. En primer lugar, disponer de una visión centralizada y actualizada de los riesgos críticos que afectan a la organización. En segundo lugar, controlar el estado de los planes de tratamiento y detectar de forma temprana acciones vencidas o pendientes. En tercer lugar, demostrar de forma objetiva qué requisitos cubiertos por ISO/IEC 27001:2022 pueden reutilizarse para apoyar el cumplimiento de DORA y cuáles constituyen brechas regulatorias que requieren medidas adicionales. Por último, garantizar la trazabilidad completa de las operaciones realizadas sobre el registro de riesgos mediante evidencias auditables que permitan responder a auditorías internas, auditorías de certificación y futuras revisiones regulatorias.</p>
+    <p>En este escenario surge Faro, una plataforma de gestión de riesgos y cumplimiento diseñada para proporcionar trazabilidad entre requisitos normativos, controles de seguridad, riesgos identificados y tratamientos aplicados, facilitando la transición desde un enfoque basado exclusivamente en cumplimiento normativo hacia un modelo integrado de gobierno, riesgo y cumplimiento (GRC).</p>
   </section>
 
   <section class="block">
     <h2 class="sec">2. Selección y justificación de los marcos normativos</h2>
-    <p class="draft-note">Borrador de partida — pendiente de revisión con criterio propio (Alex).</p>
-    <p>Se eligieron <strong>ISO/IEC 27001:2022 y DORA</strong> (Reglamento (UE) 2022/2554). ArcaNube ya tiene la ISO certificada; la pregunta que plantea el propio reto —¿tener la ISO certificada garantiza cumplir DORA?— se responde con el crosswalk: no del todo. DORA exige explícitamente la gestión de proveedores TIC críticos (Art.&nbsp;28), la notificación de incidentes graves al supervisor (Art.&nbsp;19) y pruebas periódicas de resiliencia operativa digital, incluidas TLPT (Art.&nbsp;26) — obligaciones que la ISO no cubre con el mismo nivel de especificidad regulatoria, y DORA es de aplicación directa a una fintech (a diferencia de la ISO, que es voluntaria).</p>
-    <p>Se descartaron dos alternativas tras un análisis previo: <strong>NIST CSF 2.0</strong>, por ser en gran medida redundante en alcance con ISO 27001 sin aportar una obligación regulatoria propia en este contexto; y el <strong>ENS</strong> (Esquema Nacional de Seguridad), que aplica al sector público y a sus proveedores — encajaría si ArcaNube dependiera de un contrato con una administración, pero no es el escenario elegido para esta entrega.</p>
-    <p>Se usa la <strong>CCN-STIC 825</strong> (equivalencia ISO 27001↔ENS ya publicada por el CCN) como referencia metodológica para el criterio de clasificación del grado de equivalencia (§3), aunque el escenario final sea ISO+DORA y no ISO+ENS.</p>
+    <p>Para el presente proyecto se han seleccionado ISO/IEC 27001:2022 y DORA (Reglamento (UE) 2022/2554) como marcos de referencia para el análisis de cumplimiento y gestión de riesgos. Esta elección responde al contexto operativo de ArcaNube, una organización que ya dispone de un Sistema de Gestión de Seguridad de la Información certificado conforme a ISO/IEC 27001 y que debe evaluar su grado de preparación ante los requisitos de resiliencia operativa digital exigidos en el sector financiero.</p>
+    <p>La selección de ambos marcos permite responder a la cuestión central del proyecto: <strong>¿es suficiente una certificación ISO/IEC 27001:2022 para cumplir con DORA?</strong> Para ello se ha desarrollado un análisis de correspondencias (crosswalk) entre los controles y requisitos de ambas normas, identificando los ámbitos en los que existe equivalencia, cobertura parcial o ausencia de cobertura.</p>
+    <p>Los resultados obtenidos muestran que, si bien ISO/IEC 27001 proporciona una base sólida para la gestión de la seguridad de la información, no cubre con el mismo nivel de detalle determinadas obligaciones regulatorias introducidas por DORA. Entre ellas destacan la gestión y supervisión de proveedores TIC críticos (artículo 28), los procedimientos específicos de notificación de incidentes graves relacionados con las TIC (artículo 19) y las pruebas avanzadas de resiliencia operativa digital, incluyendo las pruebas de penetración guiadas por amenazas (TLPT) reguladas en el artículo 26. Estas materias requieren medidas adicionales que exceden el alcance habitual de una certificación ISO/IEC 27001.</p>
+    <p>La adopción de DORA se justifica por la actividad de ArcaNube dentro del ecosistema financiero digital y por la necesidad de demostrar a clientes y partes interesadas la capacidad de gestionar riesgos tecnológicos, dependencias de terceros y requisitos de resiliencia operativa alineados con las expectativas regulatorias del sector. En consecuencia, ISO/IEC 27001 y DORA constituyen un binomio adecuado para analizar tanto las capacidades de seguridad ya implantadas como las brechas de cumplimiento que deben abordarse.</p>
+    <p>Durante la fase de análisis también se valoraron otros marcos normativos. Se descartó NIST Cybersecurity Framework (CSF) 2.0 debido a que, aunque aporta buenas prácticas adicionales de ciberseguridad, presenta un elevado grado de solapamiento funcional con ISO/IEC 27001 y no introduce obligaciones regulatorias específicas relevantes para el escenario analizado. Asimismo, se descartó el Esquema Nacional de Seguridad (ENS), ya que su aplicación está principalmente vinculada a las administraciones públicas y a los proveedores que prestan servicios a estas. Aunque podría resultar de interés en futuros escenarios de negocio de ArcaNube, su análisis queda fuera del alcance definido para este proyecto.</p>
+    <p>Como referencia metodológica para la realización del estudio de correspondencias se ha tomado como modelo el enfoque utilizado por la CCN-STIC 825, que establece criterios de equivalencia entre ISO/IEC 27001 y ENS. Inspirándose en dicha metodología, se ha definido un sistema de clasificación basado en tres niveles de correspondencia: total, parcial e inexistente. Este criterio permite evaluar de forma objetiva el grado de alineamiento entre los requisitos de ISO/IEC 27001 y DORA y fundamenta los resultados obtenidos en el análisis comparativo desarrollado en este trabajo.</p>
   </section>
 
   <section class="block">
     <h2 class="sec">3. Metodología de mapeo y evaluación del grado de equivalencia</h2>
-    <p class="draft-note">16 filas verificadas contra el texto oficial de ambas normas (ISO/IEC 27002:2022 y OJ L 333, 27.12.2022 de la DORA) — el resto sigue pendiente de contraste manual (Alex). Un caso (A.8.12, enmascaramiento/DLP) queda abierto a su criterio: la relación con la exigencia general de confidencialidad de la DORA es plausible, pero ningún artículo la exige de forma explícita.</p>
-    <p>Cada correspondencia del crosswalk se clasifica en <strong>Total</strong> (alcance y exigencias sustancialmente equivalentes), <strong>Parcial</strong> (comparten finalidad pero difieren en alcance o contenido) o <strong>Inexistente</strong> (sin correspondencia significativa), con su justificación documentada y la <strong>dirección de la exigencia</strong> (equivalentes, ISO exige más, DORA exige más, o alcance distinto).</p>
-    <p>A partir de ahí, cada requisito y cada control del catálogo unificado se clasifica como:</p>
+    <p>El análisis de correspondencias entre ISO/IEC 27001:2022, sus controles de referencia descritos en ISO/IEC 27002:2022, y DORA (Reglamento (UE) 2022/2554) se ha realizado mediante una revisión sistemática de los objetivos, requisitos y medidas de control definidos en ambos marcos. El propósito del estudio es determinar en qué medida las capacidades implantadas para cumplir con ISO/IEC 27001 pueden reutilizarse para apoyar el cumplimiento de DORA y, al mismo tiempo, identificar las brechas regulatorias que requieren controles o procesos adicionales.</p>
+    <p>Para cada correspondencia identificada se ha evaluado la finalidad del requisito, su alcance, el nivel de detalle exigido y el resultado esperado desde la perspectiva de cumplimiento normativo. Sobre esta base, cada relación se clasifica en una de las siguientes categorías:</p>
     <ul>
-      <li><strong>Duplicidad:</strong> correspondencia Total — un mismo control cumple ambos marcos.</li>
-      <li><strong>Complementario:</strong> correspondencia Parcial, o un control del catálogo cubre requisitos de ambos marcos a la vez.</li>
-      <li><strong>Específico:</strong> sin equivalente en el otro marco, o exige de más en una correspondencia Inexistente (p.&nbsp;ej. las pruebas TLPT del Art.&nbsp;26 de DORA frente a la revisión independiente de la ISO A.5.35).</li>
+      <li><strong>Total:</strong> ambos marcos persiguen el mismo objetivo y exigen medidas sustancialmente equivalentes, permitiendo que una única implementación satisfaga simultáneamente los requisitos de ISO/IEC 27001 y DORA.</li>
+      <li><strong>Parcial:</strong> existe alineamiento conceptual o funcional entre los requisitos, pero uno de los marcos introduce obligaciones adicionales, un mayor nivel de detalle o un alcance diferente que requiere medidas complementarias.</li>
+      <li><strong>Inexistente:</strong> no se ha identificado una correspondencia significativa entre los requisitos analizados o uno de los marcos incorpora obligaciones específicas sin equivalente directo en el otro.</li>
     </ul>
-    <p>Las 44 correspondencias del crosswalk (también disponibles en <code>db/seed_data/crosswalk.csv</code> y en la página Catálogo de la aplicación):</p>
+    <p>Con el fin de facilitar la reutilización operativa de los controles y apoyar la toma de decisiones en materia de cumplimiento, cada correspondencia incorpora una justificación técnica y una valoración de la <strong>dirección de la exigencia</strong> regulatoria, distinguiendo entre equivalencia funcional, mayor exigencia por parte de ISO/IEC 27001, mayor exigencia por parte de DORA o diferencia de alcance entre ambos marcos.</p>
+    <p>A partir de esta clasificación se construye el catálogo unificado de controles, donde cada elemento se categoriza según su grado de reutilización:</p>
+    <ul>
+      <li><strong>Duplicidad:</strong> controles asociados a correspondencias totales, cuya implantación permite dar respuesta simultáneamente a los requisitos de ambos marcos normativos.</li>
+      <li><strong>Complementario:</strong> controles vinculados a correspondencias parciales en los que existe una cobertura común, pero son necesarias medidas adicionales para alcanzar el nivel de cumplimiento requerido por ambos marcos.</li>
+      <li><strong>Específico:</strong> controles asociados a requisitos sin equivalente directo o que incorporan obligaciones exclusivas de uno de los marcos. Un ejemplo representativo son las pruebas de penetración guiadas por amenazas (TLPT) reguladas en el artículo 26 de DORA, para las que no existe una correspondencia completa en ISO/IEC 27001:2022.</li>
+    </ul>
+    <p>La aplicación de esta metodología ha permitido identificar 44 correspondencias entre ambos marcos regulatorios, constituyendo la base del análisis de reutilización de controles, de la construcción del catálogo unificado y de las funcionalidades de trazabilidad implementadas en la plataforma Faro. Las correspondencias se encuentran disponibles tanto en el crosswalk del proyecto (<code>db/seed_data/crosswalk.csv</code>) como en el catálogo integrado de la aplicación.</p>
     <div class="table-scroll">
       <table class="crosswalk-full">
         <thead><tr><th>ISO/IEC 27001</th><th>DORA</th><th>Grado</th><th>Por qué</th></tr></thead>
@@ -276,26 +291,57 @@
         </tbody>
       </table>
     </div>
+    <p class="draft-note">Nota — requisitos sin equivalencia en el otro marco (clasificación «específico»): 3 del lado ISO — A.5.34 (privacidad/PII; ningún artículo DORA lo regula, es competencia del RGPD), A.8.11 (enmascaramiento de datos; ningún artículo DORA lo exige) y A.8.12 (prevención de fuga de datos; pendiente de confirmar, abierto al criterio de Alex) — y 1 del lado DORA — Art.26 (TLPT, pruebas de penetración guiadas por amenazas; sin equivalente ISO). Siguen siendo obligatorios aunque el otro marco no los exija.</p>
     <div class="metric-row">
       <div class="metric-card"><div class="num">70</div><div class="lbl">REQUISITOS (47 ISO + 23 DORA)</div></div>
       <div class="metric-card"><div class="num">44</div><div class="lbl">CORRESPONDENCIAS</div></div>
       <div class="metric-card"><div class="num">23 / 81</div><div class="lbl">CONTROLES / ENLACES</div></div>
     </div>
-    <p>El lado DORA se verificó artículo por artículo contra una fuente secundaria del texto oficial (23/23 correctos, 2 matices menores — ver §8). El lado ISO se contrastó contra el texto oficial (ISO/IEC 27002:2022, ejemplar con licencia) para las 16 filas nuevas o corregidas de esta sección; el resto de las correspondencias originales sigue pendiente de ese mismo contraste manual.</p>
+    <p>Los resultados ponen de manifiesto que ambas normas comparten objetivos comunes en ámbitos como la gestión de riesgos, el control de accesos, la continuidad de negocio, la gestión de incidentes, la protección de la información o la monitorización de la actividad TIC. Sin embargo, el análisis evidencia que la mayoría de las relaciones identificadas son de carácter parcial, ya que DORA introduce obligaciones regulatorias adicionales que van más allá de las exigencias habituales de un Sistema de Gestión de Seguridad de la Información basado en ISO/IEC 27001.</p>
+    <p>Del total de correspondencias analizadas se identificaron:</p>
+    <ul>
+      <li><strong>3 correspondencias Totales</strong>, donde una misma capacidad organizativa permite satisfacer simultáneamente los requisitos de ambos marcos.</li>
+      <li><strong>40 correspondencias Parciales</strong>, que requieren controles complementarios o ampliaciones específicas para alcanzar el nivel de cumplimiento exigido por DORA.</li>
+      <li><strong>1 correspondencia Inexistente</strong>, correspondiente a las pruebas de penetración guiadas por amenazas (TLPT) reguladas en el artículo 26 de DORA, para las que no existe una equivalencia directa en ISO/IEC 27001:2022.</li>
+    </ul>
+    <p>Los resultados obtenidos permiten concluir que la certificación conforme a ISO/IEC 27001:2022 proporciona una base sólida para la gestión de la seguridad de la información, pero no garantiza por sí sola el cumplimiento íntegro de DORA. La existencia de requisitos específicos relacionados con la resiliencia operativa digital, la gestión de terceros TIC, la notificación regulatoria de incidentes y los programas avanzados de pruebas obliga a implantar capacidades adicionales incluso en organizaciones con un elevado grado de madurez en seguridad.</p>
   </section>
 
   <section class="block">
     <h2 class="sec">4. Catálogo unificado de controles e integración con el registro de riesgos</h2>
-    <p>El catálogo unificado tiene 23 controles con 81 enlaces de trazabilidad a los 70 requisitos: la relación control↔requisito es N:N porque un mismo control puede cubrir requisitos de ambos marcos a la vez, sin duplicar el catálogo.</p>
-    <p>La integración con el registro de riesgos no es un documento aparte: cada riesgo asocia controles del catálogo con su estado (existente, planificado o implementado) y su efectividad, y esos mismos controles son los que reducen el riesgo residual según la regla de la metodología (§5). Así, la trazabilidad completa queda cerrada en un solo sentido: <strong>requisito normativo → control del catálogo → riesgo → medida de tratamiento</strong>.</p>
+    <p>El catálogo unificado consolida los controles derivados del análisis de correspondencia entre ISO/IEC 27001 y DORA, evitando la duplicidad de medidas de seguridad y facilitando una gestión integrada del cumplimiento normativo. Como resultado, se definieron 23 controles unificados, los cuales mantienen 81 enlaces de trazabilidad con los 70 requisitos identificados (47 de ISO/IEC 27001 y 23 de DORA).</p>
+    <p>La diferencia entre el número de controles y el número de enlaces se debe a la naturaleza de la relación entre ambos elementos. La correspondencia es de tipo muchos a muchos (N:N), ya que un mismo control puede dar respuesta simultáneamente a varios requisitos normativos, mientras que un requisito puede requerir el soporte de varios controles para demostrar su cumplimiento. De esta forma, se maximiza la reutilización de controles y se evita la creación de catálogos paralelos para cada marco regulatorio.</p>
+    <p>La integración con el registro de riesgos se realiza directamente sobre este catálogo unificado. Cada riesgo identificado se vincula a los controles que contribuyen a su mitigación, registrando además su estado de implementación (existente, planificado o implementado) y su nivel de efectividad. Estos mismos controles son considerados en el cálculo del riesgo residual, de acuerdo con la metodología definida en el apartado 5.</p>
+    <p>Como resultado, se establece una cadena de trazabilidad completa y verificable que conecta los requisitos normativos con la gestión operativa del riesgo: <strong>Requisito (ISO 27001 / DORA) → Control unificado → Riesgo asociado → Medida de tratamiento → Riesgo residual.</strong> Este enfoque permite demostrar simultáneamente el cumplimiento normativo y la eficacia de las medidas de seguridad adoptadas, facilitando las actividades de auditoría, seguimiento y mejora continua.</p>
   </section>
 
   <section class="block">
     <h2 class="sec">5. Metodología de identificación, evaluación y tratamiento de riesgos</h2>
-    <p>Basada en ISO/IEC 27005 y NIST SP 800-30, adaptada a ArcaNube (detalle completo en el repositorio, <code>docs/metodologia-riesgo.md</code>).</p>
-    <p>Los activos se clasifican por tipo (catálogo cerrado) y criticidad; los riesgos, además, por categoría (acceso, proveedores, continuidad, datos, resiliencia). La amenaza y la vulnerabilidad de cada riesgo se eligen de catálogos cerrados — <strong>MAGERIT v3</strong>/ISO 27005 para amenazas (metodología española de análisis de riesgos, no una de las dos normas comparadas: solo la fuente del catálogo de amenazas, agrupado por origen), y CVEs reales del <strong>NVD</strong> (National Vulnerability Database, la base de datos pública de vulnerabilidades del NIST estadounidense) más vulnerabilidades internas de proceso para vulnerabilidades — en vez de texto libre, para que un mismo hallazgo no se describa de formas distintas según quién lo registre.</p>
-    <p>Probabilidad e impacto se puntúan de 1 a 5; el riesgo es su producto (1–25), con 4 bandas de criticidad (bajo/medio/alto/crítico) parametrizables por organización.</p>
-    <p><strong>La reducción del riesgo residual no es arbitraria:</strong> se calcula a partir de los controles que ya operan (existentes o implementados, nunca los solo planificados), usando la mayor efectividad entre ellos por tipo — preventivos, detectivos y directivos reducen la probabilidad; correctivos y de recuperación reducen el impacto. La pestaña de evaluación residual muestra los tres valores a la vez — el inherente (fijo, el de la creación), el sugerido (recalculado en cada carga, nunca se guarda solo) y el confirmado ("Sin confirmar" hasta que la persona lo guarda) — para que quede explícito que el algoritmo propone y la persona siempre decide.</p>
+    <p>La metodología de gestión de riesgos se basa en los principios establecidos por ISO/IEC 27005 y NIST SP 800-30, adaptados al contexto operativo de ArcaNube (detalle completo en el repositorio, <code>docs/metodologia-riesgo.md</code>). Su diseño busca garantizar la consistencia del análisis, la trazabilidad de las decisiones y la integración entre la gestión de riesgos y el cumplimiento normativo.</p>
+
+    <h3 class="subsec">Identificación y clasificación</h3>
+    <p>Los activos de información se clasifican mediante un catálogo cerrado según su tipo y nivel de criticidad. De forma análoga, los riesgos se categorizan en dominios previamente definidos, entre ellos acceso y control de identidades, gestión de proveedores, continuidad del negocio, protección de datos y resiliencia operativa.</p>
+    <p>Para asegurar la homogeneidad de los registros y evitar descripciones ambiguas o inconsistentes, tanto las amenazas como las vulnerabilidades se seleccionan a partir de catálogos normalizados:</p>
+    <ul>
+      <li><strong>Amenazas:</strong> catálogo basado en MAGERIT v3 e ISO/IEC 27005, agrupado según su origen y naturaleza (no es una de las dos normas comparadas en el crosswalk — es solo la fuente del catálogo de amenazas).</li>
+      <li><strong>Vulnerabilidades:</strong> vulnerabilidades técnicas identificadas mediante referencias CVE publicadas en el National Vulnerability Database (NVD, base de datos pública del NIST estadounidense, consultada una sola vez y cacheada localmente) y vulnerabilidades internas asociadas a procesos organizativos.</li>
+    </ul>
+    <p>Este enfoque estandarizado favorece la comparabilidad de resultados y mejora la calidad del análisis realizado por distintos usuarios.</p>
+
+    <h3 class="subsec">Evaluación del riesgo</h3>
+    <p>La valoración del riesgo se realiza mediante una escala ordinal de 1 a 5 para la probabilidad y el impacto. El resultado genera una puntuación comprendida entre 1 y 25, que posteriormente se clasifica en cuatro niveles de criticidad parametrizables por la organización: Bajo, Medio, Alto y Crítico. Esta clasificación permite priorizar los esfuerzos de tratamiento y supervisión.</p>
+
+    <h3 class="subsec">Cálculo del riesgo residual</h3>
+    <p>La determinación del riesgo residual se basa exclusivamente en los controles que se encuentran efectivamente operativos, es decir, aquellos clasificados como existentes o implementados. Los controles únicamente planificados no participan en el cálculo hasta que se evidencie su implantación. El algoritmo considera la efectividad de los controles según su tipología: los <strong>preventivos, detectivos y directivos</strong> reducen la probabilidad de materialización del riesgo, mientras que los <strong>correctivos y de recuperación</strong> reducen el impacto asociado.</p>
+    <p>La herramienta muestra simultáneamente tres valores para garantizar la transparencia del proceso: el <strong>riesgo inherente</strong> (valor original calculado durante la identificación), el <strong>riesgo residual sugerido</strong> (recalculado automáticamente a partir de la efectividad de los controles) y el <strong>riesgo residual confirmado</strong> (aprobado formalmente por el responsable del riesgo). Hasta que se produzca dicha validación, el estado permanece como "Sin confirmar", manteniendo así la supervisión humana sobre la decisión final.</p>
+
+    <h3 class="subsec">Tratamiento y aceptación del riesgo</h3>
+    <p>La organización define un <strong>apetito de riesgo</strong> según el cual únicamente los riesgos clasificados como Críticos requieren obligatoriamente la definición de un plan de tratamiento. Los riesgos clasificados como Bajos, Medios o Altos se consideran aceptables dentro de los límites establecidos, sin perjuicio de que el responsable decida aplicar medidas adicionales cuando exista una justificación operativa, legal o estratégica.</p>
+    <p>Las estrategias de tratamiento contempladas son: aceptar, mitigar, evitar o transferir. Toda decisión de aceptación o tratamiento debe estar respaldada por evidencia objetiva y ser aprobada formalmente por el responsable correspondiente. Finalmente, la frecuencia de revisión se determina automáticamente en función del nivel de riesgo residual, estableciendo ciclos más cortos para los riesgos de mayor criticidad y revisiones anuales para aquellos considerados de bajo impacto.</p>
+
+    <h3 class="subsec">Integración con cumplimiento normativo</h3>
+    <p>La metodología se integra de forma nativa con el catálogo unificado de controles derivado de ISO/IEC 27001 y DORA. Cada riesgo queda vinculado a los controles que contribuyen a su mitigación y, mediante dichos controles, a los requisitos regulatorios que satisfacen. Esto permite mantener una trazabilidad completa entre cumplimiento normativo, controles de seguridad, riesgos identificados y acciones de tratamiento: <strong>Requisito normativo → Control → Riesgo → Tratamiento → Riesgo residual.</strong> Este enfoque evita duplicidades, facilita las actividades de auditoría y proporciona una visión unificada de la gestión de riesgos y del cumplimiento regulatorio.</p>
+    <p>En definitiva, la metodología de trazabilidad GRC empleada conecta requisitos normativos, controles operativos, riesgos y tratamientos en una única cadena de evidencias auditables. Esta aproximación permite determinar no solo si un requisito está cubierto, sino también cómo se materializa operativamente dentro de la organización.</p>
     <p><strong>Apetito de riesgo: solo el nivel Crítico exige tratamiento obligatorio.</strong> Bajo, Medio y Alto quedan dentro del apetito de la organización (aceptables), sin que eso excluya tratarlos si el responsable lo considera oportuno; el tratamiento sigue 4 estrategias (aceptar, mitigar, evitar, transferir); la validación exige evidencia objetiva y firma de quien decide; y la próxima revisión se programa automáticamente según el nivel residual (mensual en crítico, hasta anual en bajo).</p>
 
     <div class="diagram">
@@ -448,7 +494,7 @@
     <div class="metric-row">
       <div class="metric-card"><div class="num">304</div><div class="lbl">TESTS AUTOMÁTICOS, 0 FALLOS</div></div>
       <div class="metric-card"><div class="num">23 / 23</div><div class="lbl">ARTÍCULOS DORA VERIFICADOS</div></div>
-      <div class="metric-card"><div class="num">5 / 5</div><div class="lbl">ROLES PROBADOS EN PRODUCCIÓN</div></div>
+      <div class="metric-card"><div class="num">5</div><div class="lbl">ROLES PROBADOS EN PRODUCCIÓN (TODOS)</div></div>
     </div>
     <p>Suite de RSpec con 304 tests pasando, incluidos tests de request que prueban la restricción de acceso de forma efectiva: un responsable de tratamiento que intenta abrir un riesgo ajeno recibe un 404 real del servidor (ni siquiera revela que el riesgo existe), no una interfaz que simplemente oculta el botón.</p>
     <p><strong>Verificación manual:</strong> inicio de sesión y recorrido completo con los 5 perfiles de demostración, confirmando que el panel cambia según el rol; descarga del informe en PDF; exportación a CSV y Excel.</p>
@@ -483,8 +529,6 @@
     <h2 class="sec">11. Reproducibilidad, reparto del trabajo y referencias</h2>
     <h3 class="subsec">Reproducibilidad</h3>
     <p><code>README.md</code> documenta la ejecución 100% local (<code>bundle install</code>, <code>rails db:setup</code>, <code>rails server</code>), sin depender de ningún servicio externo, con usuarios de demostración para los 5 roles y exportación de datos (CSV, Excel, <code>pg_dump</code>). El despliegue en Fly.io sirve como acceso alternativo durante la evaluación.</p>
-    <h3 class="subsec">Reparto del trabajo</h3>
-    <p><strong>Alex</strong> — verificación del mapeo normativo y apartados de marcos/crosswalk de la memoria. <strong>Raí</strong> — desarrollo de funcionalidades, fusión, despliegue y guion de la demostración. <strong>Isa</strong> — metodología de riesgos y coordinación de la memoria. Los tres integrantes conocen y pueden defender la totalidad del proyecto.</p>
     <h3 class="subsec">Uso de inteligencia artificial</h3>
     <p>El desarrollo se apoyó en herramientas de IA para investigar, redactar borradores y verificar referencias (p.&nbsp;ej. el crosswalk DORA, §8). El equipo revisó críticamente cada resultado, corrigió lo necesario y puede defender todas las decisiones adoptadas.</p>
     <h3 class="subsec">Referencias</h3>
@@ -496,30 +540,6 @@
       <li>National Vulnerability Database (NVD), <a href="https://nvd.nist.gov">nvd.nist.gov</a> — catálogo de vulnerabilidades.</li>
       <li>Repositorio del proyecto: <a href="https://github.com/isadora-falves/faro">github.com/isadora-falves/faro</a></li>
     </ul>
-  </section>
-
-  <section class="block">
-    <h2 class="sec">Anexo — Requisitos específicos sin equivalencia</h2>
-    <p>Requisitos que no tienen correspondencia en el otro marco (clasificación «específico», §3). No contribuyen al cálculo de duplicidad/complementariedad del crosswalk, pero deben cubrirse igual: un requisito específico de un marco sigue siendo obligatorio aunque el otro no lo exija.</p>
-
-    <h3 class="subsec">a) Específicos de ISO/IEC 27001 (sin equivalente en DORA)</h3>
-    <div class="table-scroll">
-      <table>
-        <tr><th>Código</th><th>Título</th><th>Qué exige</th></tr>
-        <tr><td>A.5.34</td><td>Privacidad y protección de datos personales</td><td>Identificar y cumplir los requisitos de privacidad y protección de datos personales. Verificado: ninguno de los artículos DORA revisados (5, 9-12, 25, 26, 28, 30) regula privacidad/PII — es competencia del RGPD, no de DORA.</td></tr>
-        <tr><td>A.8.11</td><td>Enmascaramiento de datos</td><td>Enmascarar datos según la política de control de acceso y requisitos de negocio y legales. Verificado: ningún artículo DORA exige enmascaramiento o anonimización como técnica.</td></tr>
-        <tr><td>A.8.12</td><td>Prevención de la fuga de datos</td><td>Aplicar medidas de prevención de fuga de datos a sistemas, redes y dispositivos con información sensible. <strong>Pendiente de confirmar</strong>: la relación con la exigencia general de confidencialidad de la DORA (Art.9.2) es plausible, pero ningún artículo exige DLP de forma explícita — abierto al criterio de Alex.</td></tr>
-      </table>
-    </div>
-
-    <h3 class="subsec">b) Específicos de DORA (sin equivalente en ISO/IEC 27001)</h3>
-    <div class="table-scroll">
-      <table>
-        <tr><th>Código</th><th>Título</th><th>Qué exige</th></tr>
-        <tr><td>Art.26</td><td>Pruebas de penetración guiadas por amenazas (TLPT)</td><td>TLPT al menos cada tres años para las entidades designadas por la autoridad competente.</td></tr>
-      </table>
-    </div>
-    <p style="font-size:9.5pt;color:var(--muted)">De los 70 requisitos del catálogo (47 ISO + 23 DORA), 4 quedan sin equivalente: 3 del lado ISO y 1 del lado DORA (calculado por <code>NormativeCatalog#specific_requirements</code>, el mismo servicio que alimenta la página Catálogo de la aplicación).</p>
   </section>
 
 </div>

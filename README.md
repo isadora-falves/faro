@@ -6,6 +6,13 @@ de riesgos funcional. Máster en Ciberseguridad (Universidad Europea, 2026–202
 
 **Todos los datos de este repositorio son ficticios.**
 
+## Acceso rápido (demo en producción)
+
+[faro-qaqoda.fly.dev](https://faro-qaqoda.fly.dev) — mismos usuarios y
+contraseña que la tabla de abajo. Si lleva unos minutos sin tráfico, la
+máquina está "dormida" (plan gratuito) y el primer acceso puede tardar unos
+segundos en responder.
+
 ## Ejecución 100% local (sin depender de ningún servicio externo)
 
 Requisitos: Ruby 3.2, PostgreSQL, Node (para los assets).
@@ -38,9 +45,8 @@ sesión caduca a los 30 minutos sin actividad (configurable con
 cuentas de demostración no caducan durante 30 días desde el último
 `bin/rails db:seed`.
 
-Si el despliegue público estuviera "dormido" por inactividad (plan gratuito),
-el primer acceso puede tardar unos segundos en responder — por eso esta vía
-local es la forma garantizada de probar la aplicación sin ajustes adicionales.
+Esta vía local es la forma garantizada de probar la aplicación sin depender
+de que la demo en producción esté despierta.
 
 ## Catálogo de vulnerabilidades (NVD)
 
