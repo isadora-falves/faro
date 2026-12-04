@@ -102,9 +102,8 @@ límites sin cambiar el código.
 
 ## 5. Criterios de aceptación del riesgo
 
-**Apetito de riesgo de ArcaNube: solo se trata obligatoriamente el riesgo Crítico.** Por debajo de ese
-nivel, el riesgo se considera dentro del apetito de la organización (aceptable), sin que eso excluya
-tratarlo igualmente si el `risk_owner` lo considera oportuno.
+Apetito de riesgo de ArcaNube, por nivel (parametrizado, no excluye tratar un riesgo por debajo del
+umbral si el `risk_owner` lo considera oportuno):
 
 | Nivel | Criterio |
 |---|---|
