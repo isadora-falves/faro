@@ -103,10 +103,13 @@ de la exigencia y justificación, y un catálogo unificado de 23 controles con
 81 enlaces de trazabilidad a los requisitos. Procede del análisis normativo de
 otra versión del reto, adaptado a la ArcaNube.
 
-Los resúmenes y justificaciones son **paráfrasis propias** marcadas como
-`[VERIFICAR — …]`: **no sustituyen al texto oficial** de la ISO/IEC 27001:2022
-ni del Reglamento (UE) 2022/2554 (EUR-Lex). El equipo debe contrastar cada
-referencia antes de la entrega — es un requisito explícito del enunciado.
+Los resúmenes y justificaciones son **paráfrasis propias del equipo**, no el
+texto legal: cada una está marcada `[VERIFICAR — …]` para dejar explícito,
+fila por fila, qué sigue pendiente de contrastar contra el texto oficial de
+la ISO/IEC 27001:2022 y del Reglamento (UE) 2022/2554 (EUR-Lex) antes de la
+entrega — es un requisito explícito del enunciado. Una fila ya contrastada
+no debería seguir marcada así (ver `docs/revision-inversa-crosswalk.md` para
+las que ya se verificaron).
 
 ## Stack
 
