@@ -5,23 +5,35 @@
 
 ## Quiénes somos
 
-**ArcaNube** es una fintech de pagos ficticia con sede en Valencia. Opera
-**ArcaPedidos**, un servicio cloud de pedidos B2B que conecta a **4.000
-comercios** con sus operadores logísticos, gestionando contactos, direcciones
-de entrega e historial de pedidos. Los pagos se procesan a través de un
+**ArcaNube** es una plataforma B2B ficticia con sede en Valencia, similar en
+su modelo a un marketplace mayorista (al estilo de Amazon Business). Opera
+**ArcaPedidos**, una plataforma cloud que conecta a **4.000 comercios** con
+sus operadores logísticos, gestionando contactos, direcciones de entrega e
+historial de pedidos. Para facilitar los cobros entre esos comercios y sus
+clientes dentro de la plataforma, ArcaNube opera como **entidad de pago
+autorizada por el Banco de España**, gestionando los pagos con tarjeta y
+operando la pasarela de pago de los 4.000 comercios de su red; el
+procesamiento del dato de tarjeta en sí se delega en un
 **proveedor externo de tokenización de tarjetas**.
 
-ArcaNube está en proceso de firmar contratos con dos tipos de clientes nuevos
-que cambian su perfil regulatorio:
+ArcaNube se encuentra dentro del ámbito de aplicación del Reglamento (UE)
+2022/2554 (**DORA**, aplicable desde el 17 de enero de 2025) al operar como
+entidad de pago autorizada por el Banco de España. Su actividad depende de
+forma crítica de sistemas y servicios TIC para la prestación de servicios de
+pago, por lo que debe gestionar los riesgos asociados a la resiliencia
+operativa digital conforme a los requisitos establecidos por dicho
+reglamento — no por un contrato puntual, sino por la propia actividad
+regulada que presta.
+
+ArcaNube está además en proceso de firmar contratos con dos tipos de clientes
+nuevos que modifican su contexto operativo:
 
 - Un **ayuntamiento** (entidad del sector público) — lo que activa posibles
   obligaciones del Esquema Nacional de Seguridad (ENS), no cubiertas en el
   alcance de este trabajo pero documentadas como limitación.
-- Una **entidad financiera**, que contrata a la ArcaNube como **proveedor de
-  servicios TIC**. **DORA** (Reglamento (UE) 2022/2554, aplicable desde el
-  17 de enero de 2025) obliga a las entidades financieras, no a sus
-  proveedores: a la ArcaNube le llega de forma **indirecta**, a través del
-  contrato con su cliente (arts. 28 a 30).
+- Una **entidad financiera**, que además de contratarla por sus servicios
+  TIC, hace más urgente demostrar el grado de alineamiento con DORA que
+  ArcaNube ya debe cumplir como entidad de pago.
 
 ## Por qué ISO/IEC 27001 + DORA
 
@@ -30,36 +42,34 @@ de Gestión de Seguridad de la Información. La pregunta que debe responder
 este trabajo es la que plantea el propio reto: **¿tener la ISO certificada
 garantiza cumplir con DORA?** La respuesta, documentada en el crosswalk
 (`db/seed_data/crosswalk.csv`, página **Catálogo**), es que no del todo: de los
-23 requisitos DORA mapeados, 4 tienen un equivalente total en la ISO
-(duplicidades), 18 solo uno parcial (complementarios) y 1 ninguno (específico:
-las pruebas de penetración guiadas por amenazas, TLPT, art. 26). DORA añade,
-entre otros, el registro de acuerdos y la estrategia de salida de proveedores
-TIC (art. 28), las cláusulas contractuales mínimas (art. 30), la clasificación
-y notificación de incidentes graves (arts. 18 y 19) y el programa de pruebas de
+70 requisitos mapeados (47 ISO + 23 DORA), hay 45 correspondencias — 3
+totales (duplicidades), 41 parciales (complementarios) y 1 inexistente
+(específico: las pruebas de penetración guiadas por amenazas, TLPT, art. 26).
+DORA añade, entre otros, la gestión y supervisión de proveedores TIC críticos
+(art. 28), las cláusulas contractuales mínimas (art. 30), la clasificación y
+notificación de incidentes graves (arts. 18 y 19) y el programa de pruebas de
 resiliencia operativa digital (arts. 24 a 26).
 
-## Por qué mapeamos el DORA completo
+## Qué exige DORA directamente
 
-Aunque la ArcaNube no es destinataria directa del Reglamento, mapeamos DORA
-entero porque la entidad financiera cliente lo traslada por contrato. Cuando
-encarga a un proveedor TIC servicios que soportan funciones críticas o
-importantes, el art. 28 le exige gestionar ese riesgo de tercero y el art. 30
-fija las cláusulas contractuales mínimas. En la práctica, el cliente exige a la
-ArcaNube:
+Como entidad de pago, ArcaNube debe cumplir el Reglamento de forma directa e
+íntegra, no solo lo que un cliente le traslade por contrato. En la práctica
+esto implica:
 
-- **controles de seguridad equivalentes** a los que DORA le pide a él (gestión
-  del riesgo TIC, protección, detección, continuidad, copias);
-- **colaborar en los incidentes**: avisarle a tiempo y aportar la información
-  que necesita para clasificarlos y notificarlos a su autoridad (la ArcaNube no
-  notifica directamente);
-- **participar en sus pruebas** de resiliencia, incluidas las TLPT cuando el
-  cliente esté obligado a ellas y la incluya en el alcance;
-- permitir **auditorías** y acordar **estrategias de salida**.
+- **gestión del riesgo TIC propia** (gobierno, protección, detección,
+  continuidad, copias), no solo controles "equivalentes" a los de un tercero;
+- **clasificar y notificar** sus propios incidentes graves a la autoridad
+  competente dentro de los plazos exigidos (arts. 18 y 19);
+- **someterse a su propio programa de pruebas** de resiliencia operativa
+  digital, incluidas las TLPT si la autoridad la designa (arts. 24 a 26);
+- **gestionar el riesgo de sus propios proveedores TIC críticos** (el
+  proveedor de tokenización, en este caso) bajo los arts. 28 a 30.
 
-Por eso DORA es el **marco de referencia contractual** de la ArcaNube: cada
-requisito mapeado es algo que el cliente puede exigir y auditar. Las
-referencias a artículos y apartados están **por verificar** con el texto
-oficial en EUR-Lex.
+El contrato con la entidad financiera cliente es, además, una vía de
+exigencia adicional: esa entidad puede auditar a ArcaNube como su proveedor
+TIC. Pero la obligación de fondo con DORA es directa, por ser ArcaNube misma
+una entidad de pago. Las referencias a artículos y apartados están **por
+verificar** con el texto oficial en EUR-Lex.
 
 ## Activos principales (ver `db/seeds.rb`)
 
@@ -67,8 +77,9 @@ oficial en EUR-Lex.
 |---|---|---|---|
 | ArcaPedidos | Servicio cloud | Alta | Procesa pedidos de los 4.000 comercios; su caída detiene el negocio |
 | Base de datos de clientes | Base de datos | Alta | Contactos, direcciones e historial — datos personales (RGPD) |
-| Proveedor de pagos (tokenización) | Proveedor externo | Alta | Proveedor TIC de la propia ArcaNube: su riesgo entra en la cadena que el cliente financiero gestiona bajo DORA (arts. 28-30) |
+| Proveedor de pagos (tokenización) | Proveedor externo | Alta | Proveedor TIC crítico de ArcaNube; su riesgo lo gestiona la propia ArcaNube bajo DORA (arts. 28-30), como entidad de pago |
 | Panel de soporte interno | Aplicación web | Media | Punto de entrada típico de phishing dirigido |
+| Sistema de autenticación y gestión de identidades | Identidades y cuentas | Alta | Controla el acceso a todos los demás sistemas |
 
 ## Equipo responsable de ciberseguridad (usuarios de demostración)
 

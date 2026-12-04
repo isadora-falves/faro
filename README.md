@@ -1,8 +1,9 @@
 # Faro — GRC Challenge
 
-Solución de Governance, Risk & Compliance para una fintech de pagos ficticia
-(ArcaNube), uniendo el mapeo normativo ISO/IEC 27001 × DORA con un registro
-de riesgos funcional. Máster en Ciberseguridad (Universidad Europea, 2026–2027).
+Solución de Governance, Risk & Compliance para una plataforma B2B de pedidos
+ficticia (ArcaNube, que opera como entidad de pago), uniendo el mapeo
+normativo ISO/IEC 27001 × DORA con un registro de riesgos funcional. Máster
+en Ciberseguridad (Universidad Europea, 2026–2027).
 
 **Todos los datos de este repositorio son ficticios.**
 
