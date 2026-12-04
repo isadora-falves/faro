@@ -22,7 +22,7 @@ RSpec.describe "Catálogo normativo ISO/IEC 27001 × DORA", type: :request do
     it "carga solo ISO 27001 y DORA, con los números del análisis" do
       expect(Framework.pluck(:code)).to contain_exactly("ISO27001", "DORA")
       expect(FrameworkRequirement.joins(:framework).group("frameworks.code").count).to eq("ISO27001" => 47, "DORA" => 23)
-      expect([RequirementCrosswalk.count, UnifiedControl.count, ControlRequirementLink.count]).to eq([44, 23, 81])
+      expect([RequirementCrosswalk.count, UnifiedControl.count, ControlRequirementLink.count]).to eq([45, 23, 81])
     end
 
     it "cita DORA por apartado y retira el «Art.9» genérico" do
@@ -76,8 +76,12 @@ RSpec.describe "Catálogo normativo ISO/IEC 27001 × DORA", type: :request do
     it "A.8.24 ↔ Art.9.2 y A.5.35 ↔ Art.24 son parciales: DORA exige más" do
       expect(crosswalk("A.8.24", "Art.9.2")).to have_attributes(equivalence_degree: "partial", direction: "b_stricter")
       expect(crosswalk("A.5.35", "Art.24")).to have_attributes(equivalence_degree: "partial", direction: "b_stricter")
-      expect(RequirementCrosswalk.partial.count).to eq(40)
-      expect(RequirementCrosswalk.b_stricter.count).to eq(21)
+      expect(RequirementCrosswalk.partial.count).to eq(41)
+      expect(RequirementCrosswalk.b_stricter.count).to eq(22)
+    end
+
+    it "A.5.24 ↔ Art.17 es parcial: ambos son el control/artículo paraguas del proceso de incidentes" do
+      expect(crosswalk("A.5.24", "Art.17")).to have_attributes(equivalence_degree: "partial", direction: "b_stricter")
     end
 
     it "A.8.24 ↔ Art.9.4.d deja de ser total: solo cubre la mitad de protección de claves" do
@@ -155,7 +159,7 @@ RSpec.describe "Catálogo normativo ISO/IEC 27001 × DORA", type: :request do
       expect(FrameworkRequirement.exists?(obsolete.id)).to be(false)
       expect(UnifiedControl.exists?(unused.id)).to be(false)
       expect(UnifiedControl.exists?(used.id)).to be(true)
-      expect(RequirementCrosswalk.count).to eq(44)
+      expect(RequirementCrosswalk.count).to eq(45)
     end
   end
 end

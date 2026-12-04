@@ -195,6 +195,7 @@
       <li><strong>La base de datos de clientes</strong>, clasificada como crítica por contener información comercial y operativa esencial para la prestación del servicio.</li>
       <li><strong>El proveedor externo de pagos y tokenización</strong>, considerado un proveedor TIC crítico debido a la dependencia operativa existente y a la importancia que la gestión del riesgo de terceros adquiere en DORA.</li>
       <li><strong>El panel interno de soporte</strong>, clasificado con criticidad media al dar soporte a las operaciones internas de la organización.</li>
+      <li><strong>El sistema de autenticación y gestión de identidades</strong>, clasificado como crítico por controlar el acceso a todos los demás sistemas.</li>
     </ul>
     <p>La gestión de la seguridad se apoya en distintos perfiles funcionales que representan las responsabilidades clave dentro del ciclo de vida del riesgo: Administrador, Gestor de Riesgos, Responsable de Tratamiento, Validador y Consulta. Estos perfiles son utilizados por la plataforma Faro para implementar la segregación de funciones y garantizar que cada usuario únicamente puede ejecutar las acciones acordes con sus responsabilidades.</p>
     <p>A partir de este contexto se identifican cuatro necesidades principales de seguridad y cumplimiento. En primer lugar, disponer de una visión centralizada y actualizada de los riesgos críticos que afectan a la organización. En segundo lugar, controlar el estado de los planes de tratamiento y detectar de forma temprana acciones vencidas o pendientes. En tercer lugar, demostrar de forma objetiva qué requisitos cubiertos por ISO/IEC 27001:2022 pueden reutilizarse para apoyar el cumplimiento de DORA y cuáles constituyen brechas regulatorias que requieren medidas adicionales. Por último, garantizar la trazabilidad completa de las operaciones realizadas sobre el registro de riesgos mediante evidencias auditables que permitan responder a auditorías internas, auditorías de certificación y futuras revisiones regulatorias.</p>
@@ -227,20 +228,20 @@
       <li><strong>Complementario:</strong> controles vinculados a correspondencias parciales en los que existe una cobertura común, pero son necesarias medidas adicionales para alcanzar el nivel de cumplimiento requerido por ambos marcos.</li>
       <li><strong>Específico:</strong> controles asociados a requisitos sin equivalente directo o que incorporan obligaciones exclusivas de uno de los marcos. Un ejemplo representativo son las pruebas de penetración guiadas por amenazas (TLPT) reguladas en el artículo 26 de DORA, para las que no existe una correspondencia completa en ISO/IEC 27001:2022.</li>
     </ul>
-    <p>La aplicación de esta metodología ha permitido identificar 44 correspondencias entre ambos marcos regulatorios, constituyendo la base del análisis de reutilización de controles, de la construcción del catálogo unificado y de las funcionalidades de trazabilidad implementadas en la plataforma Faro. Las correspondencias se encuentran disponibles tanto en el crosswalk del proyecto (<code>db/seed_data/crosswalk.csv</code>) como en el catálogo integrado de la aplicación; el detalle completo de las 44 filas, con su grado y justificación, se incluye en el <strong>Anexo A — Crosswalk ISO/DORA</strong>.</p>
+    <p>La aplicación de esta metodología ha permitido identificar 45 correspondencias entre ambos marcos regulatorios, constituyendo la base del análisis de reutilización de controles, de la construcción del catálogo unificado y de las funcionalidades de trazabilidad implementadas en la plataforma Faro. Las correspondencias se encuentran disponibles tanto en el crosswalk del proyecto (<code>db/seed_data/crosswalk.csv</code>) como en el catálogo integrado de la aplicación; el detalle completo de las 45 filas, con su grado y justificación, se incluye en el <strong>Anexo A — Crosswalk ISO/DORA</strong>.</p>
     <div class="metric-row">
       <div class="metric-card"><div class="num">70</div><div class="lbl">REQUISITOS (47 ISO + 23 DORA)</div></div>
-      <div class="metric-card"><div class="num">44</div><div class="lbl">CORRESPONDENCIAS</div></div>
+      <div class="metric-card"><div class="num">45</div><div class="lbl">CORRESPONDENCIAS</div></div>
       <div class="metric-card"><div class="num">23 / 81</div><div class="lbl">CONTROLES / ENLACES</div></div>
     </div>
     <p>Los resultados ponen de manifiesto que ambas normas comparten objetivos comunes en ámbitos como la gestión de riesgos, el control de accesos, la continuidad de negocio, la gestión de incidentes, la protección de la información o la monitorización de la actividad TIC. Sin embargo, el análisis evidencia que la mayoría de las relaciones identificadas son de carácter parcial, ya que DORA introduce obligaciones regulatorias adicionales que van más allá de las exigencias habituales de un Sistema de Gestión de Seguridad de la Información basado en ISO/IEC 27001.</p>
     <p>Del total de correspondencias analizadas se identificaron:</p>
     <ul>
       <li><strong>3 correspondencias Totales</strong>, donde una misma capacidad organizativa permite satisfacer simultáneamente los requisitos de ambos marcos.</li>
-      <li><strong>40 correspondencias Parciales</strong>, que requieren controles complementarios o ampliaciones específicas para alcanzar el nivel de cumplimiento exigido por DORA.</li>
+      <li><strong>41 correspondencias Parciales</strong>, que requieren controles complementarios o ampliaciones específicas para alcanzar el nivel de cumplimiento exigido por DORA.</li>
       <li><strong>1 correspondencia Inexistente</strong>, correspondiente a las pruebas de penetración guiadas por amenazas (TLPT) reguladas en el artículo 26 de DORA, para las que no existe una equivalencia directa en ISO/IEC 27001:2022.</li>
     </ul>
-    <p class="draft-note">Nota — de los 70 requisitos del catálogo, 4 quedan sin equivalente en el otro marco (clasificación «específico»; no son una categoría aparte de las 44 correspondencias, sino una consecuencia de ellas). Del lado DORA hay solo uno: Art.26 (TLPT) — es precisamente la correspondencia Inexistente de arriba, no un caso adicional. Del lado ISO hay 3, que ni siquiera llegan a tener una fila en el crosswalk porque la DORA no las menciona en absoluto: A.5.34 (privacidad/PII; competencia del RGPD), A.8.11 (enmascaramiento de datos) y A.8.12 (prevención de fuga de datos; pendiente de verificar contra el texto oficial de la DORA). Los 4 siguen siendo obligatorios aunque el otro marco no los exija.</p>
+    <p class="draft-note">Nota — de los 70 requisitos del catálogo, 4 quedan sin equivalente en el otro marco (clasificación «específico»; no son una categoría aparte de las 45 correspondencias, sino una consecuencia de ellas). Del lado DORA hay solo uno: Art.26 (TLPT) — es precisamente la correspondencia Inexistente de arriba, no un caso adicional. Del lado ISO hay 3, que ni siquiera llegan a tener una fila en el crosswalk porque la DORA no las menciona en absoluto: A.5.34 (privacidad/PII; competencia del RGPD), A.8.11 (enmascaramiento de datos) y A.8.12 (prevención de fuga de datos; pendiente de verificar contra el texto oficial de la DORA). Los 4 siguen siendo obligatorios aunque el otro marco no los exija.</p>
     <p>Los resultados obtenidos permiten concluir que la certificación conforme a ISO/IEC 27001:2022 proporciona una base sólida para la gestión de la seguridad de la información, pero no garantiza por sí sola el cumplimiento íntegro de DORA. La existencia de requisitos específicos relacionados con la resiliencia operativa digital, la gestión de terceros TIC, la notificación regulatoria de incidentes y los programas avanzados de pruebas obliga a implantar capacidades adicionales incluso en organizaciones con un elevado grado de madurez en seguridad.</p>
   </section>
 
@@ -499,7 +500,7 @@
 
   <section class="block">
     <h2 class="sec">Anexo A — Crosswalk ISO/DORA (detalle completo)</h2>
-    <p>Detalle de las 44 correspondencias referidas en el §3, con su grado de equivalencia y justificación técnica.</p>
+    <p>Detalle de las 45 correspondencias referidas en el §3, con su grado de equivalencia y justificación técnica.</p>
     <table class="crosswalk-full">
       <thead><tr><th>ISO/IEC 27001</th><th>DORA</th><th>Grado</th><th>Por qué</th></tr></thead>
       <tbody>
@@ -547,6 +548,7 @@
       <tr><td>A.8.25</td><td>Art.25</td><td>Parcial</td><td>El Art.25 exige solo pruebas (evaluaciones de vulnerabilidad, revisión de código); A.8.25 exige además fases de requisitos, diseño y repositorios seguros que DORA no exige.</td></tr>
       <tr><td>A.8.26</td><td>Art.25</td><td>Parcial</td><td>El Art.25 exige pruebas del software; A.8.26 exige identificar y aprobar requisitos de seguridad antes de desarrollar o adquirir la aplicación, fase que DORA no exige explícitamente.</td></tr>
       <tr><td>A.8.28</td><td>Art.25</td><td>Parcial</td><td>El Art.25 solo menciona la revisión de código como un método de prueba entre varios; A.8.28 exige codificación segura como práctica continua de desarrollo, no solo verificación puntual.</td></tr>
+      <tr><td>A.5.24</td><td>Art.17</td><td>Parcial</td><td>Ambos son el control/artículo "paraguas" que establece el proceso de gestión de incidentes con roles y procedimientos — A.5.24 referencia 5.25 (clasificación) y 5.26 (respuesta), igual que el Art.17 da pie a los Art.18 y Art.19. DORA exige además indicadores de alerta temprana, planes de comunicación diferenciados y reporte obligatorio a la alta dirección.</td></tr>
       </tbody>
     </table>
   </section>

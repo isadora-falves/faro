@@ -98,7 +98,7 @@ alimentado por dos fuentes:
 El catálogo normativo (`db/seed_data/`) cubre **ISO/IEC 27001:2022 y DORA**,
 sin PCI DSS (la ArcaNube no procesa tarjetas: el proveedor de pagos tokeniza):
 70 requisitos (47 ISO y 23 DORA, este citado por apartado donde procede, p. ej.
-`Art.9.4.c`), 44 correspondencias ISO↔DORA con grado de equivalencia, dirección
+`Art.9.4.c`), 45 correspondencias ISO↔DORA con grado de equivalencia, dirección
 de la exigencia y justificación, y un catálogo unificado de 23 controles con
 81 enlaces de trazabilidad a los requisitos. Procede del análisis normativo de
 otra versión del reto, adaptado a la ArcaNube.

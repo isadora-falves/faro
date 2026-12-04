@@ -150,6 +150,14 @@ soporte_app = Asset.find_or_create_by!(name: "Panel de soporte interno") do |a|
   a.description = "Aplicación web usada por el equipo de soporte para gestionar incidencias de comercios."
 end
 
+autenticacion = Asset.find_or_create_by!(name: "Sistema de autenticación y gestión de identidades") do |a|
+  a.organization = organization
+  a.asset_type = asset_types["Identidades y cuentas"]
+  a.owner = treatment_owner
+  a.criticality = :high
+  a.description = "Controla acceso a todos los sistemas."
+end
+
 puts "== Catálogo de vulnerabilidades (NVD + interno) =="
 NvdImporter.cached.each do |row|
   v = Vulnerability.find_or_initialize_by(cve_id: row["cve_id"])
@@ -250,7 +258,7 @@ r1.update!(residual_likelihood: 4, residual_impact: 3,
 
 r2 = upsert_risk(
   title: "Acceso residual de ex-empleado",
-  organization: organization, asset: clientes_db, risk_category: :acceso,
+  organization: organization, asset: autenticacion, risk_category: :acceso,
   threat: Threat.find_by!(name: "Acceso no autorizado"),
   threat_scenario: "Cuenta de ex-empleado con acceso no revocado",
   vulnerability: vuln_baja_sin_revision,
